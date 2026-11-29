@@ -311,6 +311,113 @@
     *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
+/* ============================================================
+   CLASS-ADAPTIVE STUDENT READABILITY
+   Pre-Nursery–UKG: large print, generous writing/matching space.
+   Classes 1–4: moderately enlarged and easier to attempt.
+   Class 5: a lighter accessibility increase.
+   These rules are mirrored for two-copy sheets and print output.
+   ============================================================ */
+.qp-sheet[data-class-band="early"]{font-size:13pt;line-height:1.42}
+.qp-sheet[data-class-band="early"] .qp-section-heading{font-size:12pt;line-height:1.3;margin:0 0 7px;padding-bottom:4px}
+.qp-sheet[data-class-band="early"] .qp-section-heading span:last-child{font-size:10.5pt}
+.qp-sheet[data-class-band="early"] .qp-question{grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;margin:0 0 10px}
+.qp-sheet[data-class-band="early"] .qp-q-num{font-size:13pt;line-height:1.45}
+.qp-sheet[data-class-band="early"] .qp-q-text{font-size:13pt;line-height:1.48}
+.qp-sheet[data-class-band="early"] .qp-q-top{gap:3mm}
+.qp-sheet[data-class-band="early"] .qp-q-marks{font-size:10.5pt;min-width:6mm}
+.qp-sheet[data-class-band="early"] .qp-tf-response-box{width:9mm;height:8mm;flex-basis:9mm;margin-left:2mm;border-width:1.3px}
+.qp-sheet[data-class-band="early"] .qp-extra-block{margin:5px 0 8px}
+.qp-sheet[data-class-band="early"] .qp-answer-choices{font-size:12.5pt;column-gap:16px;row-gap:9px;margin-top:6px;line-height:1.4}
+.qp-sheet[data-class-band="early"] .qp-answer-choice{gap:6px;min-height:8mm;align-items:center}
+.qp-sheet[data-class-band="early"] .qp-choice-box{width:5mm;height:5mm;flex-basis:5mm;border-width:1.2px}
+.qp-sheet[data-class-band="early"] .qp-match-columns{gap:3mm 9mm;margin:6px 0 9px}
+.qp-sheet[data-class-band="early"] .qp-match-title{font-size:11.5pt;margin-bottom:5px}
+.qp-sheet[data-class-band="early"] .qp-match-list{font-size:12pt;line-height:1.45;padding-left:8mm;gap:0}
+.qp-sheet[data-class-band="early"] .qp-match-list li{padding:2.5mm 0;min-height:10mm}
+.qp-sheet[data-class-band="early"] .qp-answer-line{height:19px;margin-top:5px}
+.qp-sheet[data-class-band="early"] .qp-stimulus{font-size:12pt;line-height:1.45;padding:7px 9px;margin:6px 0 8px}
+.qp-sheet[data-class-band="early"] .qp-diagram-space{height:55mm;margin:8px 0 10px;font-size:10pt}
+.qp-sheet[data-class-band="early"] .qp-map-space{height:60mm;margin:8px 0 10px;font-size:10pt}
+.qp-sheet[data-class-band="early"] [data-question-type="fill_blank"] .qp-q-text{line-height:1.65}
+
+.qp-sheet[data-class-band="primary-lower"]{font-size:11.8pt;line-height:1.36}
+.qp-sheet[data-class-band="primary-lower"] .qp-section-heading{font-size:10.8pt;margin-bottom:5px}
+.qp-sheet[data-class-band="primary-lower"] .qp-question{grid-template-columns:8mm minmax(0,1fr);column-gap:1.7mm;margin-bottom:7px}
+.qp-sheet[data-class-band="primary-lower"] .qp-q-num,
+.qp-sheet[data-class-band="primary-lower"] .qp-q-text{font-size:11.8pt;line-height:1.38}
+.qp-sheet[data-class-band="primary-lower"] .qp-q-marks{font-size:9.8pt}
+.qp-sheet[data-class-band="primary-lower"] .qp-tf-response-box{width:7.5mm;height:6.5mm;flex-basis:7.5mm;margin-left:1.5mm}
+.qp-sheet[data-class-band="primary-lower"] .qp-answer-choices{font-size:11.2pt;column-gap:13px;row-gap:6px;margin-top:4px;line-height:1.35}
+.qp-sheet[data-class-band="primary-lower"] .qp-answer-choice{min-height:6.5mm;gap:5px}
+.qp-sheet[data-class-band="primary-lower"] .qp-choice-box{width:4mm;height:4mm;flex-basis:4mm}
+.qp-sheet[data-class-band="primary-lower"] .qp-match-columns{gap:2mm 7mm;margin:4px 0 6px}
+.qp-sheet[data-class-band="primary-lower"] .qp-match-title{font-size:10.5pt;margin-bottom:3px}
+.qp-sheet[data-class-band="primary-lower"] .qp-match-list{font-size:10.8pt;line-height:1.3;padding-left:7mm}
+.qp-sheet[data-class-band="primary-lower"] .qp-match-list li{padding:1.5mm 0;min-height:7mm}
+.qp-sheet[data-class-band="primary-lower"] .qp-answer-line{height:16px;margin-top:3px}
+.qp-sheet[data-class-band="primary-lower"] .qp-stimulus{font-size:10.8pt;line-height:1.35;padding:6px 8px}
+.qp-sheet[data-class-band="primary-lower"] .qp-diagram-space{height:45mm}
+.qp-sheet[data-class-band="primary-lower"] .qp-map-space{height:48mm}
+
+.qp-sheet[data-class-band="primary-upper"]{font-size:11.3pt;line-height:1.32}
+.qp-sheet[data-class-band="primary-upper"] .qp-question{grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin-bottom:5.5px}
+.qp-sheet[data-class-band="primary-upper"] .qp-q-num,
+.qp-sheet[data-class-band="primary-upper"] .qp-q-text{font-size:11.3pt;line-height:1.32}
+.qp-sheet[data-class-band="primary-upper"] .qp-tf-response-box{width:6.5mm;height:5.8mm;flex-basis:6.5mm}
+.qp-sheet[data-class-band="primary-upper"] .qp-answer-choices{font-size:10.5pt;column-gap:11px;row-gap:4px}
+.qp-sheet[data-class-band="primary-upper"] .qp-match-list{font-size:10.2pt;line-height:1.25;gap:1px}
+.qp-sheet[data-class-band="primary-upper"] .qp-match-list li{padding:1mm 0;min-height:5.5mm}
+
+/* A5/two-copy layouts remain legible while preserving the larger-class hierarchy. */
+.qp-half-sheet[data-class-band="early"]{font-size:10.2pt!important;line-height:1.3!important}
+.qp-half-sheet[data-class-band="early"] .qp-section-heading{font-size:10pt!important;line-height:1.25!important;margin-bottom:5px!important}
+.qp-half-sheet[data-class-band="early"] .qp-section-heading span:last-child{font-size:8.5pt!important}
+.qp-half-sheet[data-class-band="early"] .qp-question{grid-template-columns:7mm minmax(0,1fr)!important;column-gap:1.5mm!important;margin-bottom:7px!important}
+.qp-half-sheet[data-class-band="early"] .qp-q-num,
+.qp-half-sheet[data-class-band="early"] .qp-q-text{font-size:10.2pt!important;line-height:1.35!important}
+.qp-half-sheet[data-class-band="early"] .qp-q-marks{font-size:8.5pt!important}
+.qp-half-sheet[data-class-band="early"] .qp-tf-response-box{width:7mm!important;height:6mm!important;flex-basis:7mm!important;margin-left:1mm!important}
+.qp-half-sheet[data-class-band="early"] .qp-answer-choices{font-size:9.8pt!important;column-gap:9px!important;row-gap:6px!important;margin-top:4px!important;line-height:1.3!important}
+.qp-half-sheet[data-class-band="early"] .qp-answer-choice{min-height:6mm!important;gap:4px!important}
+.qp-half-sheet[data-class-band="early"] .qp-choice-box{width:3.5mm!important;height:3.5mm!important;flex-basis:3.5mm!important}
+.qp-half-sheet[data-class-band="early"] .qp-match-columns{gap:2mm 5mm!important;margin:4px 0 6px!important}
+.qp-half-sheet[data-class-band="early"] .qp-match-title{font-size:9.5pt!important;margin-bottom:3px!important}
+.qp-half-sheet[data-class-band="early"] .qp-match-list{font-size:9.6pt!important;line-height:1.3!important;padding-left:5mm!important}
+.qp-half-sheet[data-class-band="early"] .qp-match-list li{padding:1.7mm 0!important;min-height:7mm!important}
+.qp-half-sheet[data-class-band="early"] .qp-answer-line{height:13px!important;margin-top:3px!important}
+.qp-half-sheet[data-class-band="early"] .qp-stimulus{font-size:9.5pt!important;line-height:1.3!important;padding:5px 6px!important}
+.qp-half-sheet[data-class-band="early"] .qp-diagram-space{height:38mm!important}
+.qp-half-sheet[data-class-band="early"] .qp-map-space{height:42mm!important}
+
+.qp-half-sheet[data-class-band="primary-lower"]{font-size:9.8pt!important;line-height:1.25!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-question{grid-template-columns:6mm minmax(0,1fr)!important;column-gap:1mm!important;margin-bottom:4px!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-q-num,
+.qp-half-sheet[data-class-band="primary-lower"] .qp-q-text{font-size:9.8pt!important;line-height:1.27!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-tf-response-box{width:6mm!important;height:5.2mm!important;flex-basis:6mm!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-answer-choices{font-size:9.3pt!important;column-gap:7px!important;row-gap:3px!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-match-list{font-size:9pt!important;line-height:1.2!important}
+.qp-half-sheet[data-class-band="primary-lower"] .qp-match-list li{padding:1mm 0!important;min-height:5mm!important}
+
+.qp-half-sheet[data-class-band="primary-upper"]{font-size:9.5pt!important}
+.qp-half-sheet[data-class-band="primary-upper"] .qp-q-text,
+.qp-half-sheet[data-class-band="primary-upper"] .qp-q-num{font-size:9.5pt!important}
+.qp-half-sheet[data-class-band="primary-upper"] .qp-match-list li{padding:.7mm 0!important;min-height:4.5mm!important}
+
+@media print{
+    .qp-rendered-sheet[data-class-band="early"] .qp-question{margin-bottom:10px!important}
+    .qp-rendered-sheet[data-class-band="early"] .qp-q-text{font-size:13pt!important;line-height:1.48!important}
+    .qp-rendered-sheet[data-class-band="early"] .qp-q-num{font-size:13pt!important}
+    .qp-rendered-sheet[data-class-band="early"] .qp-match-list li{padding:2.5mm 0!important;min-height:10mm!important}
+    .qp-rendered-sheet[data-class-band="early"] .qp-answer-choices{font-size:12.5pt!important;row-gap:9px!important}
+    .qp-rendered-sheet[data-class-band="early"] .qp-tf-response-box{width:9mm!important;height:8mm!important;flex-basis:9mm!important}
+    .qp-rendered-sheet[data-class-band="primary-lower"] .qp-q-text,
+    .qp-rendered-sheet[data-class-band="primary-lower"] .qp-q-num{font-size:11.8pt!important;line-height:1.38!important}
+    .qp-rendered-sheet[data-class-band="primary-lower"] .qp-match-list li{padding:1.5mm 0!important;min-height:7mm!important}
+    .qp-rendered-sheet[data-class-band="primary-upper"] .qp-q-text,
+    .qp-rendered-sheet[data-class-band="primary-upper"] .qp-q-num{font-size:11.3pt!important;line-height:1.32!important}
+}
+
 </style>
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
@@ -373,7 +480,9 @@
         <span id="qp-preview-status" aria-live="polite">A4 Portrait · Single Column</span>
     </div>
 <div class="qp-print-stage" id="qp-print-stage">
-    <main class="qp-sheet qp-source-sheet" id="qp-sheet" data-orientation="portrait" aria-hidden="true">
+    {% set qp_class_name = paper['class_name']|string|lower|trim %}
+    {% set qp_class_band = 'early' if qp_class_name in ['pre-nursery','prenursery','nursery','lkg','ukg'] else ('primary-lower' if qp_class_name in ['1','1st','class 1','class 1st','2','2nd','class 2','class 2nd','3','3rd','class 3','class 3rd','4','4th','class 4','class 4th'] else ('primary-upper' if qp_class_name in ['5','5th','class 5','class 5th'] else 'standard')) %}
+    <main class="qp-sheet qp-source-sheet" id="qp-sheet" data-class-band="{{ qp_class_band }}" data-orientation="portrait" aria-hidden="true">
         <header class="qp-header">
             <h1 class="qp-school">{{ school_name or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR' }}</h1>
             <p class="qp-place">{{ school_address or 'NAVINAGAR (JAMUI)' }}</p>
@@ -672,6 +781,8 @@
         paper.className = settings.twoUp
             ? 'qp-half-sheet'
             : 'qp-rendered-sheet' + (settings.orientation === 'landscape' ? ' qp-landscape' : '');
+        // Keep class-specific student-friendly typography on every cloned page/copy.
+        paper.dataset.classBand = sourceSheet.dataset.classBand || 'standard';
         if (includeHeader) clonePageHeader(paper);
 
         const body = document.createElement('div');

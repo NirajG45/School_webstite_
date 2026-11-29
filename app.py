@@ -593,50 +593,39 @@ def init_db():
                 FROM exam_papers_legacy''')
             db.execute('PRAGMA foreign_keys = OFF')  # Temporarily disable FK checks
         
-        _q_cols = {row[1] for row in db.execute("PRAGMA table_info(exam_questions)").fetchall()}
-        
-        if _q_cols:
-            # Agar table pehle se hai, toh usko rename karke naya sahi FK wala table banayein
-            db.execute('ALTER TABLE exam_questions RENAME TO exam_questions_old')
-            db.execute('''CREATE TABLE exam_questions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                paper_id INTEGER NOT NULL,
-                section_name TEXT NOT NULL,
-                question_text TEXT NOT NULL,
-                options TEXT,
-                marks INTEGER NOT NULL DEFAULT 1,
-                lines INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY(paper_id) REFERENCES exam_papers(id) ON DELETE CASCADE)''')
-            # Purana data naye table mein copy karein
-            db.execute('''INSERT INTO exam_questions (id, paper_id, section_name, question_text, options, marks, lines, created_at)
-                          SELECT id, paper_id, section_name, question_text, options, marks, lines, created_at FROM exam_questions_old''')
-            db.execute('DROP TABLE exam_questions_old')
-        else:
-            # Agar naya database hai, toh seedha table banayein
-            db.execute('''CREATE TABLE exam_questions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                paper_id INTEGER NOT NULL,
-                section_name TEXT NOT NULL,
-                question_text TEXT NOT NULL,
-                options TEXT,
-                marks INTEGER NOT NULL DEFAULT 1,
-                lines INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY(paper_id) REFERENCES exam_papers(id) ON DELETE CASCADE)''')
-                
-        db.execute('PRAGMA foreign_keys = ON')  # Wapas FK checks enable karein
+        # Safe, non-destructive exam_questions migration.
+        # Older code rebuilt this table on every startup and omitted question_type
+        # from INSERT...SELECT, silently resetting every saved question to normal.
+        db.execute('''CREATE TABLE IF NOT EXISTS exam_questions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            paper_id INTEGER NOT NULL,
+            section_name TEXT NOT NULL,
+            question_text TEXT NOT NULL,
+            options TEXT,
+            marks INTEGER NOT NULL DEFAULT 1,
+            lines INTEGER NOT NULL DEFAULT 0,
+            question_type TEXT NOT NULL DEFAULT 'normal',
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(paper_id) REFERENCES exam_papers(id) ON DELETE CASCADE
+        )''')
 
-                # Safe migration for databases created before answer-lines support.
         _question_cols = {
-            row[1] for row in db.execute("PRAGMA table_info(exam_questions)").fetchall()
+            row[1] for row in db.execute(
+                "PRAGMA table_info(exam_questions)"
+            ).fetchall()
         }
         if 'lines' not in _question_cols:
-            db.execute("ALTER TABLE exam_questions ADD COLUMN lines INTEGER NOT NULL DEFAULT 1")
-        
-        # NEW: Add question_type column
+            db.execute(
+                "ALTER TABLE exam_questions ADD COLUMN lines INTEGER NOT NULL DEFAULT 0"
+            )
         if 'question_type' not in _question_cols:
-            db.execute("ALTER TABLE exam_questions ADD COLUMN question_type TEXT DEFAULT 'normal'")
+            db.execute(
+                "ALTER TABLE exam_questions ADD COLUMN question_type TEXT NOT NULL DEFAULT 'normal'"
+            )
+        if 'created_at' not in _question_cols:
+            db.execute(
+                "ALTER TABLE exam_questions ADD COLUMN created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP"
+            )
 
         # Default school settings (required — not dummy data)
         db.execute("INSERT OR IGNORE INTO school_settings (key, value) VALUES ('fee_qr_url', '')")
@@ -4595,14 +4584,166 @@ def _get_accessible_question_paper(db, user, paper_id):
 
 
 def _normalize_question_type(value):
-    """Question type ko valid text format mein normalize karta hai."""
+    """Normalize question types received from the editor."""
 
-    question_type = str(value or 'normal').strip().lower()
+    value = str(value or 'normal').strip().lower()
 
-    if not question_type:
-        return 'normal'
+    aliases = {
+        'subjective': 'normal',
+        'descriptive': 'normal',
+        'objective': 'mcq',
+        'multiple_choice': 'mcq',
+        'multiple-choice': 'mcq',
+        'true/false': 'true_false',
+        'true-false': 'true_false',
+        'truefalse': 'true_false',
+        'fill in the blanks': 'fill_blank',
+        'fill_in_the_blanks': 'fill_blank',
+        'fill-in-the-blanks': 'fill_blank',
+        'fill_blank': 'fill_blank',
+        'short': 'short_answer',
+        'short-answer': 'short_answer',
+        'long': 'long_answer',
+        'long-answer': 'long_answer'
+    }
 
-    return question_type[:50]
+    value = aliases.get(value, value)
+
+    allowed_types = {
+        'normal',
+        'mcq',
+        'matching',
+        'true_false',
+        'fill_blank',
+        'short_answer',
+        'long_answer'
+    }
+
+    return value if value in allowed_types else 'normal'
+
+
+def _serialize_question_options(raw_options, question_type='normal'):
+    """
+    Convert structured question options into JSON for database storage.
+    Legacy comma/pipe-delimited strings are preserved if not valid JSON.
+    """
+
+    if raw_options is None:
+        return None
+
+    if isinstance(raw_options, (dict, list)):
+        payload = raw_options
+
+    else:
+        raw_options = str(raw_options).strip()
+
+        if not raw_options:
+            return None
+
+        try:
+            payload = json.loads(raw_options)
+        except (ValueError, TypeError):
+            # Legacy data compatibility.
+            return raw_options[:10000]
+
+    if not isinstance(payload, (dict, list)):
+        raise ValueError('Structured options must be a list or object.')
+
+    serialized = json.dumps(
+        payload,
+        ensure_ascii=False,
+        separators=(',', ':')
+    )
+
+    if len(serialized) > 10000:
+        raise ValueError('Question options are too long.')
+
+    return serialized
+
+
+def _decode_question_options(raw_options):
+    """Decode JSON options while retaining compatibility with old records."""
+
+    if not raw_options:
+        return None
+
+    try:
+        return json.loads(raw_options)
+    except (ValueError, TypeError):
+        return raw_options
+
+def _split_question_lines(value):
+    """Split newline/bullet/number separated statement text without losing content."""
+    if isinstance(value, list):
+        raw = value
+    else:
+        raw = str(value or '').replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    result = []
+    for item in raw:
+        item = str(item or '').strip()
+        item = re.sub(r'^(?:[-*•]\s*|\d+[.)]\s*)', '', item).strip()
+        if item:
+            result.append(item)
+    return result
+
+
+def _parse_question_options(question_type, raw_options):
+    """Read both current legacy delimiters and JSON payloads into structured data."""
+    question_type = _normalize_question_type(question_type)
+    raw = raw_options or ''
+    decoded = None
+    if isinstance(raw, (dict, list)):
+        decoded = raw
+    elif isinstance(raw, str) and raw.strip().startswith(('{', '[')):
+        try:
+            decoded = json.loads(raw)
+        except (TypeError, ValueError):
+            decoded = None
+
+    option_items, matching_pairs = [], []
+    if question_type == 'mcq':
+        if isinstance(decoded, dict):
+            decoded = decoded.get('options', decoded.get('items', []))
+        if isinstance(decoded, list):
+            option_items = [str(x).strip() for x in decoded if str(x).strip()]
+        else:
+            option_items = [x.strip() for x in re.split(r'\r?\n|,(?![^()]*\))', str(raw)) if x.strip()]
+    elif question_type == 'matching':
+        source = decoded.get('pairs', decoded.get('items', [])) if isinstance(decoded, dict) else decoded
+        if isinstance(source, list):
+            for pair in source:
+                if isinstance(pair, dict):
+                    left = str(pair.get('left', pair.get('a', ''))).strip()
+                    right = str(pair.get('right', pair.get('b', ''))).strip()
+                elif isinstance(pair, (list, tuple)) and len(pair) >= 2:
+                    left, right = str(pair[0]).strip(), str(pair[1]).strip()
+                else:
+                    parts = str(pair).split('|', 1)
+                    left, right = parts[0].strip(), parts[1].strip() if len(parts) > 1 else ''
+                if left or right:
+                    matching_pairs.append({'left': left, 'right': right})
+        else:
+            # Legacy editor stores: Column A|Column B, Column A|Column B
+            for line in re.split(r'\r?\n|,(?=\s*[^,|]+\s*\|)', str(raw)):
+                if '|' in line:
+                    left, right = line.split('|', 1)
+                    left, right = left.strip(), right.strip()
+                    if left or right:
+                        matching_pairs.append({'left': left, 'right': right})
+    return option_items, matching_pairs
+
+
+def _prepare_print_question(question):
+    """Create a template-friendly dict while retaining original DB fields."""
+    item = dict(question)
+    qtype = _normalize_question_type(item.get('question_type'))
+    item['question_type'] = qtype
+    item['option_items'], item['matching_pairs'] = _parse_question_options(
+        qtype, item.get('options')
+    )
+    item['statement_items'] = _split_question_lines(item.get('question_text'))
+    item['answer_lines'] = max(0, min(30, int(item.get('lines') or 0)))
+    return item
 
 
 # ------------------------------------------------------------
@@ -5176,8 +5317,12 @@ def teacher_question_papers():
 @login_required
 def edit_question_paper(paper_id):
 
-    db = get_db()
     user = get_user_by_id(session.get('user_id'))
+    db = get_db()
+
+    if not user or user['role'] not in ('teacher', 'admin', 'administrator'):
+        flash('You are not allowed to access this page.', 'error')
+        return redirect(url_for('user_dashboard'))
 
     paper = _get_accessible_question_paper(
         db,
@@ -5187,95 +5332,97 @@ def edit_question_paper(paper_id):
 
     if not paper:
         flash(
-            'Paper not found or you do not have permission to access it.',
+            'Paper not found or you do not have permission to edit it.',
             'error'
         )
         return redirect(url_for('teacher_question_papers'))
 
     if request.method == 'POST':
 
-        sections = request.form.getlist('section[]')
         question_texts = request.form.getlist('question[]')
-        options_list = request.form.getlist('options[]')
+        question_types = (
+            request.form.getlist('type[]')
+            or request.form.getlist('question_type[]')
+        )
+        sections = request.form.getlist('section[]')
         marks_list = request.form.getlist('marks[]')
         lines_list = request.form.getlist('lines[]')
-        question_types = request.form.getlist('question_type[]')
-
-        required_lengths = {
-            len(sections),
-            len(question_texts),
-            len(options_list),
-            len(marks_list),
-            len(lines_list)
-        }
-
-        if len(required_lengths) != 1:
-            flash(
-                'Some fields were not submitted correctly. Please retry.',
-                'error'
-            )
-            return redirect(url_for(
-                'edit_question_paper',
-                paper_id=paper_id
-            ))
-
-        if question_types and len(question_types) != len(question_texts):
-            flash(
-                'Question type fields were not submitted correctly.',
-                'error'
-            )
-            return redirect(url_for(
-                'edit_question_paper',
-                paper_id=paper_id
-            ))
-
-        if not question_texts or len(question_texts) > 100:
-            flash(
-                'Add between 1 and 100 questions per save.',
-                'error'
-            )
-            return redirect(url_for(
-                'edit_question_paper',
-                paper_id=paper_id
-            ))
+        options_list = request.form.getlist('options[]')
 
         rows = []
         errors = []
 
-        for index, values in enumerate(zip(
-            sections,
-            question_texts,
-            options_list,
-            marks_list,
-            lines_list
-        ), start=1):
+        allowed_types = {
+            'normal',
+            'mcq',
+            'matching',
+            'true_false',
+            'fill_blank',
+            'short_answer',
+            'long_answer'
+        }
 
-            section, question, options, marks_raw, lines_raw = values
+        total_questions = len(question_texts)
 
-            section = section.strip() or 'General'
-            question = question.strip()
-            options = options.strip()
+        if total_questions > 500:
+            flash('You can add a maximum of 500 questions at a time.', 'error')
+            return redirect(url_for(
+                'edit_question_paper',
+                paper_id=paper_id
+            ))
+
+        for index, question in enumerate(question_texts):
+
+            question = (question or '').strip()
 
             question_type = _normalize_question_type(
-                question_types[index - 1] if question_types else 'normal'
+                question_types[index]
+                if index < len(question_types)
+                else 'normal'
             )
 
-            if not question and not options:
+            section = (
+                sections[index].strip()
+                if index < len(sections)
+                else 'General'
+            ) or 'General'
+
+            marks_raw = (
+                marks_list[index]
+                if index < len(marks_list)
+                else '1'
+            )
+
+            lines_raw = (
+                lines_list[index]
+                if index < len(lines_list)
+                else '1'
+            )
+
+            raw_options = (
+                options_list[index]
+                if index < len(options_list)
+                else ''
+            )
+
+            if not question and not raw_options:
                 continue
 
             if not question:
                 errors.append(
-                    f'Question {index}: question text is required.'
+                    f'Question {index + 1}: question text is required.'
                 )
                 continue
 
-            if (
-                len(section) > 120
-                or len(question) > 2000
-                or len(options) > 2000
-            ):
+            if question_type not in allowed_types:
                 errors.append(
-                    f'Question {index}: fields are too long.'
+                    f'Question {index + 1}: invalid question type.'
+                )
+                continue
+
+            if len(question) > 2000 or len(section) > 120:
+                errors.append(
+                    f'Question {index + 1}: text or section is too long.'
                 )
                 continue
 
@@ -5283,12 +5430,27 @@ def edit_question_paper(paper_id):
                 marks = int(marks_raw)
                 lines = int(lines_raw)
 
-                if not 1 <= marks <= 1000 or not 0 <= lines <= 30:
+                if not 1 <= marks <= 1000:
+                    raise ValueError
+
+                if not 0 <= lines <= 30:
                     raise ValueError
 
             except (TypeError, ValueError):
                 errors.append(
-                    f'Question {index}: marks 1-1000 and lines 0-30.'
+                    f'Question {index + 1}: marks must be 1-1000 '
+                    'and answer lines must be 0-30.'
+                )
+                continue
+
+            try:
+                options = _serialize_question_options(
+                    raw_options,
+                    question_type
+                )
+            except ValueError as exc:
+                errors.append(
+                    f'Question {index + 1}: {str(exc)}'
                 )
                 continue
 
@@ -5296,7 +5458,7 @@ def edit_question_paper(paper_id):
                 paper_id,
                 section,
                 question,
-                options or None,
+                options,
                 marks,
                 lines,
                 question_type
@@ -5319,7 +5481,6 @@ def edit_question_paper(paper_id):
             ))
 
         try:
-
             db.executemany("""
                 INSERT INTO exam_questions
                 (
@@ -5342,11 +5503,10 @@ def edit_question_paper(paper_id):
             )
 
         except sqlite3.Error:
-
             db.rollback()
 
             app.logger.exception(
-                "Unable to save questions for paper_id=%s",
+                'Unable to save questions for paper_id=%s',
                 paper_id
             )
 
@@ -5379,7 +5539,7 @@ def edit_question_paper(paper_id):
 
     for question in questions:
         grouped_questions.setdefault(
-            question['section_name'],
+            question['section_name'] or 'General',
             []
         ).append(question)
 
@@ -5390,11 +5550,10 @@ def edit_question_paper(paper_id):
         grouped_questions=grouped_questions,
         total_questions=len(questions),
         saved_marks=sum(
-            (question['marks'] or 0)
+            int(question['marks'] or 0)
             for question in questions
         )
     )
-
 
 # ------------------------------------------------------------
 # Route: Selected questions ya paper ke sabhi questions ko
@@ -5519,7 +5678,7 @@ def api_get_question(q_id):
     if not question:
         return jsonify({
             'success': False,
-            'error': 'Question not found'
+            'error': 'Question not found.'
         }), 404
 
     paper = _get_accessible_question_paper(
@@ -5531,12 +5690,22 @@ def api_get_question(q_id):
     if not paper:
         return jsonify({
             'success': False,
-            'error': 'Unauthorized access'
+            'error': 'Unauthorized access.'
         }), 403
+
+    question_data = dict(question)
+
+    question_data['question_type'] = _normalize_question_type(
+        question_data.get('question_type')
+    )
+
+    question_data['options_data'] = _decode_question_options(
+        question_data.get('options')
+    )
 
     return jsonify({
         'success': True,
-        'question': dict(question)
+        'question': question_data
     })
 
 # ------------------------------------------------------------
@@ -5679,16 +5848,30 @@ def print_question_paper(paper_id):
         WHERE paper_id = ?
         ORDER BY id
     """, (paper_id,)).fetchall()
+    
+    questions = [
+    {
+        **dict(question),
+        'question_type': _normalize_question_type(
+            question['question_type']
+        ),
+        'options_data': _decode_question_options(
+            question['options']
+        )
+    }
+    for question in questions
+]
 
     grouped_questions = {}
     total_marks = 0
 
     for question in questions:
 
+        prepared_question = _prepare_print_question(question)
         grouped_questions.setdefault(
-            question['section_name'],
+            prepared_question['section_name'],
             []
-        ).append(question)
+        ).append(prepared_question)
 
         total_marks += int(question['marks'] or 0)
 
@@ -7032,45 +7215,140 @@ def admin_question_paper_generator():
     )
 
 
-@app.route('/api/question-papers/question/<int:q_id>/update', methods=['POST'])
+@app.route(
+    '/api/question-papers/question/<int:q_id>/update',
+    methods=['POST']
+)
 @login_required
 def api_update_question(q_id):
-    """Update existing question."""
+
     db = get_db()
     user = get_user_by_id(session.get('user_id'))
-    q = db.execute('SELECT * FROM exam_questions WHERE id = ?', (q_id,)).fetchone()
-    
-    if not q:
-        return jsonify({'success': False, 'error': 'Not found'}), 404
-        
-    paper = _get_accessible_question_paper(db, user, q['paper_id'])
-    if not paper:
-        return jsonify({'success': False, 'error': 'Unauthorized'}), 403
 
-    data = request.get_json()
-    if not data:
-        return jsonify({'success': False, 'error': 'Invalid payload'}), 400
+    question = db.execute(
+        'SELECT * FROM exam_questions WHERE id = ?',
+        (q_id,)
+    ).fetchone()
+
+    if not question:
+        return jsonify({
+            'success': False,
+            'error': 'Question not found.'
+        }), 404
+
+    paper = _get_accessible_question_paper(
+        db,
+        user,
+        question['paper_id']
+    )
+
+    if not paper:
+        return jsonify({
+            'success': False,
+            'error': 'Unauthorized access.'
+        }), 403
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            'success': False,
+            'error': 'Invalid JSON payload.'
+        }), 400
+
+    question_text = str(
+        data.get('question_text', '')
+    ).strip()
+
+    section_name = str(
+        data.get('section_name', 'General')
+    ).strip() or 'General'
+
+    question_type = _normalize_question_type(
+        data.get('question_type', 'normal')
+    )
 
     try:
-        db.execute('''
-            UPDATE exam_questions 
-            SET section_name = ?, question_text = ?, options = ?, marks = ?, lines = ?, question_type = ?
-            WHERE id = ?
-        ''', (
-            data.get('section_name', 'General'),
-            data.get('question_text'),
+        marks = int(data.get('marks', 1))
+        lines = int(data.get('lines', 1))
+
+    except (TypeError, ValueError):
+        return jsonify({
+            'success': False,
+            'error': 'Marks and answer lines must be valid numbers.'
+        }), 400
+
+    if not question_text:
+        return jsonify({
+            'success': False,
+            'error': 'Question text is required.'
+        }), 400
+
+    if len(question_text) > 2000 or len(section_name) > 120:
+        return jsonify({
+            'success': False,
+            'error': 'Question text or section name is too long.'
+        }), 400
+
+    if not 1 <= marks <= 1000 or not 0 <= lines <= 30:
+        return jsonify({
+            'success': False,
+            'error': 'Marks must be 1-1000 and lines must be 0-30.'
+        }), 400
+
+    try:
+        options = _serialize_question_options(
             data.get('options'),
-            int(data.get('marks', 1)),
-            int(data.get('lines', 1)),
-            data.get('question_type', 'normal'),
-            q_id
+            question_type
+        )
+
+        db.execute("""
+            UPDATE exam_questions
+            SET
+                section_name = ?,
+                question_text = ?,
+                options = ?,
+                marks = ?,
+                lines = ?,
+                question_type = ?
+            WHERE id = ?
+              AND paper_id = ?
+        """, (
+            section_name,
+            question_text,
+            options,
+            marks,
+            lines,
+            question_type,
+            q_id,
+            question['paper_id']
         ))
+
         db.commit()
-        return jsonify({'success': True})
-    except Exception as e:
+
+        return jsonify({
+            'success': True,
+            'message': 'Question updated successfully.'
+        })
+
+    except ValueError as exc:
+        return jsonify({
+            'success': False,
+            'error': str(exc)
+        }), 400
+
+    except Exception:
         db.rollback()
-        app.logger.error(f"Update question error: {e}")
-        return jsonify({'success': False, 'error': 'Server error'}), 500
+
+        app.logger.exception(
+            'Question update failed for question_id=%s',
+            q_id
+        )
+
+        return jsonify({
+            'success': False,
+            'error': 'Unable to update question.'
+        }), 500
 
 
 # ---------- REPORTS DASHBOARD ----------

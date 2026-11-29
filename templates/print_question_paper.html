@@ -93,26 +93,46 @@
 .qp-instruction{text-align:center;font-weight:900;font-size:11.5pt;margin:7px 0 2px;text-transform:uppercase;line-height:1.15}
 .qp-subinstruction{text-align:center;font-size:8.8pt;font-style:italic;margin:0 0 12px;line-height:1.2}
 
-/* Question columns apply only to the question body, never to the header. */
+/* Compact, predictable question structure for both single and double columns. */
 .qp-columns{width:100%;column-count:1;column-gap:0;column-fill:auto;column-rule:0;}
 .qp-columns.qp-double-column{column-count:2;column-gap:8mm;column-rule:0.25mm solid #d1d5db;column-fill:auto;}
-.qp-section{width:100%;margin:0 0 10px;break-inside:auto;page-break-inside:auto}
-.qp-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:800;font-size:10.2pt;margin:0 0 7px;padding-bottom:3px;border-bottom:1px solid #777;break-after:avoid;page-break-after:avoid}
-.qp-section-heading span:last-child{white-space:nowrap;text-align:right}
-.qp-question{display:flex;align-items:flex-start;gap:5px;margin:0 0 9px;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;}
-.qp-q-num{font-weight:800;flex:0 0 22px;white-space:nowrap}
-.qp-q-content{flex:1;min-width:0}
-.qp-q-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
-.qp-q-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
-.qp-q-marks{flex:none;white-space:nowrap;font-weight:800;font-size:9.3pt;margin-left:5px}
-.qp-options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px;margin-top:5px;font-size:9.8pt;break-inside:avoid;page-break-inside:avoid}
-.qp-option-item{display:flex;gap:5px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
-.qp-option-label{font-weight:800;flex:none}
-.qp-match-table{width:100%;border-collapse:collapse;margin:6px 0;font-size:9.8pt;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
-.qp-match-table th,.qp-match-table td{border:1px solid #555;padding:4px 6px;text-align:left;vertical-align:top}
-.qp-match-table th{font-weight:800}
-.qp-answer-line{border-bottom:1px dotted #888;height:17px;margin-top:3px;width:100%}
-.qp-empty{text-align:center;padding:35px;border:1px dashed #aaa}
+.qp-section{width:100%;margin:0 0 5px;break-inside:auto;page-break-inside:auto}
+.qp-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-weight:800;font-size:9.7pt;line-height:1.15;margin:0 0 3px;padding:0 0 2px;border-bottom:.5px solid #777;break-after:avoid;page-break-after:avoid}
+.qp-section-heading span:last-child{white-space:nowrap;text-align:right;font-size:8.5pt}
+.qp-question{display:grid;grid-template-columns:6.5mm minmax(0,1fr);align-items:start;column-gap:1.2mm;margin:0 0 4px;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;}
+.qp-q-num{grid-column:1;font-weight:800;white-space:nowrap;line-height:1.2}
+.qp-q-content{grid-column:2;min-width:0}
+.qp-q-top{display:flex;align-items:flex-start;gap:2.5mm;min-width:0}
+.qp-q-text{flex:1 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.2}
+.qp-q-marks{flex:0 0 auto;white-space:nowrap;font-weight:700;font-size:8.6pt;margin:0 0 0 auto;line-height:1.2;min-width:4mm;text-align:right}
+.qp-tf-response-box{display:inline-flex;align-items:center;justify-content:center;flex:0 0 6mm;width:6mm;height:5.2mm;margin:0 0 0 1mm;border:1px solid #111;box-sizing:border-box;vertical-align:top}
+.qp-question-extra:empty{display:none!important}
+.qp-answer-line{border-bottom:1px dotted #888;height:12px;margin-top:2px;width:100%}
+.qp-empty{text-align:center;padding:25px;border:1px dashed #aaa}
+.qp-extra-block{margin:2px 0 3px;break-inside:avoid;page-break-inside:avoid}
+.qp-extra-label{font-size:8.8pt;font-weight:800;margin:2px 0 1px}
+.qp-stimulus{white-space:pre-wrap;border:1px solid #888;padding:4px 6px;margin:3px 0 4px;font-size:9pt;line-height:1.22}
+.qp-assertion{margin:2px 0;white-space:pre-wrap;line-height:1.2}
+/* Intrinsic-width flex items: short options pack tightly; long options wrap naturally. */
+.qp-answer-choices{display:flex;flex-flow:row wrap;align-items:flex-start;justify-content:flex-start;column-gap:9px;row-gap:2px;margin-top:2px;font-size:9.2pt;line-height:1.18}
+.qp-answer-choice{display:flex;flex:0 1 auto;align-items:flex-start;gap:3px;max-width:100%;min-width:0;break-inside:avoid;overflow-wrap:anywhere}
+.qp-choice-mark{flex:0 0 auto;font-weight:800;white-space:nowrap}
+.qp-choice-box{display:inline-block;flex:0 0 3.2mm;width:3.2mm;height:3.2mm;border:1px solid #111;box-sizing:border-box;margin:0 .5mm 0 0;vertical-align:middle}
+/* Matching is two clean text columns, not a bordered table. */
+.qp-match-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1mm 5mm;width:100%;margin:2px 0 3px;align-items:start}
+.qp-match-column{min-width:0;max-width:100%}
+.qp-match-title{font-size:8.4pt;font-weight:800;text-transform:uppercase;letter-spacing:.15px;margin:0 0 2px}
+.qp-match-list{margin:0;padding-left:5mm;display:grid;gap:1px;min-width:0;font-size:9.1pt;line-height:1.18}
+.qp-match-list li{padding:0;min-width:0;overflow-wrap:anywhere;word-break:normal}
+.qp-or-choice{text-align:center;font-weight:900;margin:3px 0;font-size:9pt;letter-spacing:.3px}
+.qp-diagram-space{height:34mm;border:1px dashed #777;margin:5px 0 6px;display:flex;align-items:center;justify-content:center;color:#777;font-size:8.2pt;text-transform:uppercase;letter-spacing:.4px}
+.qp-map-space{height:38mm;border:1px dashed #777;margin:5px 0 6px;display:flex;align-items:center;justify-content:center;color:#777;font-size:8.2pt;text-transform:uppercase;letter-spacing:.4px}
+.qp-sequence-list{margin:2px 0 3px;padding-left:18px}
+.qp-sequence-list li{padding:1px 0;line-height:1.18}
+@media print{
+    .qp-stimulus{break-inside:avoid!important;page-break-inside:avoid!important}
+    .qp-answer-choices,.qp-sequence-list,.qp-diagram-space,.qp-map-space{break-inside:avoid!important;page-break-inside:avoid!important}
+}
 
 /* Two-up paper keeps the header and question content readable. */
 .qp-print-stage.qp-two-up .qp-meta-row{font-size:8pt;gap:1mm;margin:4px 0 3px}
@@ -167,78 +187,132 @@
     .qp-student-row{font-size:7.5pt;grid-template-columns:1fr 1fr}
 }
 
+
+</style>
+<style id="qp-final-parity-style">
+/* ============================================================
+   FINAL PRINT/PREVIEW PARITY LAYOUT
+   The visible preview is built as exact A4 page boxes. The same boxes are
+   printed; no browser multi-column pagination or page-height guessing.
+   ============================================================ */
+.qp-print-stage{position:relative;display:block;width:100%;padding:0;background:transparent;border:0;box-shadow:none;box-sizing:border-box}
+.qp-source-sheet{position:absolute!important;left:-100000px!important;top:0!important;visibility:hidden!important;pointer-events:none!important;width:210mm!important;min-height:0!important;height:auto!important;padding:10mm 12mm!important;box-shadow:none!important;overflow:visible!important}
+.qp-rendered-pages{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;min-width:0;box-sizing:border-box}
+.qp-rendered-sheet{display:flex;flex-direction:column;align-items:stretch;flex:none;width:210mm;height:297mm;min-height:297mm;margin:0 auto;padding:10mm 12mm;box-sizing:border-box;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;overflow:hidden;border:1px solid #dfe5ec;box-shadow:0 12px 36px rgba(15,23,42,.15)}
+.qp-rendered-sheet.qp-landscape{width:297mm;height:210mm;min-height:210mm;padding:7mm 8mm}
+.qp-page-header{flex:none;width:100%;min-width:0}
+.qp-page-body{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8mm;flex:1;min-height:0;width:100%;overflow:hidden;box-sizing:border-box}
+.qp-page-body.qp-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qp-page-column{min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+.qp-section-fragment{width:100%;margin:0 0 10px;break-inside:auto;page-break-inside:auto}
+.qp-section-fragment .qp-section-heading{break-after:avoid;page-break-after:avoid}
+.qp-page-footer{flex:none;margin-top:3px;padding-top:2px;text-align:right;color:#555;font-size:7.5pt;line-height:1;border-top:0.35px solid #aaa}
+.qp-page-footer:empty{display:none}
+.qp-page-overflow-warning{display:block;margin:0 0 12px;padding:9px 12px;border:1px solid #f2c58b;border-radius:8px;background:#fff8eb;color:#8a4b08;font:12px/1.45 system-ui,sans-serif}
+
+/* Compact but readable duplicate copies: each A5-like half is paginated as
+   its own logical page, then duplicated side-by-side on the landscape sheet. */
+.qp-two-up-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3mm;align-items:stretch;flex:none;width:297mm;height:210mm;min-height:210mm;margin:0 auto;padding:7mm;box-sizing:border-box;background:#fff;border:1px solid #dfe5ec;box-shadow:0 12px 36px rgba(15,23,42,.15);overflow:hidden}
+.qp-half-sheet{display:flex;flex-direction:column;min-width:0;width:100%;height:196mm;min-height:196mm;padding:3.5mm;box-sizing:border-box;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:9.1pt;line-height:1.14;overflow:hidden}
+.qp-half-sheet .qp-header{padding:2px 1mm 3px;margin-bottom:2px}
+.qp-half-sheet .qp-school{font-size:10.1pt;line-height:1.04;letter-spacing:0;margin:0 0 1px}
+.qp-half-sheet .qp-place{font-size:7.6pt;line-height:1.04;margin:0 0 2px}
+.qp-half-sheet .qp-header-accent{width:22mm;margin:0 auto 2px}
+.qp-half-sheet .qp-exam{font-size:8.6pt;line-height:1.06}
+.qp-half-sheet .qp-meta-row{font-size:7.3pt;gap:.6mm;margin:2px 0 2px;padding:0}
+.qp-half-sheet .qp-rule{margin:1.5px 0}
+.qp-half-sheet .qp-student-row{font-size:7pt;gap:.6mm;margin:2px 0 4px;padding:0;grid-template-columns:1.25fr 1fr 1fr .8fr}
+.qp-half-sheet .qp-instruction{font-size:8.5pt;margin:3px 0 1px}
+.qp-half-sheet .qp-subinstruction{font-size:6.7pt;margin:0 0 4px}
+.qp-half-sheet .qp-page-body{column-gap:3mm}
+.qp-half-sheet .qp-section-heading{font-size:8pt;margin:0 0 2px;padding-bottom:1px}
+.qp-half-sheet .qp-section-heading span:last-child{font-size:7.1pt}
+.qp-half-sheet .qp-section-fragment{margin-bottom:3px}
+.qp-half-sheet .qp-question{grid-template-columns:5mm minmax(0,1fr);column-gap:.8mm;margin-bottom:2px}
+.qp-half-sheet .qp-q-num{font-size:8.1pt}
+.qp-half-sheet .qp-q-marks{font-size:7.3pt;margin:0;min-width:3.5mm}
+.qp-half-sheet .qp-q-top{gap:1.2mm}
+.qp-half-sheet .qp-q-text{line-height:1.1}
+.qp-half-sheet .qp-tf-response-box{width:5mm;height:4.2mm;flex-basis:5mm;margin-left:.5mm}
+.qp-half-sheet .qp-answer-choices{font-size:7.7pt;column-gap:5px;row-gap:1px;margin-top:1px}
+.qp-half-sheet .qp-answer-choice{gap:2px}
+.qp-half-sheet .qp-choice-box{width:2.5mm;height:2.5mm;flex-basis:2.5mm}
+.qp-half-sheet .qp-match-columns{gap:.5mm 2.5mm;margin:1px 0 2px}
+.qp-half-sheet .qp-match-title{font-size:7.4pt;margin-bottom:1px}
+.qp-half-sheet .qp-match-list{font-size:7.7pt;line-height:1.12;padding-left:3.5mm;gap:0}
+.qp-half-sheet .qp-answer-line{height:7px;margin-top:1px}
+.qp-half-sheet .qp-stimulus{font-size:7.6pt;line-height:1.14;padding:2px 3px;margin:1px 0 2px}
+.qp-half-sheet .qp-diagram-space{height:23mm}
+.qp-half-sheet .qp-map-space{height:26mm}
+.qp-half-sheet .qp-page-footer{font-size:6.5pt}
+
+@media screen and (max-width:1150px){
+    .qp-page-shell{padding-left:0;padding-right:0}
+    .qp-rendered-pages{align-items:flex-start;overflow-x:auto;padding:4px 0 14px}
+    .qp-rendered-sheet,.qp-two-up-page{flex:none}
+}
+@media screen and (max-width:680px){
+    .qp-page-shell{padding:0 0 18px}
+    .qp-rendered-pages{padding-bottom:10px}
+    .qp-preview-label{padding:0 2px;font-size:10px}
+    .qp-preview-label span:last-child{font-size:10px;padding:6px 9px}
+}
+
 @media print{
-    @page{size:A4 portrait;margin:10mm 12mm}
-    html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
-    .admin-sidebar,.admin-backdrop,.admin-topbar,.admin-menu-toggle,.admin-search,.admin-user-info,.admin-topbar-notif,.admin-notif-dropdown,.admin-user-profile,.admin-user-dropdown,.admin-my-dash-btn,.admin-sidebar-foot,.flash-stack,.qp-toolbar,.no-print,script{display:none!important;visibility:hidden!important}
-    .qp-page-shell{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
-    .admin-main,body.admin-sidebar-collapsed .admin-main,.admin-content{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:#fff!important}
-    .qp-print-stage{display:block!important;width:100%!important;margin:0!important;padding:0!important;gap:0!important}
-    .qp-sheet,.qp-sheet.qp-landscape-preview{display:block!important;width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;max-width:none!important;overflow:visible!important;break-after:auto;page-break-after:auto}
-    .qp-sheet-copy{display:none!important}
-
-    /* Print two-up using two independent, complete question papers. */
-    .qp-print-stage.qp-two-up{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:3mm!important;row-gap:0!important;align-items:start!important;width:100%!important;margin:0!important;padding:0!important}
-    .qp-two-up .qp-sheet{display:block!important;width:100%!important;min-width:0!important;min-height:196mm!important;height:auto!important;margin:0!important;padding:4mm 4mm!important;box-shadow:none!important;font-size:9.4pt!important;line-height:1.22!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important}
-    .qp-two-up .qp-sheet-copy{display:block!important}
-
-    /* Centered logo-free header: identical structure in every print mode. */
-    .qp-header{display:block!important;width:100%!important;text-align:center!important;
-        margin:0 0 3px!important;padding:4px 2mm 5px!important;
-        border-top:1.4px solid #111!important;border-bottom:1.8px solid #111!important;
-        break-inside:avoid!important;page-break-inside:avoid!important}
-    .qp-school{display:block!important;font-size:16pt!important;font-weight:900!important;
-        line-height:1.08!important;white-space:normal!important;margin:0 0 2px!important}
-    .qp-place{display:block!important;font-size:9.5pt!important;font-weight:700!important;
-        line-height:1.1!important;margin:0 0 3px!important}
-    .qp-header-accent{display:block!important;width:34mm!important;height:1px!important;
-        background:#555!important;margin:0 auto 3px!important}
-    .qp-exam{display:block!important;font-size:12pt!important;font-weight:800!important;
-        line-height:1.1!important;margin:0!important}
-
-    .qp-meta-row{display:grid!important;grid-template-columns:1fr 1fr 1fr 1fr!important;gap:2mm!important;font-size:10pt!important;margin:5px 0 3px!important;padding:0 1mm!important}
-    .qp-meta-row span{white-space:nowrap!important}
-    .qp-rule{display:block!important;border:0!important;border-top:1.4px solid #000!important;margin:4px 0!important}
-    .qp-student-row{display:grid!important;grid-template-columns:1.35fr 1fr 1fr .8fr!important;gap:2mm!important;font-size:9.5pt!important;margin:5px 0 9px!important;padding:0 1mm!important}
-    .qp-student-row span{white-space:nowrap!important}
-    .qp-instruction{font-size:11pt!important;margin:6px 0 2px!important}
-    .qp-subinstruction{font-size:8.5pt!important;margin:0 0 9px!important}
-
-    /* Sequential columns: JS assigns only the remaining printable page height. */
-    .qp-columns{display:block!important;width:100%!important;
-        column-count:1!important;column-width:auto!important;column-gap:0!important;
-        column-rule:0!important;column-fill:auto!important}
-    .qp-columns.qp-double-column{column-count:2!important;column-width:auto!important;
-        column-gap:8mm!important;column-rule:0.25mm solid #d1d5db!important;
-        column-fill:auto!important}
-    .qp-section{width:100%!important;margin:0 0 10px!important;break-inside:auto!important;page-break-inside:auto!important}
-
-    .qp-section-heading{break-after:avoid!important;page-break-after:avoid!important}
-    .qp-question,.qp-match-table,.qp-options-grid{break-inside:avoid!important;page-break-inside:avoid!important;-webkit-column-break-inside:avoid!important}
-
-    /* Two-up copies: readable typography and compact spacing, no logo assets. */
-    .qp-two-up .qp-header{padding:3px 1mm 4px!important;margin-bottom:2px!important}
-    .qp-two-up .qp-school{font-size:10.2pt!important;line-height:1.05!important;
-        white-space:normal!important;margin:0 0 1.5px!important}
-    .qp-two-up .qp-place{font-size:7.8pt!important;line-height:1.05!important;margin:0 0 2.5px!important}
-    .qp-two-up .qp-header-accent{width:24mm!important;margin:0 auto 2.5px!important}
-    .qp-two-up .qp-exam{font-size:8.8pt!important;line-height:1.08!important}
-    .qp-two-up .qp-meta-row{font-size:8pt!important;gap:1mm!important;margin:3px 0 2px!important}
-    .qp-two-up .qp-rule{margin:2px 0!important}
-    .qp-two-up .qp-student-row{font-size:7.8pt!important;gap:1mm!important;margin:3px 0 6px!important;grid-template-columns:1.25fr 1fr 1fr .8fr!important}
-    .qp-two-up .qp-instruction{font-size:9.5pt!important;margin:4px 0 1px!important}
-    .qp-two-up .qp-subinstruction{font-size:7.4pt!important;margin-bottom:5px!important}
-    .qp-two-up .qp-section-heading{font-size:9pt!important;margin-bottom:3px!important}
-    .qp-two-up .qp-question{gap:3px!important;margin-bottom:4px!important}
-    .qp-two-up .qp-q-num{flex-basis:16px!important}
-    .qp-two-up .qp-q-marks{font-size:8.6pt!important}
-    .qp-two-up .qp-options-grid,.qp-two-up .qp-match-table{font-size:8.8pt!important}
-    .qp-two-up .qp-match-table th,.qp-two-up .qp-match-table td{padding:2px 3px!important}
-    .qp-two-up .qp-answer-line{height:10px!important}
+    @page{size:A4 portrait;margin:0}
+    html,body{width:auto!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
+    body{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    .admin-sidebar,.admin-backdrop,.admin-topbar,.admin-menu-toggle,.admin-search,.admin-user-info,.admin-topbar-notif,.admin-notif-dropdown,.admin-user-profile,.admin-user-dropdown,.admin-my-dash-btn,.admin-sidebar-foot,.flash-stack,.qp-toolbar,.qp-preview-label,.no-print,script{display:none!important;visibility:hidden!important}
+    .qp-page-shell,.admin-main,body.admin-sidebar-collapsed .admin-main,.admin-content{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important}
+    .qp-print-stage{display:block!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;overflow:visible!important}
+    .qp-source-sheet{display:none!important}
+    .qp-rendered-pages{display:block!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
+    .qp-rendered-sheet,.qp-two-up-page{break-after:page!important;page-break-after:always!important;margin:0!important;border:0!important;box-shadow:none!important}
+    .qp-rendered-sheet:last-child,.qp-two-up-page:last-child{break-after:auto!important;page-break-after:auto!important}
+    .qp-rendered-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;padding:10mm 12mm!important;overflow:hidden!important}
+    .qp-rendered-sheet.qp-landscape{width:297mm!important;height:210mm!important;min-height:210mm!important;padding:7mm 8mm!important}
+    .qp-two-up-page{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3mm!important;width:297mm!important;height:210mm!important;min-height:210mm!important;padding:7mm!important;overflow:hidden!important}
+    .qp-half-sheet{display:flex!important;width:100%!important;height:196mm!important;min-height:196mm!important;padding:3.5mm!important;overflow:hidden!important;font-size:9.1pt!important;line-height:1.14!important}
+    /* Keep compact two-up typography identical to the on-screen A5 preview.
+       These explicit overrides neutralize legacy print-only A4 typography. */
+    .qp-half-sheet .qp-header{padding:2px 1mm 3px!important;margin:0 0 2px!important}
+    .qp-half-sheet .qp-school{font-size:10.1pt!important;line-height:1.04!important;letter-spacing:0!important;margin:0 0 1px!important}
+    .qp-half-sheet .qp-place{font-size:7.6pt!important;line-height:1.04!important;margin:0 0 2px!important}
+    .qp-half-sheet .qp-header-accent{width:22mm!important;margin:0 auto 2px!important}
+    .qp-half-sheet .qp-exam{font-size:8.6pt!important;line-height:1.06!important;margin:0!important}
+    .qp-half-sheet .qp-meta-row{font-size:7.3pt!important;gap:.6mm!important;margin:2px 0 2px!important;padding:0!important}
+    .qp-half-sheet .qp-rule{margin:1.5px 0!important}
+    .qp-half-sheet .qp-student-row{font-size:7pt!important;gap:.6mm!important;margin:2px 0 4px!important;padding:0!important;grid-template-columns:1.25fr 1fr 1fr .8fr!important}
+    .qp-half-sheet .qp-instruction{font-size:8.5pt!important;margin:3px 0 1px!important}
+    .qp-half-sheet .qp-subinstruction{font-size:6.7pt!important;margin:0 0 4px!important}
+    .qp-half-sheet .qp-page-body{column-gap:3mm!important}
+    .qp-half-sheet .qp-section-heading{font-size:8pt!important;margin:0 0 2px!important;padding-bottom:1px!important}
+    .qp-half-sheet .qp-section-heading span:last-child{font-size:7.1pt!important}
+    .qp-half-sheet .qp-section-fragment{margin-bottom:3px!important}
+    .qp-half-sheet .qp-question{grid-template-columns:4mm minmax(0,1fr)!important;column-gap:.8mm!important;margin-bottom:2px!important}
+    .qp-half-sheet .qp-q-num{font-size:8.1pt!important}
+    .qp-half-sheet .qp-q-marks{font-size:7.3pt!important;margin:0!important;min-width:3.5mm!important}
+    .qp-half-sheet .qp-q-top{gap:1.2mm!important}
+    .qp-half-sheet .qp-q-text{line-height:1.1!important}
+    .qp-half-sheet .qp-tf-response-box{width:5mm!important;height:4.2mm!important;flex-basis:5mm!important;margin-left:.5mm!important}
+    .qp-half-sheet .qp-answer-choices{font-size:7.7pt!important;column-gap:5px!important;row-gap:1px!important;margin-top:1px!important}
+    .qp-half-sheet .qp-answer-choice{gap:2px!important}
+    .qp-half-sheet .qp-choice-box{width:2.5mm!important;height:2.5mm!important;flex-basis:2.5mm!important}
+    .qp-half-sheet .qp-match-columns{gap:.5mm 2.5mm!important;margin:1px 0 2px!important}
+    .qp-half-sheet .qp-match-title{font-size:7.4pt!important;margin-bottom:1px!important}
+    .qp-half-sheet .qp-match-list{font-size:7.7pt!important;line-height:1.12!important;padding-left:3.5mm!important;gap:0!important}
+    .qp-half-sheet .qp-answer-line{height:7px!important;margin-top:1px!important}
+    .qp-half-sheet .qp-stimulus{font-size:7.6pt!important;line-height:1.15!important;padding:3px 4px!important;margin:2px 0 3px!important}
+    .qp-half-sheet .qp-diagram-space{height:23mm!important}
+    .qp-half-sheet .qp-map-space{height:26mm!important}
+    .qp-page-body{display:grid!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+    .qp-page-body.qp-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .qp-page-column{min-height:0!important;overflow:hidden!important}
     *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
+
 </style>
-<style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:10mm 12mm}</style>
+<style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
 <div class="qp-page-shell">
     <section class="qp-toolbar no-print" aria-label="Question paper print settings">
@@ -289,7 +363,7 @@
         </div>
 
         <div class="qp-toolbar-footer">
-            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Layout tip:</strong> Double Columns fills the first column from top to bottom before continuing in the second column. The selected layout is applied to both copies in double-page mode.</span></p>
+            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Layout tip:</strong> Preview aur PDF ka page layout same rahega. School header sirf first page par aayega; next pages questions continue karenge.</span></p>
             <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save as PDF</button>
         </div>
     </section>
@@ -299,12 +373,12 @@
         <span id="qp-preview-status" aria-live="polite">A4 Portrait · Single Column</span>
     </div>
 <div class="qp-print-stage" id="qp-print-stage">
-    <main class="qp-sheet" id="qp-sheet" data-orientation="portrait">
+    <main class="qp-sheet qp-source-sheet" id="qp-sheet" data-orientation="portrait" aria-hidden="true">
         <header class="qp-header">
             <h1 class="qp-school">{{ school_name or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR' }}</h1>
             <p class="qp-place">{{ school_address or 'NAVINAGAR (JAMUI)' }}</p>
             <div class="qp-header-accent" aria-hidden="true"></div>
-            <p class="qp-exam">{{ paper['title'] }}{% if paper['exam_year'] %} {{ paper['exam_year'] }}{% endif %}</p>
+            <p class="qp-exam">{{ paper['title'] }}{% if paper['exam_year'] and (paper['exam_year']|string) not in (paper['title']|string) %} {{ paper['exam_year'] }}{% endif %}</p>
         </header>
 
         <div class="qp-meta-row">
@@ -333,40 +407,22 @@
                         {% if section and section|string|lower not in ['general','none',''] %}
                             <div class="qp-section-heading">
                                 <span>{{ section }}</span>
-                                <span>{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}</span>
+                                <span>{% if '(' not in (section|string) %}{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}{% endif %}</span>
                             </div>
                         {% endif %}
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
-                            <div class="qp-question">
+                            <div class="qp-question" data-question-type="{{ q['question_type'] or 'normal' }}">
                                 <div class="qp-q-num">{{ numbering.value }}.</div>
                                 <div class="qp-q-content">
                                     <div class="qp-q-top">
                                         <div class="qp-q-text">{{ q['question_text'] }}</div>
-                                        <span class="qp-q-marks">[{{ q['marks'] }}]</span>
+                                        <span class="qp-q-marks">{{ q['marks'] }}</span>
                                     </div>
-                                    {% if q['question_type'] == 'mcq' and q['options'] %}
-                                        {% set option_list = q['options'].replace('\n', ',').split(',') %}
-                                        <div class="qp-options-grid">
-                                            {% for opt in option_list if opt.strip() %}
-                                                <div class="qp-option-item"><span class="qp-option-label">({{ ['A','B','C','D','E','F','G','H','I','J'][loop.index0] if loop.index0 < 10 else loop.index }}).</span><span>{{ opt.strip() }}</span></div>
-                                            {% endfor %}
-                                        </div>
-                                    {% elif q['question_type'] == 'matching' and q['options'] %}
-                                        {% set pairs = q['options'].replace('\n', ',').split(',') %}
-                                        <table class="qp-match-table">
-                                            <thead><tr><th style="width:50%">Column A</th><th>Column B</th></tr></thead>
-                                            <tbody>
-                                            {% for pair in pairs if pair.strip() %}
-                                                {% set pair_parts = pair.split('|', 1) %}
-                                                <tr><td>{{ pair_parts[0].strip() }}</td><td>{{ pair_parts[1].strip() if pair_parts|length > 1 else '' }}</td></tr>
-                                            {% endfor %}
-                                            </tbody>
-                                        </table>
-                                    {% elif q['options'] %}
-                                        <div class="qp-q-text">{{ q['options'] }}</div>
-                                    {% endif %}
-                                    {% if q['lines']|int > 0 and q['question_type'] != 'matching' and q['question_type'] != 'mcq' %}
+                                    <div class="qp-question-extra"
+                                         data-type="{{ q['question_type'] or 'normal' }}"
+                                         data-options="{{ (q['options'] or '')|e }}"></div>
+                                    {% if q['lines']|int > 0 and q['question_type'] not in ['matching','mcq','multi_select','true_false','sequencing','odd_one_out'] %}
                                         {% for _ in range(q['lines']|int) %}<div class="qp-answer-line"></div>{% endfor %}
                                     {% endif %}
                                 </div>
@@ -379,9 +435,171 @@
             <div class="qp-empty"><h3>No questions have been added yet.</h3></div>
         {% endif %}
     </main>
-    <main class="qp-sheet qp-sheet-copy" id="qp-sheet-copy" aria-hidden="true"></main>
+    <div class="qp-rendered-pages" id="qp-rendered-pages" aria-live="polite"></div>
 </div>
 </div>
+
+<script>
+(function(){
+    'use strict';
+    const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    function parseData(raw){
+        if(!raw) return {};
+        try{
+            const parsed=JSON.parse(raw);
+            if(typeof parsed==='string'){
+                try{return JSON.parse(parsed);}catch(_){return {legacy_text:parsed};}
+            }
+            if(parsed&&typeof parsed==='object') return parsed;
+            return {legacy_text:String(parsed)};
+        }catch(_){
+            return {legacy_text:String(raw)};
+        }
+    }
+
+    function legacyOptions(data){
+        if(Array.isArray(data)) return data.map(String);
+        if(Array.isArray(data.options)) return data.options.map(item=>String(item));
+        return String(data.legacy_text||'').split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
+    }
+
+    function legacyPairs(data){
+        const source=Array.isArray(data)?data:data.pairs;
+        if(Array.isArray(source)){
+            return source.map(pair=>{
+                if(pair&&typeof pair==='object'){
+                    return {left:String(pair.left??pair.column_a??''),right:String(pair.right??pair.column_b??'')};
+                }
+                const parts=String(pair).split('|');
+                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+            }).filter(pair=>pair.left||pair.right);
+        }
+        return String(data.legacy_text||'').split(/\r?\n/).map(line=>{
+            const parts=line.split('|');
+            return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+        }).filter(pair=>pair.left||pair.right);
+    }
+
+    function add(parent,tag,className,text){
+        const node=document.createElement(tag);
+        if(className) node.className=className;
+        if(text!==undefined) node.textContent=text;
+        parent.appendChild(node);
+        return node;
+    }
+
+    function renderQuestionExtra(node){
+        const type=node.dataset.type||'normal';
+        const data=parseData(node.dataset.options||'');
+        node.innerHTML='';
+
+        if(['case_study','comprehension','source_based'].includes(type)&&data.passage){
+            const block=add(node,'div','qp-extra-block');
+            const label=type==='case_study'?'CASE STUDY':type==='comprehension'?'PASSAGE':'SOURCE / DATA';
+            add(block,'div','qp-extra-label',label);
+            add(block,'div','qp-stimulus',data.passage);
+        }
+
+        if(type==='assertion_reason'){
+            const block=add(node,'div','qp-extra-block');
+            if(data.assertion) add(block,'div','qp-assertion','Assertion (A): '+data.assertion);
+            if(data.reason) add(block,'div','qp-assertion','Reason (R): '+data.reason);
+            let choices=Array.isArray(data.options)?data.options:[];
+            if(!choices.length){
+                choices=[
+                    'Both A and R are true and R is the correct explanation of A.',
+                    'Both A and R are true but R is not the correct explanation of A.',
+                    'A is true but R is false.',
+                    'A is false but R is true.'
+                ];
+            }
+            const grid=add(block,'div','qp-answer-choices');
+            choices.forEach((choice,index)=>{
+                const item=add(grid,'div','qp-answer-choice');
+                add(item,'span','qp-choice-mark','('+ (LETTERS[index]||index+1) +')');
+                add(item,'span','',choice);
+            });
+        }
+
+        if(type==='matching'){
+            const pairs=legacyPairs(data);
+            if(pairs.length){
+                const block=add(node,'div','qp-extra-block');
+                const columns=add(block,'div','qp-match-columns');
+                const rightItems=pairs.map(pair=>pair.right);
+                if(rightItems.length>1) rightItems.unshift(rightItems.pop());
+
+                const leftColumn=add(columns,'div','qp-match-column');
+                add(leftColumn,'div','qp-match-title','Column A');
+                const leftList=add(leftColumn,'ol','qp-match-list');
+                pairs.forEach(pair=>add(leftList,'li','',pair.left));
+
+                const rightColumn=add(columns,'div','qp-match-column');
+                add(rightColumn,'div','qp-match-title','Column B');
+                const rightList=add(rightColumn,'ol','qp-match-list');
+                rightList.type='A';
+                rightItems.forEach(item=>add(rightList,'li','',item));
+            }
+        }
+
+        if(['mcq','multi_select','odd_one_out'].includes(type)){
+            const choices=legacyOptions(data);
+            if(choices.length){
+                const block=add(node,'div','qp-extra-block');
+                const grid=add(block,'div','qp-answer-choices');
+                choices.forEach((choice,index)=>{
+                    const item=add(grid,'div','qp-answer-choice');
+                    if(type==='multi_select'){
+                        add(item,'span','qp-choice-box','');
+                    }else{
+                        add(item,'span','qp-choice-mark','('+(LETTERS[index]||index+1)+')');
+                    }
+                    add(item,'span','',choice);
+                });
+            }
+        }
+
+        if(type==='true_false'){
+            const questionTop=node.closest('.qp-question')?.querySelector('.qp-q-top');
+            if(questionTop && !questionTop.querySelector('.qp-tf-response-box')){
+                const box=document.createElement('span');
+                box.className='qp-tf-response-box';
+                box.setAttribute('aria-label','Write T or F, or mark true or false');
+                box.setAttribute('title','Student response');
+                const marks=questionTop.querySelector('.qp-q-marks');
+                questionTop.insertBefore(box,marks||null);
+            }
+        }
+
+        if(type==='sequencing'){
+            const steps=legacyOptions(data);
+            if(steps.length){
+                const block=add(node,'div','qp-extra-block');
+                const list=add(block,'ol','qp-sequence-list');
+                steps.slice().reverse().forEach(step=>add(list,'li','',step));
+            }
+        }
+
+        if(type==='internal_choice'&&data.alternative_question){
+            const block=add(node,'div','qp-extra-block');
+            add(block,'div','qp-or-choice','OR');
+            add(block,'div','',data.alternative_question);
+        }
+
+        if(type==='diagram_based'){
+            const block=add(node,'div','qp-extra-block');
+            add(block,'div','qp-diagram-space','Diagram / Drawing Space');
+        }
+        if(type==='map_based'){
+            const block=add(node,'div','qp-extra-block');
+            add(block,'div','qp-map-space','Map Work Space');
+        }
+    }
+
+    document.querySelectorAll('.qp-question-extra').forEach(renderQuestionExtra);
+})();
+</script>
 
 <script>
 (function () {
@@ -393,192 +611,296 @@
     const pagesHint = document.getElementById('qp-pages-hint');
     const columnsHint = document.getElementById('qp-columns-hint');
     const stage = document.getElementById('qp-print-stage');
-    const mainSheet = document.getElementById('qp-sheet');
-    const copySheet = document.getElementById('qp-sheet-copy');
+    const sourceSheet = document.getElementById('qp-sheet');
+    const renderedPages = document.getElementById('qp-rendered-pages');
     const pageStyle = document.getElementById('qp-dynamic-page-style');
     const previewStatus = document.getElementById('qp-preview-status');
+    const HEADER_SELECTORS = [
+        '.qp-header', '.qp-meta-row', '.qp-rule', '.qp-student-row',
+        '.qp-instruction', '.qp-subinstruction'
+    ];
 
-    function applyColumnsToSheet(sheet) {
-        if (!sheet || !columnsSelect) return;
-        const area = sheet.querySelector('.qp-columns');
-        if (!area) return;
+    let rebuildQueued = false;
+    let lastLayoutKey = '';
 
-        const isDouble = columnsSelect.value === '2';
-        area.classList.toggle('qp-double-column', isDouble);
-        area.classList.toggle('qp-single-column', !isDouble);
-
-        /*
-         * Inline !important values keep the selected count stable across screen
-         * and print media stylesheets. "auto" + a measured height means the
-         * first column fills top-to-bottom before the second column starts.
-         */
-        area.style.setProperty('column-count', isDouble ? '2' : '1', 'important');
-        area.style.setProperty('column-width', 'auto', 'important');
-        area.style.setProperty('column-fill', 'auto', 'important');
-        area.style.setProperty('column-gap', isDouble ? '8mm' : '0', 'important');
-        area.style.setProperty('column-rule', isDouble ? '0.25mm solid #d1d5db' : '0', 'important');
-        area.style.setProperty('height', 'auto');
+    function currentSettings() {
+        const orientation = orientationSelect && orientationSelect.value === 'landscape'
+            ? 'landscape' : 'portrait';
+        const twoUp = orientation === 'landscape' && pagesSelect && pagesSelect.value === '2';
+        return {
+            orientation,
+            twoUp,
+            columns: columnsSelect && columnsSelect.value === '2' ? 2 : 1
+        };
     }
 
-    function applyColumns() {
-        applyColumnsToSheet(mainSheet);
-        if (stage && stage.classList.contains('qp-two-up')) {
-            applyColumnsToSheet(copySheet);
+    function updateControls(settings) {
+        if (pagesSelect) {
+            pagesSelect.disabled = settings.orientation !== 'landscape';
+            if (settings.orientation !== 'landscape') pagesSelect.value = '1';
         }
-    }
-
-    function updatePreviewStatus() {
-        if (!previewStatus || !orientationSelect || !columnsSelect || !pagesSelect) return;
-        const orientation = orientationSelect.value === 'landscape' ? 'Landscape' : 'Portrait';
-        const columns = columnsSelect.value === '2' ? 'Double Column' : 'Single Column';
-        const copies = orientationSelect.value === 'landscape' && pagesSelect.value === '2'
-            ? ' · 2 Copies per Sheet' : '';
-        previewStatus.textContent = 'A4 ' + orientation + ' · ' + columns + copies;
-    }
-
-    function refreshSecondCopy() {
-        if (!mainSheet || !copySheet || !stage || !orientationSelect || !pagesSelect) return;
-        const isTwoUp = orientationSelect.value === 'landscape' && pagesSelect.value === '2';
-        stage.classList.toggle('qp-two-up', isTwoUp);
-
-        if (columnsSelect) columnsSelect.disabled = false;
+        if (pagesHint) {
+            pagesHint.textContent = settings.orientation === 'landscape'
+                ? 'Landscape mein ek complete copy ya same A4 sheet par do identical copies print kar sakte hain.'
+                : 'Two-copy printing sirf Landscape orientation mein available hai.';
+        }
         if (columnsHint) {
-            columnsHint.textContent = isTwoUp
-                ? 'Landscape Double Page: dono copies mein selected Single/Double Columns layout apply hoga.'
-                : 'Double Columns pehle left column ko available height tak fill karega, phir right column mein continue karega.';
+            columnsHint.textContent = settings.columns === 2
+                ? 'Questions left-to-right columns mein continue honge. Har section heading sirf ek baar print hogi; agle column mein repeat nahi hogi.'
+                : 'Questions ek continuous column mein flow honge. Page bharne par agla page automatically banega.';
         }
-
-        /* Clone the complete question paper, retaining the selected layout. */
-        copySheet.innerHTML = isTwoUp ? mainSheet.innerHTML : '';
-        copySheet.setAttribute('aria-hidden', isTwoUp ? 'false' : 'true');
-        if (isTwoUp) {
-            copySheet.querySelectorAll('[id]').forEach(function (node) {
-                node.removeAttribute('id');
-            });
+        if (pageStyle) {
+            pageStyle.textContent = settings.orientation === 'landscape'
+                ? '@page { size: A4 landscape; margin: 0; }'
+                : '@page { size: A4 portrait; margin: 0; }';
         }
-        copySheet.dataset.orientation = orientationSelect.value;
-        copySheet.classList.toggle('qp-landscape-preview', orientationSelect.value === 'landscape');
-
-        applyColumns();
-        if (isTwoUp) applyColumnsToSheet(copySheet);
-        updatePreviewStatus();
     }
 
-    function setSequentialColumnHeights() {
-        if (!mainSheet || !stage || !columnsSelect) return;
-        const isDouble = columnsSelect.value === '2';
-        const isLandscape = orientationSelect && orientationSelect.value === 'landscape';
-        const isTwoUp = stage.classList.contains('qp-two-up');
-        const pxPerMm = 96 / 25.4;
-        const pageContentHeightMm = isLandscape ? 196 : 277;
+    function clonePageHeader(target) {
+        const header = document.createElement('div');
+        header.className = 'qp-page-header';
+        HEADER_SELECTORS.forEach(selector => {
+            const original = sourceSheet.querySelector(selector);
+            if (original) header.appendChild(original.cloneNode(true));
+        });
+        target.appendChild(header);
+        return header;
+    }
 
-        [mainSheet, copySheet].forEach(function (sheet) {
-            if (!sheet || (sheet === copySheet && !isTwoUp)) return;
-            const area = sheet.querySelector('.qp-columns');
-            if (!area) return;
+    function createLogicalPaper(settings, includeHeader) {
+        const paper = document.createElement('main');
+        paper.className = settings.twoUp
+            ? 'qp-half-sheet'
+            : 'qp-rendered-sheet' + (settings.orientation === 'landscape' ? ' qp-landscape' : '');
+        if (includeHeader) clonePageHeader(paper);
 
-            area.style.setProperty('height', 'auto');
-            if (!isDouble) return;
+        const body = document.createElement('div');
+        body.className = 'qp-page-body' + (settings.columns === 2 ? ' qp-cols-2' : '');
+        body.style.gridTemplateColumns = settings.columns === 2
+            ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,1fr)';
+        const columns = [];
+        const count = settings.columns;
+        for (let i = 0; i < count; i++) {
+            const column = document.createElement('div');
+            column.className = 'qp-page-column';
+            column.dataset.columnIndex = String(i);
+            body.appendChild(column);
+            columns.push(column);
+        }
+        paper.appendChild(body);
+        return { paper, body, columns };
+    }
 
-            /* Force layout after the correct orientation and copy mode are set. */
-            void sheet.offsetHeight;
-            const sheetRect = sheet.getBoundingClientRect();
-            const areaRect = area.getBoundingClientRect();
-            const topOffsetMm = Math.max(0, (areaRect.top - sheetRect.top) / pxPerMm);
+    function createPhysicalPage(settings, includeHeader) {
+        let physical;
+        let logical;
+        if (settings.twoUp) {
+            physical = document.createElement('section');
+            physical.className = 'qp-two-up-page';
+            logical = createLogicalPaper(settings, includeHeader);
+            physical.appendChild(logical.paper);
+        } else {
+            physical = createLogicalPaper(settings, includeHeader).paper;
+            logical = {
+                paper: physical,
+                body: physical.querySelector('.qp-page-body'),
+                columns: [...physical.querySelectorAll('.qp-page-column')]
+            };
+        }
+        renderedPages.appendChild(physical);
+        // Force browser layout so the page body exposes its real printable height.
+        void physical.offsetHeight;
+        return { physical, logical };
+    }
 
-            /* Two-up sheets already have a compact 4mm inner bottom pad. */
-            const bottomPaddingMm = isTwoUp ? 4 : 0;
-            const safetyMm = 3;
-            const availableMm = pageContentHeightMm - topOffsetMm - bottomPaddingMm - safetyMm;
-            const heightMm = Math.max(20, availableMm);
+    function duplicateTwoUpPage(page) {
+        const sourceHalf = page.logical.paper;
+        const duplicate = sourceHalf.cloneNode(true);
+        duplicate.classList.add('qp-half-sheet-copy');
+        duplicate.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+        page.physical.appendChild(duplicate);
+    }
 
-            area.style.setProperty('height', heightMm.toFixed(2) + 'mm', 'important');
-            area.style.setProperty('column-fill', 'auto', 'important');
+    function makeSectionFragment(section, sectionIndex, includeHeading) {
+        const fragment = document.createElement('section');
+        fragment.className = 'qp-section-fragment';
+        fragment.dataset.sectionIndex = String(sectionIndex);
+        const heading = section.querySelector('.qp-section-heading');
+        if (includeHeading && heading) fragment.appendChild(heading.cloneNode(true));
+        return fragment;
+    }
+
+    function removeEmptyFragment(fragment) {
+        if (fragment && !fragment.querySelector('.qp-question')) fragment.remove();
+    }
+
+    function isColumnOverflowing(column) {
+        return column.scrollHeight > column.clientHeight + 2;
+    }
+
+    function buildPages() {
+        if (!sourceSheet || !renderedPages) return;
+        const settings = currentSettings();
+        updateControls(settings);
+        renderedPages.innerHTML = '';
+        stage.classList.toggle('qp-layout-two-up', settings.twoUp);
+
+        const sourceQuestions = sourceSheet.querySelectorAll('.qp-section');
+        if (!sourceQuestions.length) {
+            const empty = document.createElement('div');
+            empty.className = 'qp-empty';
+            empty.textContent = 'No questions have been added yet.';
+            renderedPages.appendChild(empty);
+            if (previewStatus) previewStatus.textContent = 'A4 ' + settings.orientation + ' · No questions';
+            return;
+        }
+
+        let page = createPhysicalPage(settings, true);
+        let columnIndex = 0;
+        let activeFragment = null;
+        let pageCount = 1;
+        let overflowQuestions = 0;
+        let advanceBeforeNextQuestion = false;
+
+        function currentColumn() {
+            return page.logical.columns[columnIndex];
+        }
+
+        function advanceColumn() {
+            removeEmptyFragment(activeFragment);
+            activeFragment = null;
+            columnIndex += 1;
+            if (columnIndex >= settings.columns) {
+                if (settings.twoUp) duplicateTwoUpPage(page);
+                page = createPhysicalPage(settings, false);
+                pageCount += 1;
+                columnIndex = 0;
+            }
+        }
+
+        sourceQuestions.forEach((section, sectionIndex) => {
+            const questions = [...section.querySelectorAll(':scope > .qp-question')];
+            if (!questions.length) return;
+            let currentSectionFragment = null;
+            let sectionHeadingPlaced = false;
+            const hasSectionHeading = Boolean(section.querySelector('.qp-section-heading'));
+
+            function createCurrentSectionFragment() {
+                const fragment = makeSectionFragment(
+                    section,
+                    sectionIndex,
+                    hasSectionHeading && !sectionHeadingPlaced
+                );
+                currentColumn().appendChild(fragment);
+                activeFragment = fragment;
+                return fragment;
+            }
+
+            questions.forEach(question => {
+                if (advanceBeforeNextQuestion) {
+                    advanceColumn();
+                    advanceBeforeNextQuestion = false;
+                    currentSectionFragment = null;
+                }
+                if (!currentSectionFragment || !currentSectionFragment.isConnected ||
+                    Number(currentSectionFragment.parentElement?.dataset.columnIndex) !== columnIndex) {
+                    currentSectionFragment = createCurrentSectionFragment();
+                }
+
+                const questionCopy = question.cloneNode(true);
+                currentSectionFragment.appendChild(questionCopy);
+                void currentColumn().offsetHeight;
+
+                if (isColumnOverflowing(currentColumn())) {
+                    questionCopy.remove();
+                    removeEmptyFragment(currentSectionFragment);
+                    currentSectionFragment = null;
+                    advanceColumn();
+
+                    // Keep a section heading only on the first fragment that
+                    // successfully receives a question. Continuation fragments
+                    // on later columns/pages must not repeat it.
+                    currentSectionFragment = createCurrentSectionFragment();
+                    currentSectionFragment.appendChild(questionCopy);
+                    void currentColumn().offsetHeight;
+
+                    // Very long individual questions cannot be split safely across
+                    // columns. Preserve them intact and flag them for teacher review.
+                    if (isColumnOverflowing(currentColumn())) {
+                        questionCopy.classList.add('qp-oversize-question');
+                        currentSectionFragment.classList.add('qp-oversize-fragment');
+                        overflowQuestions += 1;
+                        if (hasSectionHeading) sectionHeadingPlaced = true;
+                        advanceBeforeNextQuestion = true;
+                        currentSectionFragment = null;
+                    } else if (hasSectionHeading) {
+                        sectionHeadingPlaced = true;
+                    }
+                } else if (hasSectionHeading) {
+                    sectionHeadingPlaced = true;
+                }
+            });
+        });
+
+        if (settings.twoUp) duplicateTwoUpPage(page);
+
+        const layoutName = settings.columns === 2 ? 'Double Column' : 'Single Column';
+        const copyName = settings.twoUp ? ' · 2 Copies per Sheet' : '';
+        const pageName = pageCount + (pageCount === 1 ? ' page' : ' pages');
+        if (previewStatus) {
+            previewStatus.textContent = 'A4 ' + settings.orientation + ' · ' + layoutName + copyName + ' · ' + pageName;
+        }
+        if (overflowQuestions) {
+            const warning = document.createElement('p');
+            warning.className = 'qp-page-overflow-warning no-print';
+            warning.textContent = overflowQuestions + ' unusually long question(s) may need manual review for page fit.';
+            renderedPages.insertBefore(warning, renderedPages.firstChild);
+        }
+
+        // Avoid a blank trailing page when content ended exactly at a column edge.
+        const lastPhysical = renderedPages.lastElementChild;
+        if (lastPhysical && lastPhysical.classList.contains('qp-two-up-page')) {
+            const halves = lastPhysical.querySelectorAll('.qp-half-sheet');
+            if (halves.length === 1) duplicateTwoUpPage({physical:lastPhysical,logical:{paper:halves[0]}});
+        }
+    }
+
+    function scheduleRebuild() {
+        if (rebuildQueued) return;
+        rebuildQueued = true;
+        requestAnimationFrame(() => {
+            rebuildQueued = false;
+            buildPages();
         });
     }
 
-    function updateLayout() {
-        refreshSecondCopy();
-        /* Flush class, clone and inline column styles before measuring. */
-        void stage.offsetHeight;
-        setSequentialColumnHeights();
-        updatePreviewStatus();
-    }
-
-    function preparePrintLayout() {
-        updateLayout();
-        /* Force all styles and column fragments to be committed before print. */
-        void document.documentElement.offsetHeight;
-        void stage.offsetHeight;
-    }
-
     window.printQuestionPaper = function () {
-        preparePrintLayout();
+        buildPages();
+        // Ensure all cloned pages have final dimensions before opening print.
+        void document.documentElement.offsetHeight;
         window.print();
     };
 
     window.setQpOrientation = function (orientation) {
-        const selected = orientation === 'landscape' ? 'landscape' : 'portrait';
-        if (orientationSelect) orientationSelect.value = selected;
-        if (mainSheet) {
-            mainSheet.dataset.orientation = selected;
-            mainSheet.classList.toggle('qp-landscape-preview', selected === 'landscape');
-        }
-        if (pagesSelect) {
-            pagesSelect.disabled = selected !== 'landscape';
-            if (selected !== 'landscape') pagesSelect.value = '1';
-        }
-        if (pagesHint) {
-            pagesHint.textContent = selected === 'landscape'
-                ? 'Landscape mein ek complete paper ya ek sheet par do identical copies print kar sakte hain.'
-                : 'Double Page option sirf Landscape orientation mein available hai.';
-        }
-        if (pageStyle) {
-            pageStyle.textContent = selected === 'portrait'
-                ? '@page { size: A4 portrait; margin: 10mm 12mm; }'
-                : '@page { size: A4 landscape; margin: 7mm 7mm; }';
-        }
-        updateLayout();
+        if (orientationSelect) orientationSelect.value = orientation === 'landscape' ? 'landscape' : 'portrait';
+        if (orientationSelect && orientationSelect.value !== 'landscape' && pagesSelect) pagesSelect.value = '1';
+        scheduleRebuild();
     };
 
     window.setQpColumns = function (value) {
         if (columnsSelect) columnsSelect.value = value === '2' ? '2' : '1';
-        updateLayout();
+        scheduleRebuild();
     };
 
     window.setQpPagesPerSheet = function (value) {
         if (!pagesSelect) return;
-        if (!orientationSelect || orientationSelect.value !== 'landscape') {
-            pagesSelect.value = '1';
-        } else {
-            pagesSelect.value = value === '2' ? '2' : '1';
-        }
-        updateLayout();
+        pagesSelect.value = currentSettings().orientation === 'landscape' && value === '2' ? '2' : '1';
+        scheduleRebuild();
     };
 
-    document.addEventListener('DOMContentLoaded', function () {
-        if (orientationSelect) {
-            const initialOrientation = orientationSelect.value || 'portrait';
-            if (orientationSelect.value !== initialOrientation) orientationSelect.value = initialOrientation;
-            window.setQpOrientation(initialOrientation);
-        } else {
-            updateLayout();
-        }
-    });
-
-    window.addEventListener('beforeprint', preparePrintLayout);
-    window.addEventListener('afterprint', function () {
-        /* Restore the exact selected layout in preview after closing print dialog. */
-        updateLayout();
-    });
-    window.addEventListener('resize', function () {
-        window.requestAnimationFrame(function () {
-            updateLayout();
-        });
-    });
-    window.addEventListener('load', function () {
-        window.requestAnimationFrame(updateLayout);
-    });
+    document.addEventListener('DOMContentLoaded', buildPages);
+    window.addEventListener('beforeprint', buildPages);
+    window.addEventListener('resize', scheduleRebuild);
 })();
 </script>
 {% endblock %}

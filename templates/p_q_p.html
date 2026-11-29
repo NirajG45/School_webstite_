@@ -1,0 +1,688 @@
+
+{% extends "admin_base.html" %}
+{% block title %}{{ paper['title'] }} - Question Paper{% endblock %}
+{% block page_title %}Question Paper Preview{% endblock %}
+{% block content %}
+<style>
+/* ============================================================
+   QUESTION PAPER PREVIEW WORKSPACE
+   ============================================================ */
+.qp-page-shell{width:100%;max-width:1320px;margin:0 auto;padding:0 4px 24px;box-sizing:border-box;color:#172033}
+.qp-toolbar{width:100%;margin:0 auto 18px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(145deg,#fff 0%,#fbfdff 100%);border:1px solid #dce5ef;border-radius:18px;padding:22px 24px;box-shadow:0 12px 34px rgba(15,23,42,.065);box-sizing:border-box}
+.qp-toolbar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.qp-toolbar-main{min-width:0}
+.qp-toolbar-heading{display:flex;align-items:center;gap:12px;margin:0 0 7px;color:#111c31;font-size:20px;font-weight:850;letter-spacing:-.45px;line-height:1.25}
+.qp-toolbar-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#e0f2fe,#dbeafe);color:#075985;font-size:17px}
+.qp-toolbar-subtitle{font-size:13px;color:#64748b;margin:0;line-height:1.65;max-width:850px}
+.qp-toolbar-badge{display:inline-flex;align-items:center;gap:7px;flex:none;margin-top:4px;padding:8px 11px;border:1px solid #dbeafe;border-radius:999px;background:#f0f7ff;color:#245985;font-size:10px;font-weight:850;letter-spacing:.65px;text-transform:uppercase;white-space:nowrap}
+.qp-toolbar-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+.qp-control{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:13px 14px 12px;border:1px solid #e2e8f0;border-radius:13px;background:#f8fafc;color:#334155;box-sizing:border-box;transition:border-color .16s,box-shadow .16s,background .16s}
+.qp-control:focus-within{border-color:#93c5fd;background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.09)}
+.qp-control-label{display:flex;align-items:center;gap:8px;color:#334155;font-size:11px;font-weight:850;letter-spacing:.55px;text-transform:uppercase;line-height:1.25}
+.qp-control-label i{width:16px;text-align:center;color:#64748b;font-size:12px}
+.qp-select-wrap{position:relative;display:block;width:100%}
+.qp-control select{display:block;width:100%;min-width:0;appearance:none;-webkit-appearance:none;padding:11px 36px 11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033;font-family:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer}
+.qp-select-wrap:after{content:'\f078';font-family:'Font Awesome 6 Free';font-weight:900;position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:10px;color:#64748b;pointer-events:none}
+.qp-control select:focus{outline:none;border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,.12)}
+.qp-control select:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allowed}
+.qp-control-hint{display:block;min-height:31px;margin:0;color:#718096;font-size:11px;font-weight:500;line-height:1.45}
+.qp-toolbar-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:15px;border-top:1px solid #edf1f6}
+.qp-print-note{display:flex;align-items:flex-start;gap:9px;max-width:850px;margin:0;color:#64748b;font-size:12px;line-height:1.6}
+.qp-print-note i{margin-top:2px;color:#0e7490;font-size:14px}
+.qp-print-note strong{color:#334155}
+.qp-print-btn{align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border:0;border-radius:10px;padding:12px 19px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;font-size:13px;font-weight:850;cursor:pointer;white-space:nowrap;box-shadow:0 5px 14px rgba(13,148,136,.18)}
+.qp-print-btn:hover{background:linear-gradient(135deg,#115e59,#0f766e);transform:translateY(-1px)}
+.qp-preview-label{width:100%;margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#475569;font-size:11px;font-weight:850;letter-spacing:.65px;text-transform:uppercase}
+.qp-preview-label span:first-child{display:inline-flex;align-items:center;gap:8px}
+.qp-preview-label span:first-child i{color:#0e7490}
+.qp-preview-label span:last-child{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #dbe5ee;border-radius:999px;background:#fff;color:#526174;font-size:11px;font-weight:750;letter-spacing:0;text-transform:none}
+.qp-preview-label span:last-child:before{content:'';width:7px;height:7px;border-radius:50%;background:#0d9488}
+.qp-print-stage{width:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 18px 30px;box-sizing:border-box}
+.qp-sheet{transition:box-shadow .18s ease}
+@media screen{
+    .qp-print-stage{background:linear-gradient(145deg,#eef3f8 0%,#e7edf5 100%);border:1px solid #dce4ee;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+    .qp-sheet{box-shadow:0 12px 36px rgba(15,23,42,.15);border:1px solid #dfe5ec}
+}
+.qp-sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 4px 24px #00000012;padding:10mm 12mm;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;overflow:hidden}
+.qp-sheet.qp-landscape-preview{width:297mm;min-height:210mm;padding:7mm 8mm}
+.qp-print-stage.qp-two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:3mm;width:min(100%,297mm);margin:0 auto}
+.qp-print-stage.qp-two-up .qp-sheet{width:100%;min-width:0;min-height:196mm;padding:4mm 4mm;font-size:9.4pt;line-height:1.22;box-shadow:0 3px 16px #00000012;overflow:visible}
+.qp-sheet-copy{display:none}
+.qp-print-stage.qp-two-up .qp-sheet-copy{display:block}
+
+/* School header */
+.qp-header{width:100%;text-align:center;margin:0 0 5px;padding:5px 3mm 6px;border-top:1.5px solid #111;border-bottom:2px solid #111;box-sizing:border-box;break-inside:avoid;page-break-inside:avoid}
+.qp-school{font-size:16pt;font-weight:900;margin:0 0 2px;text-transform:uppercase;line-height:1.08;letter-spacing:.15px;white-space:normal}
+.qp-place{font-size:9.5pt;font-weight:700;margin:0 0 4px;text-transform:uppercase;line-height:1.1;letter-spacing:.35px}
+.qp-header-accent{width:34mm;max-width:30%;height:1px;background:#555;margin:0 auto 4px}
+.qp-exam{font-size:12pt;font-weight:800;margin:0;text-transform:uppercase;line-height:1.12;letter-spacing:.1px}
+.qp-print-stage.qp-two-up .qp-header{padding:3px 1mm 4px;margin-bottom:3px}
+.qp-print-stage.qp-two-up .qp-school{font-size:10.2pt;line-height:1.05;letter-spacing:0;margin-bottom:1.5px}
+.qp-print-stage.qp-two-up .qp-place{font-size:7.8pt;line-height:1.05;margin-bottom:3px}
+.qp-print-stage.qp-two-up .qp-header-accent{margin-bottom:3px}
+.qp-print-stage.qp-two-up .qp-exam{font-size:8.8pt;line-height:1.08}
+
+/* Metadata and student details */
+.qp-meta-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;align-items:center;gap:2mm;margin:7px 0 4px;padding:0 1mm;font-size:10pt;font-weight:800}
+.qp-meta-row span{display:block;white-space:nowrap;min-width:0}
+.qp-meta-row span:nth-child(1){text-align:left}
+.qp-meta-row span:nth-child(2),.qp-meta-row span:nth-child(3){text-align:center}
+.qp-meta-row span:nth-child(4){text-align:right}
+.qp-rule{border:0;border-top:1.4px solid #000;margin:5px 0}
+.qp-student-row{display:grid;grid-template-columns:1.35fr 1fr 1fr .8fr;align-items:center;gap:2mm;margin:6px 0 12px;padding:0 1mm;font-size:9.5pt}
+.qp-student-row span{display:block;white-space:nowrap;min-width:0}
+.qp-instruction{text-align:center;font-weight:900;font-size:11.5pt;margin:7px 0 2px;text-transform:uppercase;line-height:1.15}
+.qp-subinstruction{text-align:center;font-size:8.8pt;font-style:italic;margin:0 0 12px;line-height:1.2}
+
+/* Question layout */
+.qp-columns{width:100%;column-count:1;column-gap:0;column-fill:auto;column-rule:0}
+.qp-columns.qp-double-column{column-count:2;column-gap:8mm;column-rule:.25mm solid #d1d5db;column-fill:auto}
+.qp-section{width:100%;margin:0 0 10px;break-inside:auto;page-break-inside:auto}
+.qp-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-weight:800;font-size:10.2pt;margin:0 0 7px;padding-bottom:3px;border-bottom:1px solid #777;break-after:avoid;page-break-after:avoid}
+.qp-section-heading span:last-child{white-space:nowrap;text-align:right}
+.qp-question{display:flex;align-items:flex-start;gap:5px;margin:0 0 9px;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+.qp-q-num{font-weight:800;flex:0 0 22px;white-space:nowrap}
+.qp-q-content{flex:1;min-width:0}
+.qp-q-top{display:flex;justify-content:space-between;align-items:flex-start;gap:7px}
+.qp-q-text{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.qp-q-marks{flex:none;white-space:nowrap;font-weight:800;font-size:9.3pt;margin-left:5px}
+
+/* MCQ */
+.qp-options-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 9px;margin-top:5px;font-size:9.8pt;break-inside:avoid;page-break-inside:avoid}
+.qp-option-item{display:flex;gap:5px;align-items:flex-start;min-width:0;overflow-wrap:anywhere}
+.qp-option-label{font-weight:800;flex:none}
+
+/* Matching */
+.qp-match-table{width:100%;border-collapse:collapse;margin:6px 0;font-size:9.8pt;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+.qp-match-table th,.qp-match-table td{border:1px solid #555;padding:4px 6px;text-align:left;vertical-align:top}
+.qp-match-table th{font-weight:800}
+
+/* True / False */
+.qp-tf-options{display:flex;flex-wrap:wrap;gap:12px 24px;margin:7px 0 3px;font-size:9.8pt}
+.qp-tf-option{display:inline-flex;align-items:center;gap:6px}
+.qp-checkbox{display:inline-block;width:11px;height:11px;border:1px solid #222;vertical-align:middle;flex:none}
+
+/* Fill in the blanks */
+.qp-fill-answer{display:inline-block;min-width:65px;border-bottom:1px solid #222;margin:0 4px;vertical-align:baseline}
+.qp-answer-line{border-bottom:1px dotted #888;height:17px;margin-top:3px;width:100%}
+.qp-answer-guidance{font-size:9pt;font-style:italic;margin:4px 0 2px;color:#333}
+.qp-type-label{font-size:8pt;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:#555;margin:3px 0}
+.qp-empty{text-align:center;padding:35px;border:1px dashed #aaa}
+
+/* Compact two-copy mode */
+.qp-print-stage.qp-two-up .qp-meta-row{font-size:8pt;gap:1mm;margin:4px 0 3px}
+.qp-print-stage.qp-two-up .qp-rule{margin:3px 0}
+.qp-print-stage.qp-two-up .qp-student-row{font-size:7.8pt;gap:1mm;margin:4px 0 7px;grid-template-columns:1.25fr 1fr 1fr .8fr}
+.qp-print-stage.qp-two-up .qp-instruction{font-size:9.5pt;margin:5px 0 2px}
+.qp-print-stage.qp-two-up .qp-subinstruction{font-size:7.4pt;margin-bottom:7px}
+.qp-print-stage.qp-two-up .qp-section-heading{font-size:9pt;margin-bottom:4px}
+.qp-print-stage.qp-two-up .qp-question{gap:3px;margin-bottom:5px}
+.qp-print-stage.qp-two-up .qp-q-num{flex-basis:14px}
+.qp-print-stage.qp-two-up .qp-q-marks{font-size:8.6pt}
+.qp-print-stage.qp-two-up .qp-options-grid,.qp-print-stage.qp-two-up .qp-match-table,.qp-print-stage.qp-two-up .qp-tf-options{font-size:8.8pt}
+.qp-print-stage.qp-two-up .qp-match-table th,.qp-print-stage.qp-two-up .qp-match-table td{padding:2px 3px}
+.qp-print-stage.qp-two-up .qp-answer-line{height:11px}
+.qp-print-stage.qp-two-up .qp-columns{column-gap:5mm!important;column-rule:0!important}
+
+@media screen and (max-width:1150px){
+    .qp-page-shell{padding-left:0;padding-right:0}
+    .qp-sheet,.qp-sheet.qp-landscape-preview{width:100%;min-height:0;padding:20px;overflow:hidden}
+    .qp-print-stage.qp-two-up{width:100%;gap:10px}
+    .qp-print-stage.qp-two-up .qp-sheet{padding:12px;font-size:8pt}
+    .qp-school{white-space:normal}
+}
+@media screen and (max-width:900px){
+    .qp-toolbar{padding:19px}
+    .qp-toolbar-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .qp-control:last-child{grid-column:1/-1}
+    .qp-control-hint{min-height:0}
+}
+@media screen and (max-width:680px){
+    .qp-page-shell{padding:0 0 18px}
+    .qp-toolbar{gap:15px;padding:16px;margin:0 0 14px;border-radius:14px}
+    .qp-toolbar-head{gap:10px}
+    .qp-toolbar-heading{font-size:17px;gap:9px}
+    .qp-toolbar-icon{width:37px;height:37px;flex-basis:37px;border-radius:11px;font-size:15px}
+    .qp-toolbar-subtitle{font-size:12px}
+    .qp-toolbar-badge{display:none}
+    .qp-toolbar-controls{grid-template-columns:1fr;gap:9px}
+    .qp-control,.qp-control:last-child{grid-column:auto;padding:11px 12px}
+    .qp-control select{padding:11px 36px 11px 11px}
+    .qp-toolbar-footer{align-items:stretch;flex-direction:column;gap:13px;padding-top:13px}
+    .qp-print-note{font-size:11px}
+    .qp-print-btn{width:100%}
+    .qp-preview-label{padding:0 2px;font-size:10px}
+    .qp-preview-label span:last-child{font-size:10px;padding:6px 9px}
+    .qp-print-stage{padding:12px 7px 18px;border-radius:12px;gap:12px}
+    .qp-print-stage.qp-two-up{grid-template-columns:1fr}
+    .qp-print-stage.qp-two-up .qp-sheet{font-size:10pt}
+    .qp-school{font-size:11pt;white-space:normal}
+    .qp-exam{font-size:9pt}
+    .qp-meta-row{font-size:8pt}
+    .qp-student-row{font-size:7.5pt;grid-template-columns:1fr 1fr}
+}
+
+@media print{
+    @page{size:A4 portrait;margin:10mm 12mm}
+    html,body{margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
+    .admin-sidebar,.admin-backdrop,.admin-topbar,.admin-menu-toggle,.admin-search,.admin-user-info,.admin-topbar-notif,.admin-notif-dropdown,.admin-user-profile,.admin-user-dropdown,.admin-my-dash-btn,.admin-sidebar-foot,.flash-stack,.qp-toolbar,.no-print,script{display:none!important;visibility:hidden!important}
+    .qp-page-shell{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+    .admin-main,body.admin-sidebar-collapsed .admin-main,.admin-content{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:#fff!important}
+    .qp-print-stage{display:block!important;width:100%!important;margin:0!important;padding:0!important;gap:0!important}
+    .qp-sheet,.qp-sheet.qp-landscape-preview{display:block!important;width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none!important;max-width:none!important;overflow:visible!important;break-after:auto;page-break-after:auto}
+    .qp-sheet-copy{display:none!important}
+    .qp-print-stage.qp-two-up{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;column-gap:3mm!important;row-gap:0!important;align-items:start!important;width:100%!important;margin:0!important;padding:0!important}
+    .qp-two-up .qp-sheet{display:block!important;width:100%!important;min-width:0!important;min-height:196mm!important;height:auto!important;margin:0!important;padding:4mm 4mm!important;box-shadow:none!important;font-size:9.4pt!important;line-height:1.22!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important}
+    .qp-two-up .qp-sheet-copy{display:block!important}
+    .qp-header{display:block!important;width:100%!important;text-align:center!important;margin:0 0 3px!important;padding:4px 2mm 5px!important;border-top:1.4px solid #111!important;border-bottom:1.8px solid #111!important;break-inside:avoid!important;page-break-inside:avoid!important}
+    .qp-school{display:block!important;font-size:16pt!important;font-weight:900!important;line-height:1.08!important;white-space:normal!important;margin:0 0 2px!important}
+    .qp-place{display:block!important;font-size:9.5pt!important;font-weight:700!important;line-height:1.1!important;margin:0 0 3px!important}
+    .qp-header-accent{display:block!important;width:34mm!important;height:1px!important;background:#555!important;margin:0 auto 3px!important}
+    .qp-exam{display:block!important;font-size:12pt!important;font-weight:800!important;line-height:1.1!important;margin:0!important}
+    .qp-meta-row{display:grid!important;grid-template-columns:1fr 1fr 1fr 1fr!important;gap:2mm!important;font-size:10pt!important;margin:5px 0 3px!important;padding:0 1mm!important}
+    .qp-meta-row span{white-space:nowrap!important}
+    .qp-rule{display:block!important;border:0!important;border-top:1.4px solid #000!important;margin:4px 0!important}
+    .qp-student-row{display:grid!important;grid-template-columns:1.35fr 1fr 1fr .8fr!important;gap:2mm!important;font-size:9.5pt!important;margin:5px 0 9px!important;padding:0 1mm!important}
+    .qp-student-row span{white-space:nowrap!important}
+    .qp-instruction{font-size:11pt!important;margin:6px 0 2px!important}
+    .qp-subinstruction{font-size:8.5pt!important;margin:0 0 9px!important}
+    .qp-columns{display:block!important;width:100%!important;column-count:1!important;column-width:auto!important;column-gap:0!important;column-rule:0!important;column-fill:auto!important}
+    .qp-columns.qp-double-column{column-count:2!important;column-width:auto!important;column-gap:8mm!important;column-rule:.25mm solid #d1d5db!important;column-fill:auto!important}
+    .qp-section{width:100%!important;margin:0 0 10px!important;break-inside:auto!important;page-break-inside:auto!important}
+    .qp-section-heading{break-after:avoid!important;page-break-after:avoid!important}
+    .qp-question,.qp-match-table,.qp-options-grid,.qp-tf-options{break-inside:avoid!important;page-break-inside:avoid!important;-webkit-column-break-inside:avoid!important}
+    .qp-two-up .qp-header{padding:3px 1mm 4px!important;margin-bottom:2px!important}
+    .qp-two-up .qp-school{font-size:10.2pt!important;line-height:1.05!important;white-space:normal!important;margin:0 0 1.5px!important}
+    .qp-two-up .qp-place{font-size:7.8pt!important;line-height:1.05!important;margin:0 0 2.5px!important}
+    .qp-two-up .qp-header-accent{width:24mm!important;margin:0 auto 2.5px!important}
+    .qp-two-up .qp-exam{font-size:8.8pt!important;line-height:1.08!important}
+    .qp-two-up .qp-meta-row{font-size:8pt!important;gap:1mm!important;margin:3px 0 2px!important}
+    .qp-two-up .qp-rule{margin:2px 0!important}
+    .qp-two-up .qp-student-row{font-size:7.8pt!important;gap:1mm!important;margin:3px 0 6px!important;grid-template-columns:1.25fr 1fr 1fr .8fr!important}
+    .qp-two-up .qp-instruction{font-size:9.5pt!important;margin:4px 0 1px!important}
+    .qp-two-up .qp-subinstruction{font-size:7.4pt!important;margin-bottom:5px!important}
+    .qp-two-up .qp-section-heading{font-size:9pt!important;margin-bottom:3px!important}
+    .qp-two-up .qp-question{gap:3px!important;margin-bottom:4px!important}
+    .qp-two-up .qp-q-num{flex-basis:16px!important}
+    .qp-two-up .qp-q-marks{font-size:8.6pt!important}
+    .qp-two-up .qp-options-grid,.qp-two-up .qp-match-table,.qp-two-up .qp-tf-options{font-size:8.8pt!important}
+    .qp-two-up .qp-match-table th,.qp-two-up .qp-match-table td{padding:2px 3px!important}
+    .qp-two-up .qp-answer-line{height:10px!important}
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+
+<style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:10mm 12mm}</style>
+
+<div class="qp-page-shell">
+    <section class="qp-toolbar no-print" aria-label="Question paper print settings">
+        <div class="qp-toolbar-head">
+            <div class="qp-toolbar-main">
+                <h2 class="qp-toolbar-heading">
+                    <span class="qp-toolbar-icon" aria-hidden="true"><i class="fa-solid fa-print"></i></span>
+                    <span>Question Paper Print Studio</span>
+                </h2>
+                <p class="qp-toolbar-subtitle">Configure the page format and question layout, review the paper below, then print it or save it as a PDF.</p>
+            </div>
+            <span class="qp-toolbar-badge"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Print settings</span>
+        </div>
+
+        <div class="qp-toolbar-controls">
+            <label class="qp-control" for="qp-orientation">
+                <span class="qp-control-label"><i class="fa-regular fa-file-lines"></i> Page orientation</span>
+                <span class="qp-select-wrap">
+                    <select id="qp-orientation" onchange="setQpOrientation(this.value)">
+                        <option value="portrait" selected>Portrait (A4)</option>
+                        <option value="landscape">Landscape (A4)</option>
+                    </select>
+                </span>
+                <span class="qp-control-hint">Choose the paper direction that best suits the question content.</span>
+            </label>
+
+            <label class="qp-control" for="qp-columns">
+                <span class="qp-control-label"><i class="fa-solid fa-table-columns"></i> Question layout</span>
+                <span class="qp-select-wrap">
+                    <select id="qp-columns" onchange="setQpColumns(this.value)">
+                        <option value="1" selected>Single Column</option>
+                        <option value="2">Double Columns</option>
+                    </select>
+                </span>
+                <span class="qp-control-hint" id="qp-columns-hint">Single column keeps the question body in one continuous reading flow.</span>
+            </label>
+
+            <label class="qp-control" for="qp-pages-per-sheet">
+                <span class="qp-control-label"><i class="fa-regular fa-copy"></i> Copies per sheet</span>
+                <span class="qp-select-wrap">
+                    <select id="qp-pages-per-sheet" onchange="setQpPagesPerSheet(this.value)" disabled>
+                        <option value="1" selected>Single Page (1 copy)</option>
+                        <option value="2">Double Page (2 copies per sheet)</option>
+                    </select>
+                </span>
+                <span class="qp-control-hint" id="qp-pages-hint">Available in Landscape mode. Prints two identical copies side by side on one sheet.</span>
+            </label>
+        </div>
+
+        <div class="qp-toolbar-footer">
+            <p class="qp-print-note"><i class="fa-solid fa-circle-info"></i><span><strong>Layout tip:</strong> Double Columns fills the first column from top to bottom before continuing in the second column. The selected layout is applied to both copies in double-page mode.</span></p>
+            <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
+        </div>
+    </section>
+
+    <div class="qp-preview-label no-print">
+        <span><i class="fa-regular fa-file-lines"></i> Paper preview</span>
+        <span id="qp-preview-status" aria-live="polite">A4 Portrait · Single Column</span>
+    </div>
+
+    <div class="qp-print-stage" id="qp-print-stage">
+        <main class="qp-sheet" id="qp-sheet" data-orientation="portrait">
+            <header class="qp-header">
+                <h1 class="qp-school">{{ school_name or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR' }}</h1>
+                <p class="qp-place">{{ school_address or 'NAVINAGAR (JAMUI)' }}</p>
+                <div class="qp-header-accent" aria-hidden="true"></div>
+                <p class="qp-exam">{{ paper['title'] }}{% if paper['exam_year'] %} {{ paper['exam_year'] }}{% endif %}</p>
+            </header>
+
+            <div class="qp-meta-row">
+                <span>CLASS – {{ paper['class_name'] }}</span>
+                <span>SUB – {{ paper['subject'] }}</span>
+                <span>F.M. – {{ paper['max_marks'] }}</span>
+                <span>TIME – {{ paper['time_allowed'] }}</span>
+            </div>
+            <hr class="qp-rule">
+            <div class="qp-student-row">
+                <span>Name: __________________</span>
+                <span>Roll No.: ___________</span>
+                <span>Date: ___________</span>
+                <span>Section: _______</span>
+            </div>
+            <div class="qp-instruction">ANSWER ALL THE QUESTIONS</div>
+            <div class="qp-subinstruction">TEACHER IS REQUESTED TO EXPLAIN THE QUESTION TO THE STUDENTS</div>
+
+            {% if grouped_questions %}
+                <div class="qp-columns qp-single-column" id="qp-question-columns">
+                    {% set numbering = namespace(value=0) %}
+
+                    {% for section, qs in grouped_questions.items() %}
+                        {% set section_marks = namespace(total=0) %}
+                        {% for q in qs %}
+                            {% set section_marks.total = section_marks.total + (q['marks']|default(0)|int) %}
+                        {% endfor %}
+
+                        <section class="qp-section">
+                            {% if section and section|string|lower not in ['general','none',''] %}
+                                <div class="qp-section-heading">
+                                    <span>{{ section }}</span>
+                                    <span>
+                                        {% if qs|map(attribute='marks')|unique|list|length == 1 %}
+                                            ({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }})
+                                        {% else %}
+                                            ({{ qs|length }} Qs = {{ section_marks.total }} Marks)
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+
+                            {% for q in qs %}
+                                {% set numbering.value = numbering.value + 1 %}
+                                {% set qt = q['question_type']|default('normal')|string|lower|trim|replace(' ','_')|replace('-','_') %}
+                                {% set opts = q['options']|default('')|string %}
+                                {% set line_count = q['lines']|default(0)|int %}
+
+                                {# Normalize question type aliases #}
+                                {% if qt in ['objective','multiple_choice','multiple_choice_question'] %}
+                                    {% set qt = 'mcq' %}
+                                {% elif qt in ['match','match_the_following','matching_question'] %}
+                                    {% set qt = 'matching' %}
+                                {% elif qt in ['true_false','true_or_false','tf'] %}
+                                    {% set qt = 'true_false' %}
+                                {% elif qt in ['fill_blank','fill_in_blank','fill_in_the_blank','fill_in_the_blanks','blanks'] %}
+                                    {% set qt = 'fill_blank' %}
+                                {% elif qt in ['short','short_questions','short_questions_answer','short_answer_question'] %}
+                                    {% set qt = 'short_answer' %}
+                                {% elif qt in ['long','long_questions','long_questions_answer','long_answer_question','descriptive'] %}
+                                    {% set qt = 'long_answer' %}
+                                {% elif qt in ['subjective','written','written_answer'] %}
+                                    {% set qt = 'normal' %}
+                                {% endif %}
+
+                                <div class="qp-question">
+                                    <div class="qp-q-num">{{ numbering.value }}.</div>
+
+                                    <div class="qp-q-content">
+                                        <div class="qp-q-top">
+                                            <div class="qp-q-text">{{ q['question_text'] }}</div>
+                                            <span class="qp-q-marks">[{{ q['marks'] }}]</span>
+                                        </div>
+
+                                        {# MCQ QUESTION #}
+                                        {% if qt == 'mcq' %}
+                                            {% if opts %}
+                                                {% set option_list = opts.replace('\r\n','\n').replace('\r','\n').replace('\n',',').split(',') %}
+                                                <div class="qp-options-grid">
+                                                    {% for opt in option_list if opt.strip() %}
+                                                        <div class="qp-option-item">
+                                                            <span class="qp-option-label">({{ ['A','B','C','D','E','F','G','H','I','J'][loop.index0] if loop.index0 < 10 else loop.index }}).</span>
+                                                            <span>{{ opt.strip() }}</span>
+                                                        </div>
+                                                    {% endfor %}
+                                                </div>
+                                            {% endif %}
+
+                                        {# MATCHING QUESTION #}
+                                        {% elif qt == 'matching' %}
+                                            {% if opts %}
+                                                {% set pairs = opts.replace('\r\n','\n').replace('\r','\n').replace('\n',',').split(',') %}
+                                                <table class="qp-match-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="width:50%">Column A</th>
+                                                            <th>Column B</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {% for pair in pairs if pair.strip() %}
+                                                            {% set pair_parts = pair.split('|',1) %}
+                                                            <tr>
+                                                                <td>{{ pair_parts[0].strip() }}</td>
+                                                                <td>{{ pair_parts[1].strip() if pair_parts|length > 1 else '' }}</td>
+                                                            </tr>
+                                                        {% endfor %}
+                                                    </tbody>
+                                                </table>
+                                            {% endif %}
+                                            {% if line_count > 0 %}
+                                                {% for _ in range(line_count) %}
+                                                    <div class="qp-answer-line"></div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <p class="qp-answer-guidance">Write the correct matching pairs.</p>
+                                            {% endif %}
+
+                                        {# TRUE / FALSE QUESTION #}
+                                        {% elif qt == 'true_false' %}
+                                            <div class="qp-tf-options">
+                                                <span class="qp-tf-option"><span class="qp-checkbox"></span> True</span>
+                                                <span class="qp-tf-option"><span class="qp-checkbox"></span> False</span>
+                                            </div>
+
+                                        {# FILL IN THE BLANKS #}
+                                        {% elif qt == 'fill_blank' %}
+                                            {% if line_count > 0 %}
+                                                {% for _ in range(line_count) %}
+                                                    <div class="qp-answer-line"></div>
+                                                {% endfor %}
+                                            {% else %}
+                                                <div class="qp-answer-line"></div>
+                                            {% endif %}
+
+                                        {# SHORT ANSWER #}
+                                        {% elif qt == 'short_answer' %}
+                                            {% set short_lines = line_count if line_count > 0 else 3 %}
+                                            {% for _ in range(short_lines) %}
+                                                <div class="qp-answer-line"></div>
+                                            {% endfor %}
+
+                                        {# LONG ANSWER #}
+                                        {% elif qt == 'long_answer' %}
+                                            {% set long_lines = line_count if line_count > 0 else 7 %}
+                                            {% for _ in range(long_lines) %}
+                                                <div class="qp-answer-line"></div>
+                                            {% endfor %}
+
+                                        {# NORMAL / SUBJECTIVE QUESTION #}
+                                        {% else %}
+                                            {% if opts %}
+                                                <div class="qp-q-text">{{ opts }}</div>
+                                            {% endif %}
+                                            {% if line_count > 0 %}
+                                                {% for _ in range(line_count) %}
+                                                    <div class="qp-answer-line"></div>
+                                                {% endfor %}
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </section>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="qp-empty">
+                    <h3>No questions have been added yet.</h3>
+                </div>
+            {% endif %}
+        </main>
+
+        <main class="qp-sheet qp-sheet-copy" id="qp-sheet-copy" aria-hidden="true"></main>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    const orientationSelect = document.getElementById('qp-orientation');
+    const columnsSelect = document.getElementById('qp-columns');
+    const pagesSelect = document.getElementById('qp-pages-per-sheet');
+    const pagesHint = document.getElementById('qp-pages-hint');
+    const columnsHint = document.getElementById('qp-columns-hint');
+    const stage = document.getElementById('qp-print-stage');
+    const mainSheet = document.getElementById('qp-sheet');
+    const copySheet = document.getElementById('qp-sheet-copy');
+    const pageStyle = document.getElementById('qp-dynamic-page-style');
+    const previewStatus = document.getElementById('qp-preview-status');
+
+    function applyColumnsToSheet(sheet) {
+        if (!sheet || !columnsSelect) return;
+
+        const area = sheet.querySelector('.qp-columns');
+        if (!area) return;
+
+        const isDouble = columnsSelect.value === '2';
+
+        area.classList.toggle('qp-double-column', isDouble);
+        area.classList.toggle('qp-single-column', !isDouble);
+
+        area.style.setProperty('column-count', isDouble ? '2' : '1', 'important');
+        area.style.setProperty('column-width', 'auto', 'important');
+        area.style.setProperty('column-fill', 'auto', 'important');
+        area.style.setProperty('column-gap', isDouble ? '8mm' : '0', 'important');
+        area.style.setProperty('column-rule', isDouble ? '0.25mm solid #d1d5db' : '0', 'important');
+        area.style.setProperty('height', 'auto');
+    }
+
+    function applyColumns() {
+        applyColumnsToSheet(mainSheet);
+
+        if (stage && stage.classList.contains('qp-two-up')) {
+            applyColumnsToSheet(copySheet);
+        }
+    }
+
+    function updatePreviewStatus() {
+        if (!previewStatus || !orientationSelect || !columnsSelect || !pagesSelect) return;
+
+        const orientation = orientationSelect.value === 'landscape' ? 'Landscape' : 'Portrait';
+        const columns = columnsSelect.value === '2' ? 'Double Column' : 'Single Column';
+
+        const copies = orientationSelect.value === 'landscape' && pagesSelect.value === '2'
+            ? ' · 2 Copies per Sheet' : '';
+
+        previewStatus.textContent = 'A4 ' + orientation + ' · ' + columns + copies;
+    }
+
+    function refreshSecondCopy() {
+        if (!mainSheet || !copySheet || !stage || !orientationSelect || !pagesSelect) return;
+
+        const isTwoUp = orientationSelect.value === 'landscape' && pagesSelect.value === '2';
+
+        stage.classList.toggle('qp-two-up', isTwoUp);
+
+        if (columnsSelect) columnsSelect.disabled = false;
+
+        if (columnsHint) {
+            columnsHint.textContent = isTwoUp
+                ? 'Both copies will use the selected Single/Double Column layout.'
+                : 'Double Columns fills the first column before continuing in the second column.';
+        }
+
+        copySheet.innerHTML = isTwoUp ? mainSheet.innerHTML : '';
+        copySheet.setAttribute('aria-hidden', isTwoUp ? 'false' : 'true');
+
+        if (isTwoUp) {
+            copySheet.querySelectorAll('[id]').forEach(function (node) {
+                node.removeAttribute('id');
+            });
+        }
+
+        copySheet.dataset.orientation = orientationSelect.value;
+        copySheet.classList.toggle('qp-landscape-preview', orientationSelect.value === 'landscape');
+
+        applyColumns();
+
+        if (isTwoUp) {
+            applyColumnsToSheet(copySheet);
+        }
+
+        updatePreviewStatus();
+    }
+
+    function setSequentialColumnHeights() {
+        if (!mainSheet || !stage || !columnsSelect) return;
+
+        const isDouble = columnsSelect.value === '2';
+        const isLandscape = orientationSelect && orientationSelect.value === 'landscape';
+        const isTwoUp = stage.classList.contains('qp-two-up');
+
+        const pxPerMm = 96 / 25.4;
+        const pageContentHeightMm = isLandscape ? 196 : 277;
+
+        [mainSheet, copySheet].forEach(function (sheet) {
+            if (!sheet || (sheet === copySheet && !isTwoUp)) return;
+
+            const area = sheet.querySelector('.qp-columns');
+            if (!area) return;
+
+            area.style.setProperty('height', 'auto');
+
+            if (!isDouble) return;
+
+            void sheet.offsetHeight;
+
+            const sheetRect = sheet.getBoundingClientRect();
+            const areaRect = area.getBoundingClientRect();
+
+            const topOffsetMm = Math.max(0, (areaRect.top - sheetRect.top) / pxPerMm);
+            const bottomPaddingMm = isTwoUp ? 4 : 0;
+            const safetyMm = 3;
+
+            const availableMm = pageContentHeightMm - topOffsetMm - bottomPaddingMm - safetyMm;
+            const heightMm = Math.max(20, availableMm);
+
+            area.style.setProperty('height', heightMm.toFixed(2) + 'mm', 'important');
+            area.style.setProperty('column-fill', 'auto', 'important');
+        });
+    }
+
+    function updateLayout() {
+        refreshSecondCopy();
+
+        void stage.offsetHeight;
+
+        setSequentialColumnHeights();
+        updatePreviewStatus();
+    }
+
+    function preparePrintLayout() {
+        updateLayout();
+
+        void document.documentElement.offsetHeight;
+        void stage.offsetHeight;
+    }
+
+    window.printQuestionPaper = function () {
+        preparePrintLayout();
+        window.print();
+    };
+
+    window.setQpOrientation = function (orientation) {
+        const selected = orientation === 'landscape' ? 'landscape' : 'portrait';
+
+        if (orientationSelect) {
+            orientationSelect.value = selected;
+        }
+
+        if (mainSheet) {
+            mainSheet.dataset.orientation = selected;
+            mainSheet.classList.toggle('qp-landscape-preview', selected === 'landscape');
+        }
+
+        if (pagesSelect) {
+            pagesSelect.disabled = selected !== 'landscape';
+
+            if (selected !== 'landscape') {
+                pagesSelect.value = '1';
+            }
+        }
+
+        if (pagesHint) {
+            pagesHint.textContent = selected === 'landscape'
+                ? 'Landscape mode allows one complete paper or two identical copies on one sheet.'
+                : 'Double Page option is available only in Landscape orientation.';
+        }
+
+        if (pageStyle) {
+            pageStyle.textContent = selected === 'portrait'
+                ? '@page { size: A4 portrait; margin: 10mm 12mm; }'
+                : '@page { size: A4 landscape; margin: 7mm 7mm; }';
+        }
+
+        updateLayout();
+    };
+
+    window.setQpColumns = function (value) {
+        if (columnsSelect) {
+            columnsSelect.value = value === '2' ? '2' : '1';
+        }
+
+        updateLayout();
+    };
+
+    window.setQpPagesPerSheet = function (value) {
+        if (!pagesSelect) return;
+
+        if (!orientationSelect || orientationSelect.value !== 'landscape') {
+            pagesSelect.value = '1';
+        } else {
+            pagesSelect.value = value === '2' ? '2' : '1';
+        }
+
+        updateLayout();
+    };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (orientationSelect) {
+            window.setQpOrientation(orientationSelect.value || 'portrait');
+        } else {
+            updateLayout();
+        }
+    });
+
+    window.addEventListener('beforeprint', preparePrintLayout);
+
+    window.addEventListener('afterprint', function () {
+        updateLayout();
+    });
+
+    window.addEventListener('resize', function () {
+        window.requestAnimationFrame(function () {
+            updateLayout();
+        });
+    });
+
+    window.addEventListener('load', function () {
+        window.requestAnimationFrame(updateLayout);
+    });
+})();
+</script>
+{% endblock %}

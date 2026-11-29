@@ -1,109 +1,152 @@
+
 {% extends "admin_base.html" %}
 {% block title %}Manage Question Paper{% endblock %}
 {% block page_title %}Manage Question Paper{% endblock %}
 {% block content %}
+
 <style>
-:root{--q-primary:#2457d6;--q-primary-soft:#eff5ff;--q-text:#172033;--q-muted:#64748b;--q-border:#e2e8f0;--q-bg:#f7f9fc;--q-green:#0f9f6e;--q-red:#dc3545}
-.qpe-wrapper{max-width:1280px;margin:auto;padding:0 0 36px;color:var(--q-text);font-family:Inter,system-ui,sans-serif}
-.qpe-hero,.qpe-panel,.saved-q-card{background:#fff;border:1px solid var(--q-border);border-radius:14px;box-shadow:0 2px 8px #17203308}
-.qpe-hero{padding:22px 26px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-left:5px solid var(--q-primary)}
-.qpe-hero h1{font-size:21px;margin:0 0 9px;font-weight:800}.qpe-hero h1 i{color:var(--q-primary)}
-.qpe-hero-meta{display:flex;gap:14px 20px;flex-wrap:wrap;color:var(--q-muted);font-size:13px}.qpe-hero-meta strong{color:var(--q-text)}
-.qpe-actions,.inline-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.qpe-btn{border:1px solid transparent;border-radius:8px;padding:10px 15px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;text-decoration:none;transition:.18s}
-.qpe-btn:disabled{opacity:.55;cursor:not-allowed}.qpe-primary{background:var(--q-primary);color:#fff}.qpe-primary:hover{background:#1945b5;color:#fff}
-.qpe-success{background:var(--q-green);color:#fff}.qpe-success:hover{background:#087d56;color:#fff}
-.qpe-outline{background:#fff;color:var(--q-text);border-color:var(--q-border)}.qpe-outline:hover{background:var(--q-bg)}
-.qpe-danger{background:#fff1f2;color:var(--q-red);border-color:#fecdd3}.qpe-danger:hover{background:var(--q-red);color:#fff}
-.qpe-panel{margin-bottom:20px;overflow:hidden}.qpe-panel-head{padding:16px 21px;background:#fcfdff;border-bottom:1px solid var(--q-border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.qpe-panel-head h3{font-size:16px;margin:0;font-weight:800}.qpe-panel-head h3 i{color:var(--q-primary);margin-right:7px}
-.qpe-panel-body{padding:20px}
-.qpe-note{padding:12px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:12px;line-height:1.55;margin-bottom:17px}
+:root{
+    --q-primary:#2457d6;
+    --q-primary-dark:#1945b5;
+    --q-soft:#eff5ff;
+    --q-text:#172033;
+    --q-muted:#64748b;
+    --q-border:#e2e8f0;
+    --q-bg:#f7f9fc;
+    --q-green:#0f9f6e;
+    --q-red:#dc3545;
+    --q-yellow:#fffbeb;
+}
+.qpe-wrapper{max-width:1380px;margin:auto;padding-bottom:36px;color:var(--q-text);font-family:Inter,system-ui,sans-serif}
+.qpe-hero,.qpe-panel,.saved-q-card{background:#fff;border:1px solid var(--q-border);border-radius:15px;box-shadow:0 3px 12px #1720330a}
+.qpe-hero{padding:22px 25px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;border-left:6px solid var(--q-primary);background:linear-gradient(120deg,#fff,#f4f7ff)}
+.qpe-hero h1{font-size:21px;margin:0 0 10px;font-weight:800}
+.qpe-hero h1 i{color:var(--q-primary)}
+.qpe-hero-meta{display:flex;gap:12px 20px;flex-wrap:wrap;color:var(--q-muted);font-size:13px}
+.qpe-hero-meta strong{color:var(--q-text)}
+.qpe-actions,.inline-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qpe-btn{border:1px solid transparent;border-radius:8px;padding:10px 14px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;text-decoration:none;transition:.18s}
+.qpe-btn:disabled{opacity:.55;cursor:not-allowed}
+.qpe-primary{background:var(--q-primary);color:#fff}
+.qpe-primary:hover{background:var(--q-primary-dark);color:#fff}
+.qpe-success{background:var(--q-green);color:#fff}
+.qpe-success:hover{background:#087d56;color:#fff}
+.qpe-outline{background:#fff;color:var(--q-text);border-color:var(--q-border)}
+.qpe-outline:hover{background:var(--q-bg)}
+.qpe-danger{background:#fff1f2;color:var(--q-red);border-color:#fecdd3}
+.qpe-danger:hover{background:var(--q-red);color:#fff}
+.qpe-panel{margin-bottom:20px;overflow:hidden}
+.qpe-panel-head{padding:17px 21px;background:#fcfdff;border-bottom:1px solid var(--q-border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.qpe-panel-head h3{font-size:16px;margin:0;font-weight:800}
+.qpe-panel-head h3 i{color:var(--q-primary);margin-right:7px}
+.qpe-panel-body{padding:21px}
+.qpe-note{padding:12px 14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;color:#1e40af;font-size:12px;line-height:1.6;margin-bottom:17px}
 .qpe-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
-.qpe-field{min-width:0}.qpe-field label{display:block;font-size:11px;font-weight:800;color:#526078;text-transform:uppercase;letter-spacing:.35px;margin-bottom:6px}
-.qpe-field input,.qpe-field select,.qpe-field textarea,.qpe-modal input,.qpe-modal select,.qpe-modal textarea{width:100%;border:1px solid #d7dfeb;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;background:#fff;color:var(--q-text);box-sizing:border-box}
-.qpe-field textarea,.qpe-modal textarea{resize:vertical;min-height:76px}.qpe-field input:focus,.qpe-field select:focus,.qpe-field textarea:focus,.qpe-modal input:focus,.qpe-modal select:focus,.qpe-modal textarea:focus{outline:0;border-color:var(--q-primary);box-shadow:0 0 0 3px #2457d61a}
+.qpe-field{min-width:0}
+.qpe-field label,.qpe-modal label{display:block;font-size:11px;font-weight:800;color:#526078;text-transform:uppercase;letter-spacing:.35px;margin-bottom:6px}
+.qpe-field input,.qpe-field select,.qpe-field textarea,.qpe-modal input,.qpe-modal select,.qpe-modal textarea{
+    width:100%;border:1px solid #d7dfeb;border-radius:9px;padding:10px 11px;
+    font:inherit;font-size:13px;background:#fff;color:var(--q-text);box-sizing:border-box
+}
+.qpe-field textarea,.qpe-modal textarea{resize:vertical;min-height:76px}
+.qpe-field input:focus,.qpe-field select:focus,.qpe-field textarea:focus,.qpe-modal input:focus,.qpe-modal select:focus,.qpe-modal textarea:focus{
+    outline:0;border-color:var(--q-primary);box-shadow:0 0 0 3px #2457d61a
+}
 .span-12{grid-column:span 12}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}.span-2{grid-column:span 2}
 .bulk-area{background:#f3f7ff;border:1px dashed #9bb9f4;border-radius:12px;padding:17px;margin-bottom:22px}
-.bulk-area h4{margin:0 0 12px;font-size:14px}.bulk-area .qpe-grid{align-items:end}
-.builder-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px}.builder-head h4{margin:0;font-size:15px}
-.qpe-row{border:1px solid var(--q-border);border-radius:12px;padding:16px;margin-bottom:13px;background:#fff}
-.qpe-row-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.qpe-row-badge{font-size:11px;font-weight:900;color:#1d4ed8;background:#eff6ff;border-radius:20px;padding:5px 10px}
-.qpe-row-grid{display:grid;grid-template-columns:150px minmax(220px,2fr) minmax(160px,1fr) 90px 90px;gap:11px;align-items:start}
-.qpe-row .qpe-field textarea{min-height:42px}.qpe-options-panel{grid-column:1/-1;background:#f8fafc;border:1px solid var(--q-border);border-radius:9px;padding:12px}
-.qpe-options-panel[hidden]{display:none!important}.qpe-subhint{font-size:11px;color:var(--q-muted);margin-top:5px}
-.match-builder{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:7px 0}.match-builder input{min-width:0}
-.match-list{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
-.match-line{display:flex;gap:7px;align-items:center}.match-line span{font-size:11px;color:var(--q-muted);font-weight:800;white-space:nowrap}
-.qpe-sticky{position:sticky;bottom:12px;z-index:20;background:#fffffff2;backdrop-filter:blur(10px);border:1px solid var(--q-border);border-radius:12px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 25px #0f172a18;margin-top:18px}
-.qpe-stats{font-size:13px;color:var(--q-muted)}.qpe-stats strong{color:var(--q-text)}
-.saved-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--q-border);padding-bottom:13px;margin-bottom:15px;font-size:13px;font-weight:800}
-.section-group{margin:0 0 22px}.section-heading{display:inline-flex;gap:12px;align-items:center;background:#eff5ff;color:#1d4ed8;padding:7px 12px;border-radius:7px;font-size:12px;font-weight:900;margin:0 0 12px}
-.saved-q-card{display:flex;gap:12px;align-items:flex-start;padding:15px;margin-bottom:10px;transition:.2s}.saved-q-card:hover{border-color:#b9c9e6}
-.saved-q-checkbox{width:18px;height:18px;margin-top:4px;accent-color:var(--q-primary);flex:none}
-.saved-q-content{flex:1;min-width:0}.saved-q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.saved-q-text{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.q-num{font-weight:900;color:var(--q-primary);margin-right:7px}
-.saved-q-marks{white-space:nowrap;font-weight:900;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:4px 8px;border-radius:6px}
-.mcq-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:10px 0}
-.mcq-preview div{font-size:12px;background:#f8fafc;border:1px solid var(--q-border);border-radius:7px;padding:7px 9px;overflow-wrap:anywhere}
-.match-preview{width:100%;max-width:560px;border-collapse:collapse;margin:10px 0;font-size:12px}.match-preview th,.match-preview td{border:1px solid #d9e0ea;padding:7px 9px;text-align:left}.match-preview th{background:#f1f5f9}
-.qpe-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.qpe-tag{font-size:10px;color:#526078;background:#f1f5f9;padding:4px 8px;border-radius:5px;text-transform:capitalize}
-.saved-q-actions{display:flex;gap:6px}.qpe-icon-btn{width:34px;height:34px;border:1px solid var(--q-border);border-radius:7px;background:#fff;color:#64748b;cursor:pointer}.qpe-icon-btn.edit:hover{color:var(--q-primary);background:#eff6ff}.qpe-icon-btn.delete:hover{color:var(--q-red);background:#fff1f2}
-.qpe-modal-overlay{display:none;position:fixed;inset:0;background:#0f172a99;z-index:9999;align-items:center;justify-content:center;padding:15px}.qpe-modal-overlay.active{display:flex}
-.qpe-modal{width:min(720px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px #0003}
-.qpe-modal-head,.qpe-modal-foot{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--q-border)}.qpe-modal-head h3{margin:0;font-size:17px}.qpe-modal-body{padding:20px}.qpe-modal-foot{border-top:1px solid var(--q-border);border-bottom:0;justify-content:flex-end;background:#f8fafc}
-.qpe-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.qpe-modal-grid .full{grid-column:1/-1}
-.qpe-empty{text-align:center;padding:45px 15px;color:var(--q-muted)}
-@media(max-width:900px){.qpe-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qpe-row-grid .question-field{grid-column:1/-1}.qpe-row-grid .qpe-options-panel{grid-column:1/-1}}
-@media(max-width:620px){.qpe-hero{padding:17px}.qpe-hero h1{font-size:18px}.qpe-panel-body{padding:13px}.span-6,.span-4,.span-3,.span-2{grid-column:span 12}.qpe-row-grid{grid-template-columns:1fr}.qpe-row-grid .question-field,.qpe-row-grid .qpe-options-panel{grid-column:1}.qpe-sticky{position:static;flex-direction:column;align-items:stretch}.qpe-sticky .qpe-btn{width:100%}.saved-q-card{flex-wrap:wrap}.saved-q-actions{margin-left:auto}.mcq-preview,.match-list{grid-template-columns:1fr}.qpe-modal-grid{grid-template-columns:1fr}.qpe-modal-grid .full{grid-column:1}}
-
-/* Professional question-builder redesign */
-.qpe-wrapper{max-width:1380px}
-.qpe-hero{background:linear-gradient(120deg,#fff 0%,#f4f7ff 100%);border-left-width:6px}
-.qpe-hero h1{letter-spacing:-.45px}
-.qpe-panel{border-radius:17px;box-shadow:0 8px 28px #1720330a}
-.qpe-panel-head{padding:18px 22px}
-.qpe-panel-body{padding:22px}
-.builder-head{padding:13px 15px;background:#f8faff;border:1px solid #e4eaf5;border-radius:12px}
-.qpe-row{position:relative;padding:18px;border-radius:15px;border:1px solid #dce4f0;box-shadow:0 3px 12px #17203308;transition:border-color .18s,box-shadow .18s}
+.bulk-area h4{margin:0 0 13px;font-size:14px}
+.bulk-area .qpe-grid{align-items:end}
+.qpe-subhint{font-size:11px;color:var(--q-muted);margin-top:5px;line-height:1.5}
+.builder-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 14px;padding:13px 15px;background:#f8faff;border:1px solid #e4eaf5;border-radius:12px}
+.builder-head h4{margin:0;font-size:15px}
+.qpe-row{border:1px solid #dce4f0;border-radius:14px;padding:17px;margin-bottom:13px;background:#fff;box-shadow:0 3px 12px #17203308}
 .qpe-row:focus-within{border-color:#9bb7f3;box-shadow:0 0 0 3px #2457d60d}
-.qpe-row-top{gap:12px;align-items:center;flex-wrap:wrap}
-.qpe-row-badge{letter-spacing:.45px}
-.qpe-row-grid{grid-template-columns:150px minmax(220px,2fr) minmax(150px,1fr) 100px 115px}
-.qpe-row .qpe-field label{font-size:10px;letter-spacing:.55px}
+.qpe-row-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
+.qpe-row-badge{font-size:11px;font-weight:900;color:#1d4ed8;background:#eff6ff;border-radius:20px;padding:5px 10px}
+.qpe-row-grid{display:grid;grid-template-columns:155px minmax(220px,2fr) minmax(150px,1fr) 90px 115px;gap:11px;align-items:start}
+.qpe-row .qpe-field label{font-size:10px;letter-spacing:.5px}
 .qpe-row .qpe-field textarea{min-height:74px;line-height:1.5}
-.qpe-row .qpe-field input,.qpe-row .qpe-field select,.qpe-row .qpe-field textarea{border-radius:10px}
 .qpe-row .qpe-field input[type=number]{font-weight:700}
-.answer-line-control{display:flex;align-items:center;gap:6px}
-.answer-line-control input{max-width:62px;text-align:center}
-.answer-line-control button{width:30px;height:34px;border:1px solid #d7dfeb;background:#f8fafc;border-radius:8px;font-weight:900;cursor:pointer}
-.editor-launchers{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap;padding:13px;background:#f7f9fd;border:1px solid #e6ebf3;border-radius:12px}
-.editor-launchers .qpe-btn{padding:9px 13px}
-.editor-panel{grid-column:1/-1;background:#fbfcff;border:1px solid #dce5f4;border-radius:13px;padding:15px;margin-top:2px}
-.editor-panel[hidden]{display:none!important}
+.question-field{min-width:0}
+.answer-line-control{display:flex;align-items:center;gap:5px}
+.answer-line-control input{max-width:65px;text-align:center}
+.answer-line-control button{width:30px;height:35px;border:1px solid #d7dfeb;background:#f8fafc;border-radius:8px;font-weight:900;cursor:pointer}
+.editor-launchers{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#f7f9fd;border:1px solid #e6ebf3;border-radius:11px}
+.editor-launchers[hidden],.editor-panel[hidden],.type-editor[hidden]{display:none!important}
+.editor-panel{grid-column:1/-1;background:#fbfcff;border:1px solid #dce5f4;border-radius:12px;padding:14px}
 .editor-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .editor-panel-head strong{font-size:13px}
 .editor-tools{display:flex;gap:7px;flex-wrap:wrap}
 .option-list,.pair-list{display:grid;gap:8px}
 .option-item{display:grid;grid-template-columns:32px minmax(0,1fr) 36px;gap:8px;align-items:center}
-.option-letter{height:34px;display:grid;place-items:center;background:#eaf0ff;color:#244db4;border-radius:8px;font-size:12px;font-weight:900}
+.option-letter{height:35px;display:grid;place-items:center;background:#eaf0ff;color:#244db4;border-radius:8px;font-size:12px;font-weight:900}
 .option-item input,.pair-item input{width:100%;min-width:0;border:1px solid #d7dfeb;border-radius:9px;padding:9px 10px;font:inherit;font-size:13px;box-sizing:border-box}
-.pair-item{display:grid;grid-template-columns:30px minmax(0,1fr) 24px minmax(0,1fr) 36px;gap:7px;align-items:center}
+.pair-item{display:grid;grid-template-columns:28px minmax(0,1fr) 24px minmax(0,1fr) 36px;gap:7px;align-items:center}
 .pair-index{font-size:11px;font-weight:900;color:#64748b;text-align:center}
 .pair-arrow{text-align:center;color:#8a97aa;font-weight:900}
-.editor-help{font-size:11px;color:#64748b;margin-top:9px;line-height:1.5}
-.editor-empty{padding:13px;text-align:center;border:1px dashed #cbd5e1;border-radius:9px;color:#64748b;font-size:12px}
+.qpe-icon-btn{width:35px;height:35px;border:1px solid var(--q-border);border-radius:8px;background:#fff;color:#64748b;cursor:pointer}
+.qpe-icon-btn:hover{color:var(--q-primary);background:#eff6ff}
+.qpe-icon-btn.delete:hover{color:var(--q-red);background:#fff1f2}
 .qpe-btn-small{padding:7px 10px;font-size:11px;border-radius:7px}
-.qpe-sticky{border-radius:14px}
-.qpe-stats{line-height:1.7}
-.saved-q-card{border-radius:13px}
-.qpe-tag{letter-spacing:.1px}
-@media(max-width:900px){.qpe-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qpe-row-grid .question-field{grid-column:1/-1}.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1/-1}}
-@media(max-width:620px){.qpe-panel-body{padding:13px}.qpe-row{padding:13px}.qpe-row-grid{grid-template-columns:1fr}.qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1}.pair-item{grid-template-columns:22px minmax(0,1fr) 14px minmax(0,1fr) 32px}.editor-panel{padding:11px}}
-
+.editor-help{font-size:11px;color:#64748b;margin-top:9px;line-height:1.5}
+.qpe-sticky{position:sticky;bottom:12px;z-index:20;background:#fffffff2;backdrop-filter:blur(10px);border:1px solid var(--q-border);border-radius:13px;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 25px #0f172a18;margin-top:18px}
+.qpe-stats{font-size:13px;color:var(--q-muted);line-height:1.7}
+.qpe-stats strong{color:var(--q-text)}
+.saved-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--q-border);padding-bottom:13px;margin-bottom:15px;font-size:13px;font-weight:800}
+.section-group{margin:0 0 22px}
+.section-heading{display:inline-flex;gap:12px;align-items:center;background:#eff5ff;color:#1d4ed8;padding:7px 12px;border-radius:7px;font-size:12px;font-weight:900;margin:0 0 12px}
+.saved-q-card{display:flex;gap:12px;align-items:flex-start;padding:15px;margin-bottom:10px;transition:.2s}
+.saved-q-card:hover{border-color:#b9c9e6}
+.saved-q-checkbox{width:18px;height:18px;margin-top:4px;accent-color:var(--q-primary);flex:none}
+.saved-q-content{flex:1;min-width:0}
+.saved-q-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.saved-q-text{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.q-num{font-weight:900;color:var(--q-primary);margin-right:7px}
+.saved-q-marks{white-space:nowrap;font-weight:900;font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:4px 8px;border-radius:6px}
+.mcq-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin:10px 0}
+.mcq-preview div{font-size:12px;background:#f8fafc;border:1px solid var(--q-border);border-radius:7px;padding:8px 9px;overflow-wrap:anywhere}
+.match-preview{width:100%;max-width:600px;border-collapse:collapse;margin:10px 0;font-size:12px}
+.match-preview th,.match-preview td{border:1px solid #d9e0ea;padding:8px 9px;text-align:left}
+.match-preview th{background:#f1f5f9}
+.truefalse-preview{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}
+.truefalse-preview span{background:#f8fafc;border:1px solid var(--q-border);border-radius:7px;padding:7px 12px;font-size:12px;font-weight:700}
+.answer-preview{background:#f8fafc;border:1px solid var(--q-border);border-radius:8px;padding:10px 12px;margin-top:9px;font-size:12px;white-space:pre-wrap}
+.qpe-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.qpe-tag{font-size:10px;color:#526078;background:#f1f5f9;padding:4px 8px;border-radius:5px;text-transform:capitalize}
+.saved-q-actions{display:flex;gap:6px}
+.qpe-empty{text-align:center;padding:45px 15px;color:var(--q-muted)}
+.qpe-modal-overlay{display:none;position:fixed;inset:0;background:#0f172a99;z-index:9999;align-items:center;justify-content:center;padding:15px}
+.qpe-modal-overlay.active{display:flex}
+.qpe-modal{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 60px #0003}
+.qpe-modal-head,.qpe-modal-foot{padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--q-border)}
+.qpe-modal-head h3{margin:0;font-size:17px}
+.qpe-modal-body{padding:20px}
+.qpe-modal-foot{border-top:1px solid var(--q-border);border-bottom:0;justify-content:flex-end;background:#f8fafc}
+.qpe-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.qpe-modal-grid .full{grid-column:1/-1}
+.match-builder{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:7px 0}
+@media(max-width:900px){
+    .qpe-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1/-1}
+}
+@media(max-width:620px){
+    .qpe-hero{padding:17px}.qpe-hero h1{font-size:18px}
+    .qpe-panel-body{padding:13px}
+    .span-6,.span-4,.span-3,.span-2{grid-column:span 12}
+    .qpe-row{padding:13px}.qpe-row-grid{grid-template-columns:1fr}
+    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1}
+    .qpe-sticky{position:static;flex-direction:column;align-items:stretch}
+    .qpe-sticky .qpe-btn{width:100%}
+    .saved-q-card{flex-wrap:wrap}.saved-q-actions{margin-left:auto}
+    .mcq-preview{grid-template-columns:1fr}
+    .qpe-modal-grid{grid-template-columns:1fr}
+    .qpe-modal-grid .full{grid-column:1}
+    .pair-item{grid-template-columns:22px minmax(0,1fr) 14px minmax(0,1fr) 32px}
+}
 </style>
 
 <div class="qpe-wrapper">
+
     <header class="qpe-hero">
         <div>
             <h1><i class="fa-solid fa-file-signature"></i> {{ paper['title'] }}</h1>
@@ -115,13 +158,18 @@
             </div>
         </div>
         <div class="qpe-actions">
-            <a href="{{ url_for('teacher_question_papers') }}" class="qpe-btn qpe-outline"><i class="fa-solid fa-arrow-left"></i> Back</a>
-            <a href="{{ url_for('print_question_paper', paper_id=paper['id']) }}" target="_blank" class="qpe-btn qpe-success"><i class="fa-solid fa-print"></i> Print Preview</a>
+            <a href="{{ url_for('teacher_question_papers') }}" class="qpe-btn qpe-outline">
+                <i class="fa-solid fa-arrow-left"></i> Back
+            </a>
+            <a href="{{ url_for('print_question_paper', paper_id=paper['id']) }}" target="_blank" class="qpe-btn qpe-success">
+                <i class="fa-solid fa-print"></i> Print Preview
+            </a>
         </div>
     </header>
 
     <form method="POST" action="{{ url_for('edit_question_paper', paper_id=paper['id']) }}" id="questionForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
         <section class="qpe-panel">
             <div class="qpe-panel-head">
                 <h3><i class="fa-solid fa-circle-plus"></i> Add Questions</h3>
@@ -130,35 +178,60 @@
                     <span class="qpe-tag">New marks: <strong id="unsavedMarks">0</strong></span>
                 </div>
             </div>
+
             <div class="qpe-panel-body">
-                <div class="qpe-note"><strong>Section name optional hai.</strong> Agar question ko kisi section (jaise “A. Choose the correct answer”) mein rakhna hai tabhi section name bharein. Blank chhodne par question bina section heading ke rahega. Answer lines default 0 hain. MCQ aur Matching ke liye dedicated editors use karein; har question ka content alag customize kar sakte hain.</div>
+                <div class="qpe-note">
+                    <strong>Question Builder Instructions:</strong>
+                    Question type select karne par uske according dedicated editor open hoga.
+                    Section name optional hai. Answer lines default 0 hain.
+                    MCQ, Matching aur True/False ke options structured format mein save honge.
+                </div>
 
                 <div class="bulk-area">
                     <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Smart Bulk Add</h4>
                     <div class="qpe-grid">
+
                         <div class="qpe-field span-3">
                             <label for="bulkType">Question type</label>
-                            <select id="bulkType"><option value="normal">Normal / Subjective</option><option value="mcq">MCQ</option><option value="matching">Matching</option></select>
+                            <select id="bulkType">
+                                <option value="normal">Normal / Subjective</option>
+                                <option value="mcq">Multiple Choice (MCQ)</option>
+                                <option value="matching">Match the Following</option>
+                                <option value="true_false">True / False</option>
+                                <option value="fill_blank">Fill in the Blanks</option>
+                                <option value="short_answer">Short Answer</option>
+                                <option value="long_answer">Long Answer</option>
+                            </select>
                         </div>
+
                         <div class="qpe-field span-3">
                             <label for="bulkSection">Section name (optional)</label>
-                            <input id="bulkSection" type="text" placeholder="Leave blank if not needed">
+                            <input id="bulkSection" type="text" maxlength="150" placeholder="e.g. Section A">
                         </div>
+
                         <div class="qpe-field span-2">
                             <label for="bulkMarks">Marks each</label>
                             <input id="bulkMarks" type="number" min="1" max="1000" value="1">
                         </div>
+
                         <div class="qpe-field span-4">
                             <label for="bulkQuestions">Questions (one per line)</label>
-                            <textarea id="bulkQuestions" placeholder="What is a computer?&#10;Define input device." rows="3"></textarea>
+                            <textarea id="bulkQuestions" rows="3" placeholder="Enter one question per line"></textarea>
                         </div>
+
                         <div class="qpe-field span-12" id="bulkOptionWrap">
-                            <label for="bulkOptions">Options / Matching pairs</label>
-                            <textarea id="bulkOptions" rows="2" placeholder="MCQ: one option per line OR comma-separated. Matching: Left item | Right item, one pair per line."></textarea>
-                            <div class="qpe-subhint">Bulk mode mein same options/pairs har generated question par apply honge. Different options chahiye to Manual Builder use karein.</div>
+                            <label for="bulkOptions" id="bulkOptionLabel">Options / Matching pairs</label>
+                            <textarea id="bulkOptions" rows="3" placeholder="Enter options or pairs, one per line"></textarea>
+                            <div class="qpe-subhint" id="bulkOptionHint">
+                                Bulk mode mein same options/pairs har generated question par apply honge.
+                                Different content ke liye Individual Question Builder use karein.
+                            </div>
                         </div>
+
                         <div class="qpe-field span-12">
-                            <button type="button" class="qpe-btn qpe-primary" id="generateBulk"><i class="fa-solid fa-bolt"></i> Generate Questions</button>
+                            <button type="button" class="qpe-btn qpe-primary" id="generateBulk">
+                                <i class="fa-solid fa-bolt"></i> Generate Questions
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -166,16 +239,30 @@
                 <div class="builder-head">
                     <h4>Question Builder · Individual question cards</h4>
                     <div class="inline-actions">
-                        <button type="button" class="qpe-btn qpe-outline" id="addOne"><i class="fa-solid fa-plus"></i> Add question</button>
-                        <button type="button" class="qpe-btn qpe-outline" id="addFive"><i class="fa-solid fa-layer-group"></i> Add 5 questions</button>
+                        <button type="button" class="qpe-btn qpe-outline" id="addOne">
+                            <i class="fa-solid fa-plus"></i> Add question
+                        </button>
+                        <button type="button" class="qpe-btn qpe-outline" id="addFive">
+                            <i class="fa-solid fa-layer-group"></i> Add 5 questions
+                        </button>
                     </div>
                 </div>
+
                 <div id="questionRows"></div>
+
                 <div class="qpe-sticky">
-                    <div class="qpe-stats"><strong id="rowCountFooter">0</strong> rows &nbsp;·&nbsp; Total new marks: <strong id="marksFooter">0</strong></div>
+                    <div class="qpe-stats">
+                        <strong id="rowCountFooter">0</strong> rows
+                        &nbsp;·&nbsp;
+                        Total new marks: <strong id="marksFooter">0</strong>
+                    </div>
                     <div class="inline-actions">
-                        <button type="button" class="qpe-btn qpe-danger" id="removeEmpty"><i class="fa-solid fa-trash-can"></i> Remove Empty Rows</button>
-                        <button type="submit" class="qpe-btn qpe-success" id="saveQuestions"><i class="fa-solid fa-floppy-disk"></i> Save Questions</button>
+                        <button type="button" class="qpe-btn qpe-danger" id="removeEmpty">
+                            <i class="fa-solid fa-trash-can"></i> Remove Empty Rows
+                        </button>
+                        <button type="submit" class="qpe-btn qpe-success" id="saveQuestions">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Questions
+                        </button>
                     </div>
                 </div>
             </div>
@@ -186,431 +273,1163 @@
         <div class="qpe-panel-head">
             <h3><i class="fa-solid fa-list-check"></i> Saved Questions</h3>
             <div class="qpe-actions">
-                <label style="font-size:12px;font-weight:700"><input type="checkbox" id="selectAllSaved"> Select all</label>
-                <button type="button" class="qpe-btn qpe-danger" id="deleteSelectedBtn" disabled><i class="fa-solid fa-trash"></i> Delete selected</button>
-                <button type="button" class="qpe-btn qpe-danger" id="deleteAllBtn"><i class="fa-solid fa-fire"></i> Delete all</button>
+                <label style="font-size:12px;font-weight:700">
+                    <input type="checkbox" id="selectAllSaved"> Select all
+                </label>
+                <button type="button" class="qpe-btn qpe-danger" id="deleteSelectedBtn" disabled>
+                    <i class="fa-solid fa-trash"></i> Delete selected
+                </button>
+                <button type="button" class="qpe-btn qpe-danger" id="deleteAllBtn">
+                    <i class="fa-solid fa-fire"></i> Delete all
+                </button>
             </div>
         </div>
+
         <div class="qpe-panel-body">
             <div class="saved-summary">
                 <span>Total saved: {{ total_questions }} questions</span>
                 <span>Total marks: {{ saved_marks }}</span>
             </div>
+
             {% if grouped_questions %}
                 {% set numbering = namespace(value=0) %}
                 {% for section, qs in grouped_questions.items() %}
                     <div class="section-group">
-                        {% if section and section|string|lower not in ['general', 'none', ''] %}
+                        {% if section and section|string|lower not in ['general','none',''] %}
                             <h4 class="section-heading">{{ section }}</h4>
                         {% endif %}
+
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
                             <article class="saved-q-card" id="saved-q-{{ q['id'] }}">
                                 <input type="checkbox" class="saved-q-checkbox" value="{{ q['id'] }}" aria-label="Select question">
+
                                 <div class="saved-q-content">
                                     <div class="saved-q-top">
-                                        <div class="saved-q-text"><span class="q-num">{{ numbering.value }}.</span>{{ q['question_text'] }}</div>
+                                        <div class="saved-q-text">
+                                            <span class="q-num">{{ numbering.value }}.</span>{{ q['question_text'] }}
+                                        </div>
                                         <span class="saved-q-marks">{{ q['marks'] }} marks</span>
                                     </div>
+
                                     {% if q['question_type'] == 'mcq' and q['options'] %}
-                                        {% set opts = q['options'].replace('\n', ',').split(',') %}
-                                        <div class="mcq-preview">
-                                            {% for opt in opts if opt.strip() %}
-                                                <div><strong>{{ ['A','B','C','D','E','F','G','H'][loop.index0] if loop.index0 < 8 else loop.index }}.</strong> {{ opt.strip() }}</div>
-                                            {% endfor %}
-                                        </div>
+                                        <div class="saved-options-data" data-options="{{ q['options']|e }}" data-type="mcq"></div>
+                                        <div class="mcq-preview saved-mcq-preview"></div>
+
                                     {% elif q['question_type'] == 'matching' and q['options'] %}
-                                        <table class="match-preview"><thead><tr><th>Column A</th><th>Column B</th></tr></thead><tbody>
-                                        {% for pair in q['options'].replace('\n', ',').split(',') if pair.strip() %}
-                                            {% set pair_parts = pair.split('|', 1) %}
-                                            <tr><td>{{ pair_parts[0].strip() }}</td><td>{{ pair_parts[1].strip() if pair_parts|length > 1 else '' }}</td></tr>
-                                        {% endfor %}
-                                        </tbody></table>
+                                        <div class="saved-options-data" data-options="{{ q['options']|e }}" data-type="matching"></div>
+                                        <table class="match-preview">
+                                            <thead><tr><th>Column A</th><th>Column B</th></tr></thead>
+                                            <tbody class="saved-match-preview"></tbody>
+                                        </table>
+
+                                    {% elif q['question_type'] == 'true_false' %}
+                                        <div class="truefalse-preview">
+                                            <span>True</span><span>False</span>
+                                        </div>
+
+                                    {% elif q['question_type'] == 'fill_blank' %}
+                                        <div class="answer-preview">Fill in the blank(s) in the question above.</div>
                                     {% endif %}
+
                                     <div class="qpe-meta">
                                         <span class="qpe-tag">{{ q['question_type'] or 'normal' }}</span>
                                         <span class="qpe-tag">{{ q['lines'] }} answer lines</span>
-                                        {% if section and section|string|lower not in ['general','none',''] %}<span class="qpe-tag">Section: {{ section }}</span>{% endif %}
+                                        {% if section and section|string|lower not in ['general','none',''] %}
+                                            <span class="qpe-tag">Section: {{ section }}</span>
+                                        {% endif %}
                                     </div>
                                 </div>
+
                                 <div class="saved-q-actions">
-                                    <button type="button" class="qpe-icon-btn edit btn-edit-single" data-id="{{ q['id'] }}" title="Edit question"><i class="fa-solid fa-pen-to-square"></i></button>
-                                    <button type="button" class="qpe-icon-btn delete btn-delete-single" data-id="{{ q['id'] }}" title="Delete question"><i class="fa-solid fa-trash"></i></button>
+                                    <button type="button" class="qpe-icon-btn edit btn-edit-single" data-id="{{ q['id'] }}" title="Edit question">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button type="button" class="qpe-icon-btn delete btn-delete-single" data-id="{{ q['id'] }}" title="Delete question">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
                                 </div>
                             </article>
                         {% endfor %}
                     </div>
                 {% endfor %}
             {% else %}
-                <div class="qpe-empty" id="noQuestionsMessage"><i class="fa-regular fa-folder-open fa-3x"></i><h3>No questions added yet</h3><p>Use the builder above to add questions.</p></div>
+                <div class="qpe-empty" id="noQuestionsMessage">
+                    <i class="fa-regular fa-folder-open fa-3x"></i>
+                    <h3>No questions added yet</h3>
+                    <p>Use the builder above to add questions.</p>
+                </div>
             {% endif %}
         </div>
     </section>
 </div>
 
+<!-- Edit Question Modal -->
 <div class="qpe-modal-overlay" id="editQuestionModal" aria-hidden="true">
     <div class="qpe-modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
-        <div class="qpe-modal-head"><h3 id="editModalTitle"><i class="fa-solid fa-pen-to-square"></i> Edit Question</h3><button type="button" class="qpe-icon-btn" id="closeModalX" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="qpe-modal-head">
+            <h3 id="editModalTitle"><i class="fa-solid fa-pen-to-square"></i> Edit Question</h3>
+            <button type="button" class="qpe-icon-btn" id="closeModalX" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
         <div class="qpe-modal-body">
             <input type="hidden" id="edit_q_id">
+
             <div class="qpe-modal-grid">
-                <div><label for="edit_section">Section name (optional)</label><input type="text" id="edit_section" placeholder="Leave blank for no section"></div>
-                <div><label for="edit_type">Question type</label><select id="edit_type"><option value="normal">Normal / Subjective</option><option value="mcq">MCQ</option><option value="matching">Matching</option></select></div>
-                <div class="full"><label for="edit_text">Question text</label><textarea id="edit_text" rows="3"></textarea></div>
+                <div>
+                    <label for="edit_section">Section name (optional)</label>
+                    <input type="text" id="edit_section" maxlength="150" placeholder="Leave blank for no section">
+                </div>
+
+                <div>
+                    <label for="edit_type">Question type</label>
+                    <select id="edit_type">
+                        <option value="normal">Normal / Subjective</option>
+                        <option value="mcq">Multiple Choice (MCQ)</option>
+                        <option value="matching">Match the Following</option>
+                        <option value="true_false">True / False</option>
+                        <option value="fill_blank">Fill in the Blanks</option>
+                        <option value="short_answer">Short Answer</option>
+                        <option value="long_answer">Long Answer</option>
+                    </select>
+                </div>
+
+                <div class="full">
+                    <label for="edit_text">Question text</label>
+                    <textarea id="edit_text" rows="3" maxlength="2000"></textarea>
+                </div>
+
                 <div class="full" id="edit_options_container">
-                    <label>MCQ options / Matching pairs</label>
-                    <div id="edit_mcq_editor"><textarea id="edit_options" rows="4" placeholder="Enter one MCQ option per line"></textarea><div class="qpe-subhint">One option per line. It will be saved in the existing comma-separated database format.</div></div>
-                    <div id="edit_matching_editor" hidden>
+                    <div class="type-editor" id="edit_mcq_editor" hidden>
+                        <label>MCQ Options</label>
+                        <textarea id="edit_options" rows="5" placeholder="Enter one option per line"></textarea>
+                        <div class="qpe-subhint">Each line will be treated as a separate option.</div>
+                    </div>
+
+                    <div class="type-editor" id="edit_matching_editor" hidden>
+                        <label>Matching Pairs</label>
                         <div id="editMatchRows"></div>
-                        <button type="button" class="qpe-btn qpe-outline" id="editAddMatch"><i class="fa-solid fa-plus"></i> Add pair</button>
-                        <div class="qpe-subhint">Column A aur Column B ke items alag-alag bharein.</div>
+                        <button type="button" class="qpe-btn qpe-outline" id="editAddMatch">
+                            <i class="fa-solid fa-plus"></i> Add pair
+                        </button>
+                    </div>
+
+                    <div class="type-editor" id="edit_true_false_editor" hidden>
+                        <label>True / False options</label>
+                        <div class="truefalse-preview"><span>True</span><span>False</span></div>
+                        <div class="qpe-subhint">True and False are fixed options for this question type.</div>
+                    </div>
+
+                    <div class="type-editor" id="edit_fill_blank_editor" hidden>
+                        <label>Expected answer (optional)</label>
+                        <textarea id="edit_fill_answer" rows="2" placeholder="Enter expected answer, if needed"></textarea>
+                    </div>
+
+                    <div class="type-editor" id="edit_answer_editor" hidden>
+                        <label>Expected answer / marking guidance (optional)</label>
+                        <textarea id="edit_expected_answer" rows="3" placeholder="Enter answer or marking guidance"></textarea>
                     </div>
                 </div>
-                <div><label for="edit_marks">Marks</label><input type="number" id="edit_marks" min="1" max="1000"></div>
-                <div><label for="edit_lines">Answer lines (0 = none)</label><input type="number" id="edit_lines" min="0" max="30"></div>
+
+                <div>
+                    <label for="edit_marks">Marks</label>
+                    <input type="number" id="edit_marks" min="1" max="1000">
+                </div>
+
+                <div>
+                    <label for="edit_lines">Answer lines (0 = none)</label>
+                    <input type="number" id="edit_lines" min="0" max="30">
+                </div>
             </div>
         </div>
-        <div class="qpe-modal-foot"><button type="button" class="qpe-btn qpe-outline" id="closeModalCancel">Cancel</button><button type="button" class="qpe-btn qpe-primary" id="saveEditBtn"><i class="fa-solid fa-check"></i> Save changes</button></div>
+
+        <div class="qpe-modal-foot">
+            <button type="button" class="qpe-btn qpe-outline" id="closeModalCancel">Cancel</button>
+            <button type="button" class="qpe-btn qpe-primary" id="saveEditBtn">
+                <i class="fa-solid fa-check"></i> Save changes
+            </button>
+        </div>
     </div>
 </div>
 
 <script>
 (function(){
     'use strict';
+
     const CSRF_TOKEN = {{ csrf_token()|tojson }};
     const container = document.getElementById('questionRows');
     const form = document.getElementById('questionForm');
     const $ = id => document.getElementById(id);
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
-    function splitOptions(value){
-        return String(value || '').split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
+    const TYPE_LABELS = {
+        normal:'Normal / Subjective',
+        mcq:'Multiple Choice (MCQ)',
+        matching:'Match the Following',
+        true_false:'True / False',
+        fill_blank:'Fill in the Blanks',
+        short_answer:'Short Answer',
+        long_answer:'Long Answer'
+    };
+
+    function escapeHtml(value){
+        return String(value ?? '').replace(/[&<>"']/g,ch=>({
+            '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+        }[ch]));
     }
-    function splitPairs(value){
-        return String(value || '').split(/\r?\n|,/).map(line=>{
-            const p=line.split('|');
-            return {left:(p.shift()||'').trim(),right:p.join('|').trim()};
+
+    function parseStoredOptions(value){
+        if(value===null || value===undefined || value==='') return null;
+
+        if(typeof value==='object') return value;
+
+        const raw=String(value).trim();
+        if(!raw) return null;
+
+        try{
+            return JSON.parse(raw);
+        }catch(error){
+            return raw;
+        }
+    }
+
+    function parseOptionList(value){
+        const parsed=parseStoredOptions(value);
+
+        if(Array.isArray(parsed)){
+            return parsed.map(item=>{
+                if(typeof item==='object' && item!==null){
+                    return String(item.text ?? item.option ?? item.value ?? '');
+                }
+                return String(item);
+            }).filter(x=>x.trim());
+        }
+
+        if(parsed && typeof parsed==='object'){
+            if(Array.isArray(parsed.options)) return parsed.options.map(String);
+            return [];
+        }
+
+        return String(parsed||'').split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
+    }
+
+    function parsePairList(value){
+        const parsed=parseStoredOptions(value);
+
+        if(Array.isArray(parsed)){
+            return parsed.map(pair=>{
+                if(typeof pair==='object' && pair!==null){
+                    return {
+                        left:String(pair.left ?? pair.column_a ?? ''),
+                        right:String(pair.right ?? pair.column_b ?? '')
+                    };
+                }
+                const parts=String(pair).split('|');
+                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+            }).filter(p=>p.left||p.right);
+        }
+
+        if(parsed && typeof parsed==='object' && Array.isArray(parsed.pairs)){
+            return parsePairList(parsed.pairs);
+        }
+
+        return String(parsed||'').split(/\r?\n|,/).map(line=>{
+            const parts=line.split('|');
+            return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
         }).filter(p=>p.left||p.right);
     }
-    function escapeHtml(value){
-        return String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+    function parseAnswer(value){
+        const parsed=parseStoredOptions(value);
+        if(parsed && typeof parsed==='object' && !Array.isArray(parsed)){
+            return String(parsed.answer ?? parsed.expected_answer ?? parsed.text ?? '');
+        }
+        return '';
     }
+
     function updateCount(){
         const rows=[...container.querySelectorAll('.qpe-row')];
         let total=0;
-        rows.forEach((row,i)=>{
-            row.querySelector('.qpe-row-badge').textContent='QUESTION '+(i+1);
-            total += Math.max(0,Number(row.querySelector('[name="marks[]"]').value)||0);
+
+        rows.forEach((row,index)=>{
+            row.querySelector('.qpe-row-badge').textContent='QUESTION '+(index+1);
+            total+=Math.max(0,Number(row.querySelector('[name="marks[]"]').value)||0);
         });
+
         $('rowCount').textContent=rows.length;
         $('rowCountFooter').textContent=rows.length;
         $('unsavedMarks').textContent=total;
         $('marksFooter').textContent=total;
     }
+
     function makeOptionRow(target,value=''){
         const item=document.createElement('div');
         item.className='option-item';
-        item.innerHTML='<span class="option-letter"></span><input type="text" maxlength="500" placeholder="Enter option text"><button type="button" class="qpe-icon-btn delete" title="Remove option"><i class="fa-solid fa-trash"></i></button>';
+        item.innerHTML=`
+            <span class="option-letter"></span>
+            <input type="text" maxlength="500" placeholder="Enter option text">
+            <button type="button" class="qpe-icon-btn delete" title="Remove option">
+                <i class="fa-solid fa-trash"></i>
+            </button>`;
+
         item.querySelector('input').value=value;
-        item.querySelector('button').addEventListener('click',()=>{item.remove();renumberOptions(target);});
+        item.querySelector('button').addEventListener('click',()=>{
+            item.remove();
+            renumberOptions(target);
+            const row=target.closest('.qpe-row');
+            if(row) syncOptions(row);
+        });
+
         target.appendChild(item);
         renumberOptions(target);
     }
+
     function renumberOptions(target){
-        [...target.querySelectorAll('.option-item')].forEach((item,i)=>{
-            item.querySelector('.option-letter').textContent=letters[i]||String(i+1);
+        [...target.querySelectorAll('.option-item')].forEach((item,index)=>{
+            item.querySelector('.option-letter').textContent=letters[index]||String(index+1);
         });
     }
+
     function optionValues(target){
-        return [...target.querySelectorAll('.option-item input')].map(x=>x.value.trim()).filter(Boolean);
+        return [...target.querySelectorAll('.option-item input')]
+            .map(input=>input.value.trim()).filter(Boolean);
     }
+
     function makePairRow(target,pair={}){
         const item=document.createElement('div');
         item.className='pair-item';
-        item.innerHTML='<span class="pair-index"></span><input class="pair-left" maxlength="500" placeholder="Column A item"><span class="pair-arrow">↔</span><input class="pair-right" maxlength="500" placeholder="Column B item"><button type="button" class="qpe-icon-btn delete" title="Remove pair"><i class="fa-solid fa-trash"></i></button>';
+        item.innerHTML=`
+            <span class="pair-index"></span>
+            <input class="pair-left" maxlength="500" placeholder="Column A item">
+            <span class="pair-arrow">↔</span>
+            <input class="pair-right" maxlength="500" placeholder="Column B item">
+            <button type="button" class="qpe-icon-btn delete" title="Remove pair">
+                <i class="fa-solid fa-trash"></i>
+            </button>`;
+
         item.querySelector('.pair-left').value=pair.left||'';
         item.querySelector('.pair-right').value=pair.right||'';
-        item.querySelector('button').addEventListener('click',()=>{item.remove();renumberPairs(target);});
+
+        item.querySelector('button').addEventListener('click',()=>{
+            item.remove();
+            renumberPairs(target);
+            const row=target.closest('.qpe-row');
+            if(row) syncOptions(row);
+        });
+
         target.appendChild(item);
         renumberPairs(target);
     }
+
     function renumberPairs(target){
-        [...target.querySelectorAll('.pair-item')].forEach((item,i)=>item.querySelector('.pair-index').textContent=String(i+1)+'.');
+        [...target.querySelectorAll('.pair-item')].forEach((item,index)=>{
+            item.querySelector('.pair-index').textContent=(index+1)+'.';
+        });
     }
+
     function pairValues(target){
         return [...target.querySelectorAll('.pair-item')].map(item=>({
             left:item.querySelector('.pair-left').value.trim(),
             right:item.querySelector('.pair-right').value.trim()
-        })).filter(p=>p.left||p.right);
+        })).filter(pair=>pair.left||pair.right);
     }
+
+    function setEditorVisibility(row,type){
+        row.querySelector('.editor-launchers').hidden=type==='normal' ||
+            type==='short_answer' || type==='long_answer' || type==='fill_blank' || type==='true_false';
+
+        row.querySelector('.editor-panel').hidden=
+            !['mcq','matching'].includes(type);
+
+        row.querySelector('.mcq-editor').hidden=type!=='mcq';
+        row.querySelector('.matching-editor').hidden=type!=='matching';
+
+        row.querySelector('.open-mcq').classList.toggle('qpe-primary',type==='mcq');
+        row.querySelector('.open-matching').classList.toggle('qpe-primary',type==='matching');
+
+        row.querySelector('.type-description').textContent=({
+            normal:'Subjective question. Student will write the answer.',
+            mcq:'Add multiple options. At least two options are required.',
+            matching:'Enter corresponding Column A and Column B items.',
+            true_false:'Student will select True or False.',
+            fill_blank:'Use ______ in the question text for blank spaces.',
+            short_answer:'Designed for a short written response.',
+            long_answer:'Designed for a detailed written response.'
+        })[type]||'';
+    }
+
     function syncOptions(row){
         const type=row.querySelector('[name="type[]"]').value;
         let value='';
-        if(type==='mcq') value=optionValues(row.querySelector('.option-list')).join(', ');
-        if(type==='matching') value=pairValues(row.querySelector('.pair-list')).map(p=>p.left+'|'+p.right).join(', ');
+
+        if(type==='mcq'){
+            value=JSON.stringify({options:optionValues(row.querySelector('.option-list'))});
+        }else if(type==='matching'){
+            value=JSON.stringify({pairs:pairValues(row.querySelector('.pair-list'))});
+        }else if(type==='true_false'){
+            value=JSON.stringify({options:['True','False']});
+        }else if(type==='fill_blank'){
+            value=JSON.stringify({answer:row.querySelector('.expected-answer').value.trim()});
+        }else if(type==='short_answer' || type==='long_answer'){
+            value=JSON.stringify({answer:row.querySelector('.expected-answer').value.trim()});
+        }
+
         row.querySelector('[name="options[]"]').value=value;
     }
-    function showQuestionEditor(row,type){
-        const mcq=row.querySelector('.mcq-editor');
-        const matching=row.querySelector('.matching-editor');
-        mcq.hidden=type!=='mcq';
-        matching.hidden=type!=='matching';
-        row.querySelector('.editor-launchers').hidden=type==='normal';
-        row.querySelector('.editor-panel').hidden=type==='normal';
-        row.querySelector('.mcq-editor').hidden=type!=='mcq';
-        row.querySelector('.matching-editor').hidden=type!=='matching';
-        row.querySelector('.open-mcq').classList.toggle('qpe-primary',type==='mcq');
-        row.querySelector('.open-matching').classList.toggle('qpe-primary',type==='matching');
-    }
+
     function addRow(data={}){
         const row=document.createElement('article');
         row.className='qpe-row';
+
         row.innerHTML=`
             <div class="qpe-row-top">
                 <span class="qpe-row-badge">QUESTION</span>
                 <div class="inline-actions">
                     <span class="qpe-tag">Configure question</span>
-                    <button type="button" class="qpe-btn qpe-danger qpe-btn-small" data-remove><i class="fa-solid fa-trash"></i> Remove</button>
+                    <button type="button" class="qpe-btn qpe-danger qpe-btn-small" data-remove>
+                        <i class="fa-solid fa-trash"></i> Remove
+                    </button>
                 </div>
             </div>
+
             <div class="qpe-row-grid">
-                <div class="qpe-field"><label>Question type</label><select name="type[]"><option value="normal">Subjective</option><option value="mcq">MCQ</option><option value="matching">Matching</option></select></div>
-                <div class="qpe-field question-field"><label>Question / Instruction *</label><textarea name="question[]" maxlength="2000" rows="2" placeholder="Type your question here..." required></textarea></div>
-                <div class="qpe-field"><label>Section (optional)</label><input name="section[]" maxlength="150" placeholder="e.g. Section A"></div>
-                <div class="qpe-field"><label>Marks</label><input name="marks[]" type="number" min="1" max="1000" value="1" required></div>
-                <div class="qpe-field"><label>Answer lines</label><div class="answer-line-control"><button type="button" data-line-minus aria-label="Decrease lines">−</button><input name="lines[]" type="number" min="0" max="30" value="0" required><button type="button" data-line-plus aria-label="Increase lines">+</button></div><div class="qpe-subhint">Default: no answer lines</div></div>
-                <div class="editor-launchers" hidden>
-                    <button type="button" class="qpe-btn qpe-outline open-mcq"><i class="fa-solid fa-list-ol"></i> MCQ Options Editor</button>
-                    <button type="button" class="qpe-btn qpe-outline open-matching"><i class="fa-solid fa-table"></i> Matching Editor</button>
-                    <span class="qpe-subhint">Choose an editor to add and customize its content.</span>
+                <div class="qpe-field">
+                    <label>Question type</label>
+                    <select name="type[]">
+                        <option value="normal">Normal / Subjective</option>
+                        <option value="mcq">Multiple Choice (MCQ)</option>
+                        <option value="matching">Match the Following</option>
+                        <option value="true_false">True / False</option>
+                        <option value="fill_blank">Fill in the Blanks</option>
+                        <option value="short_answer">Short Answer</option>
+                        <option value="long_answer">Long Answer</option>
+                    </select>
                 </div>
+
+                <div class="qpe-field question-field">
+                    <label>Question / Instruction *</label>
+                    <textarea name="question[]" maxlength="2000" rows="2" placeholder="Type your question here..." required></textarea>
+                </div>
+
+                <div class="qpe-field">
+                    <label>Section (optional)</label>
+                    <input name="section[]" maxlength="150" placeholder="e.g. Section A">
+                </div>
+
+                <div class="qpe-field">
+                    <label>Marks</label>
+                    <input name="marks[]" type="number" min="1" max="1000" value="1" required>
+                </div>
+
+                <div class="qpe-field">
+                    <label>Answer lines</label>
+                    <div class="answer-line-control">
+                        <button type="button" data-line-minus aria-label="Decrease lines">−</button>
+                        <input name="lines[]" type="number" min="0" max="30" value="0" required>
+                        <button type="button" data-line-plus aria-label="Increase lines">+</button>
+                    </div>
+                    <div class="qpe-subhint">Default: 0 lines</div>
+                </div>
+
+                <div class="editor-launchers" hidden>
+                    <button type="button" class="qpe-btn qpe-outline open-mcq">
+                        <i class="fa-solid fa-list-ol"></i> MCQ Options Editor
+                    </button>
+                    <button type="button" class="qpe-btn qpe-outline open-matching">
+                        <i class="fa-solid fa-table"></i> Matching Editor
+                    </button>
+                    <span class="qpe-subhint type-description"></span>
+                </div>
+
                 <div class="editor-panel" hidden>
                     <div class="mcq-editor" hidden>
-                        <div class="editor-panel-head"><strong><i class="fa-solid fa-list-ol"></i> Multiple-choice options</strong><div class="editor-tools"><button type="button" class="qpe-btn qpe-outline qpe-btn-small add-option"><i class="fa-solid fa-plus"></i> Add option</button><button type="button" class="qpe-btn qpe-outline qpe-btn-small auto-options"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto set A–D</button></div></div>
-                        <div class="option-list"></div><div class="editor-help">Add, edit or remove options. Auto set creates four editable option fields; it does not invent answer content.</div>
+                        <div class="editor-panel-head">
+                            <strong><i class="fa-solid fa-list-ol"></i> Multiple-choice options</strong>
+                            <div class="editor-tools">
+                                <button type="button" class="qpe-btn qpe-outline qpe-btn-small add-option">
+                                    <i class="fa-solid fa-plus"></i> Add option
+                                </button>
+                                <button type="button" class="qpe-btn qpe-outline qpe-btn-small auto-options">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Set A–D
+                                </button>
+                            </div>
+                        </div>
+                        <div class="option-list"></div>
+                        <div class="editor-help">Add or remove options. Set A–D creates four editable fields.</div>
                     </div>
+
                     <div class="matching-editor" hidden>
-                        <div class="editor-panel-head"><strong><i class="fa-solid fa-table"></i> Match the following</strong><div class="editor-tools"><button type="button" class="qpe-btn qpe-outline qpe-btn-small add-pair"><i class="fa-solid fa-plus"></i> Add pair</button><button type="button" class="qpe-btn qpe-outline qpe-btn-small auto-pairs"><i class="fa-solid fa-wand-magic-sparkles"></i> Auto set 4 pairs</button></div></div>
-                        <div class="pair-list"></div><div class="editor-help">Enter Column A and Column B separately. Auto set creates four editable matching rows.</div>
+                        <div class="editor-panel-head">
+                            <strong><i class="fa-solid fa-table"></i> Match the following</strong>
+                            <div class="editor-tools">
+                                <button type="button" class="qpe-btn qpe-outline qpe-btn-small add-pair">
+                                    <i class="fa-solid fa-plus"></i> Add pair
+                                </button>
+                                <button type="button" class="qpe-btn qpe-outline qpe-btn-small auto-pairs">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Set 4 pairs
+                                </button>
+                            </div>
+                        </div>
+                        <div class="pair-list"></div>
+                        <div class="editor-help">Enter Column A and Column B items separately.</div>
                     </div>
                 </div>
+
+                <div class="qpe-field span-12 expected-answer-wrap" hidden>
+                    <label>Expected answer / marking guidance (optional)</label>
+                    <textarea class="expected-answer" rows="2" placeholder="Enter expected answer or marking guidance"></textarea>
+                    <div class="qpe-subhint">This information is saved with the question.</div>
+                </div>
+
                 <input type="hidden" name="options[]" value="">
             </div>`;
+
         const type=row.querySelector('[name="type[]"]');
+        const optionList=row.querySelector('.option-list');
+        const pairList=row.querySelector('.pair-list');
+
         type.value=data.type||'normal';
         row.querySelector('[name="question[]"]').value=data.question||'';
         row.querySelector('[name="section[]"]').value=data.section||'';
         row.querySelector('[name="marks[]"]').value=data.marks??1;
         row.querySelector('[name="lines[]"]').value=data.lines??0;
 
-        const optionList=row.querySelector('.option-list');
-        const pairList=row.querySelector('.pair-list');
+        const parsed=parseStoredOptions(data.options);
+        const optionData=parsed && typeof parsed==='object' ? parsed : null;
+
         if(type.value==='mcq'){
-            const opts=splitOptions(data.options||'');
+            const opts=parseOptionList(data.options);
             (opts.length?opts:['','','','']).forEach(v=>makeOptionRow(optionList,v));
-        } else if(type.value==='matching'){
-            const pairs=splitPairs(data.options||'');
+        }
+
+        if(type.value==='matching'){
+            const pairs=parsePairList(data.options);
             (pairs.length?pairs:[{left:'',right:''}]).forEach(p=>makePairRow(pairList,p));
         }
 
+        if(['fill_blank','short_answer','long_answer'].includes(type.value)){
+            row.querySelector('.expected-answer-wrap').hidden=false;
+            row.querySelector('.expected-answer').value=parseAnswer(data.options);
+        }
+
         type.addEventListener('change',()=>{
-            if(type.value==='mcq'&&!optionList.children.length) ['', '', '', ''].forEach(v=>makeOptionRow(optionList,v));
-            if(type.value==='matching'&&!pairList.children.length) for(let i=0;i<4;i++)makePairRow(pairList);
-            showQuestionEditor(row,type.value);
+            if(type.value==='mcq' && !optionList.children.length){
+                ['','','',''].forEach(v=>makeOptionRow(optionList,v));
+            }
+            if(type.value==='matching' && !pairList.children.length){
+                for(let i=0;i<4;i++) makePairRow(pairList);
+            }
+
+            row.querySelector('.expected-answer-wrap').hidden=
+                !['fill_blank','short_answer','long_answer'].includes(type.value);
+
+            setEditorVisibility(row,type.value);
             syncOptions(row);
         });
-        row.querySelector('.open-mcq').addEventListener('click',()=>{type.value='mcq';if(!optionList.children.length)for(let i=0;i<4;i++)makeOptionRow(optionList);showQuestionEditor(row,'mcq');syncOptions(row);});
-        row.querySelector('.open-matching').addEventListener('click',()=>{type.value='matching';if(!pairList.children.length)for(let i=0;i<4;i++)makePairRow(pairList);showQuestionEditor(row,'matching');syncOptions(row);});
-        row.querySelector('.add-option').addEventListener('click',()=>{makeOptionRow(optionList);syncOptions(row);});
-        row.querySelector('.auto-options').addEventListener('click',()=>{optionList.innerHTML='';['','','',''].forEach(v=>makeOptionRow(optionList,v));syncOptions(row);});
-        row.querySelector('.add-pair').addEventListener('click',()=>{makePairRow(pairList);syncOptions(row);});
-        row.querySelector('.auto-pairs').addEventListener('click',()=>{pairList.innerHTML='';for(let i=0;i<4;i++)makePairRow(pairList);syncOptions(row);});
-        row.addEventListener('input',e=>{if(e.target.closest('.option-list,.pair-list'))syncOptions(row);});
-        row.addEventListener('click',e=>{if(e.target.closest('.option-item button,.pair-item button'))syncOptions(row);});
-        row.querySelector('[data-line-minus]').addEventListener('click',()=>{const el=row.querySelector('[name="lines[]"]');el.value=Math.max(0,(Number(el.value)||0)-1);});
-        row.querySelector('[data-line-plus]').addEventListener('click',()=>{const el=row.querySelector('[name="lines[]"]');el.value=Math.min(30,(Number(el.value)||0)+1);});
-        row.querySelector('[name="marks[]"]').addEventListener('input',updateCount);
-        row.querySelector('[data-remove]').addEventListener('click',()=>{row.remove();updateCount();});
-        showQuestionEditor(row,type.value);
+
+        row.querySelector('.open-mcq').addEventListener('click',()=>{
+            type.value='mcq';
+            if(!optionList.children.length) for(let i=0;i<4;i++) makeOptionRow(optionList);
+            row.querySelector('.expected-answer-wrap').hidden=true;
+            setEditorVisibility(row,'mcq');
+            syncOptions(row);
+        });
+
+        row.querySelector('.open-matching').addEventListener('click',()=>{
+            type.value='matching';
+            if(!pairList.children.length) for(let i=0;i<4;i++) makePairRow(pairList);
+            row.querySelector('.expected-answer-wrap').hidden=true;
+            setEditorVisibility(row,'matching');
+            syncOptions(row);
+        });
+
+        row.querySelector('.add-option').addEventListener('click',()=>{
+            makeOptionRow(optionList);
+            syncOptions(row);
+        });
+
+        row.querySelector('.auto-options').addEventListener('click',()=>{
+            optionList.innerHTML='';
+            ['','','',''].forEach(v=>makeOptionRow(optionList,v));
+            syncOptions(row);
+        });
+
+        row.querySelector('.add-pair').addEventListener('click',()=>{
+            makePairRow(pairList);
+            syncOptions(row);
+        });
+
+        row.querySelector('.auto-pairs').addEventListener('click',()=>{
+            pairList.innerHTML='';
+            for(let i=0;i<4;i++) makePairRow(pairList);
+            syncOptions(row);
+        });
+
+        row.addEventListener('input',event=>{
+            if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap')){
+                syncOptions(row);
+            }
+            if(event.target.matches('[name="marks[]"]')) updateCount();
+        });
+
+        row.querySelector('[data-line-minus]').addEventListener('click',()=>{
+            const el=row.querySelector('[name="lines[]"]');
+            el.value=Math.max(0,(Number(el.value)||0)-1);
+        });
+
+        row.querySelector('[data-line-plus]').addEventListener('click',()=>{
+            const el=row.querySelector('[name="lines[]"]');
+            el.value=Math.min(30,(Number(el.value)||0)+1);
+        });
+
+        row.querySelector('[data-remove]').addEventListener('click',()=>{
+            row.remove();
+            updateCount();
+        });
+
+        setEditorVisibility(row,type.value);
         syncOptions(row);
         container.appendChild(row);
         updateCount();
+
         return row;
     }
 
     $('addOne').addEventListener('click',()=>addRow());
-    $('addFive').addEventListener('click',()=>{for(let i=0;i<5;i++)addRow();});
-    $('bulkType').addEventListener('change',()=>{
-        const type=$('bulkType').value;
-        $('bulkOptionWrap').hidden=type==='normal';
-        $('bulkOptions').placeholder=type==='matching'?'Left item | Right item (one pair per line)':'One MCQ option per line OR comma-separated';
+
+    $('addFive').addEventListener('click',()=>{
+        for(let i=0;i<5;i++) addRow();
     });
+
+    function updateBulkType(){
+        const type=$('bulkType').value;
+        const wrap=$('bulkOptionWrap');
+        const textarea=$('bulkOptions');
+
+        wrap.hidden=['normal','short_answer','long_answer'].includes(type);
+
+        const config={
+            mcq:{
+                label:'MCQ options',
+                placeholder:'Option A\nOption B\nOption C\nOption D',
+                hint:'Same options will be applied to every generated question.'
+            },
+            matching:{
+                label:'Matching pairs',
+                placeholder:'Left item | Right item\nLeft item | Right item',
+                hint:'Enter one pair per line using the | separator.'
+            },
+            true_false:{
+                label:'True / False',
+                placeholder:'True and False are automatically added.',
+                hint:'True and False are fixed options.'
+            },
+            fill_blank:{
+                label:'Expected answer (optional)',
+                placeholder:'Enter expected answer',
+                hint:'Use ______ in the question text to indicate blank spaces.'
+            }
+        };
+
+        const item=config[type];
+        $('bulkOptionLabel').textContent=item?.label||'Options';
+        textarea.placeholder=item?.placeholder||'';
+        $('bulkOptionHint').textContent=item?.hint||'';
+    }
+
+    $('bulkType').addEventListener('change',updateBulkType);
+    updateBulkType();
+
     $('generateBulk').addEventListener('click',()=>{
         const questions=$('bulkQuestions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-        if(!questions.length){alert('Please paste at least one question.');return;}
+
+        if(!questions.length){
+            alert('Please paste at least one question.');
+            return;
+        }
+
         const type=$('bulkType').value;
         const section=$('bulkSection').value.trim();
         const marks=Math.max(1,Number($('bulkMarks').value)||1);
-        const options=$('bulkOptions').value.trim();
-        questions.forEach(question=>addRow({type,section,question,options,marks,lines:0}));
+        const raw=$('bulkOptions').value.trim();
+
+        let options='';
+
+        if(type==='mcq'){
+            const opts=raw.split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
+            if(opts.length<2){
+                alert('Please enter at least two MCQ options.');
+                return;
+            }
+            options=JSON.stringify({options:opts});
+        }else if(type==='matching'){
+            const pairs=raw.split(/\r?\n/).map(line=>{
+                const parts=line.split('|');
+                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+            }).filter(pair=>pair.left||pair.right);
+
+            if(!pairs.length || pairs.some(pair=>!pair.left||!pair.right)){
+                alert('Please enter complete matching pairs using Left item | Right item.');
+                return;
+            }
+            options=JSON.stringify({pairs});
+        }else if(type==='true_false'){
+            options=JSON.stringify({options:['True','False']});
+        }else if(type==='fill_blank'){
+            options=JSON.stringify({answer:raw});
+        }
+
+        questions.forEach(question=>{
+            addRow({type,section,question,options,marks,lines:0});
+        });
+
         $('bulkQuestions').value='';
     });
+
     $('removeEmpty').addEventListener('click',()=>{
         let removed=0;
+
         [...container.querySelectorAll('.qpe-row')].forEach(row=>{
-            if(!row.querySelector('[name="question[]"]').value.trim()){row.remove();removed++;}
+            if(!row.querySelector('[name="question[]"]').value.trim()){
+                row.remove();
+                removed++;
+            }
         });
+
         updateCount();
-        if(!removed)alert('No empty rows found.');
+
+        if(!removed) alert('No empty rows found.');
     });
+
     form.addEventListener('submit',event=>{
         const rows=[...container.querySelectorAll('.qpe-row')];
-        if(!rows.length){event.preventDefault();alert('Add at least one question before saving.');return;}
+
+        if(!rows.length){
+            event.preventDefault();
+            alert('Add at least one question before saving.');
+            return;
+        }
+
         for(let i=0;i<rows.length;i++){
             const row=rows[i];
-            if(!row.querySelector('[name="question[]"]').value.trim()){
-                event.preventDefault();alert('Question '+(i+1)+' text is empty.');row.scrollIntoView({behavior:'smooth',block:'center'});return;
-            }
+            const question=row.querySelector('[name="question[]"]').value.trim();
             const type=row.querySelector('[name="type[]"]').value;
-            syncOptions(row);
-            if(type==='mcq'&&optionValues(row.querySelector('.option-list')).length<2){
-                event.preventDefault();alert('Please add at least two MCQ options for Question '+(i+1)+'.');return;
+
+            if(!question){
+                event.preventDefault();
+                alert('Question '+(i+1)+' text is empty.');
+                row.scrollIntoView({behavior:'smooth',block:'center'});
+                return;
             }
-            if(type==='matching'&&!pairValues(row.querySelector('.pair-list')).length){
-                event.preventDefault();alert('Please add at least one matching pair for Question '+(i+1)+'.');return;
+
+            syncOptions(row);
+
+            if(type==='mcq' && optionValues(row.querySelector('.option-list')).length<2){
+                event.preventDefault();
+                alert('Please add at least two MCQ options for Question '+(i+1)+'.');
+                row.scrollIntoView({behavior:'smooth',block:'center'});
+                return;
+            }
+
+            if(type==='matching'){
+                const pairs=pairValues(row.querySelector('.pair-list'));
+                if(!pairs.length || pairs.some(pair=>!pair.left||!pair.right)){
+                    event.preventDefault();
+                    alert('Please complete all matching pairs for Question '+(i+1)+'.');
+                    row.scrollIntoView({behavior:'smooth',block:'center'});
+                    return;
+                }
+            }
+
+            if(type==='fill_blank' && !question.includes('____') && !question.includes('______')){
+                event.preventDefault();
+                alert('Fill in the Blanks question '+(i+1)+' should contain a blank such as ______.');
+                row.scrollIntoView({behavior:'smooth',block:'center'});
+                return;
             }
         }
-        const btn=$('saveQuestions');btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+        const btn=$('saveQuestions');
+        btn.disabled=true;
+        btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
     });
+
     addRow();
 
-    // Compatibility helpers used by the existing saved-question edit modal.
-    function renderMatchRows(target,pairs=[]){
-        target.innerHTML='';
-        const source=pairs.length?pairs:[{left:'',right:''}];
-        source.forEach(pair=>{
-            const line=document.createElement('div');
-            line.className='match-builder';
-            line.innerHTML='<input type="text" class="match-left" maxlength="500" placeholder="Column A item"><input type="text" class="match-right" maxlength="500" placeholder="Column B item"><button type="button" class="qpe-btn qpe-danger match-remove" title="Remove pair"><i class="fa-solid fa-xmark"></i></button>';
-            line.querySelector('.match-left').value=pair.left||'';
-            line.querySelector('.match-right').value=pair.right||'';
-            line.querySelector('.match-remove').addEventListener('click',()=>{
-                line.remove();
-                if(!target.children.length)renderMatchRows(target);
+    // Saved question preview helpers
+    document.querySelectorAll('.saved-options-data').forEach(data=>{
+        const type=data.dataset.type;
+        const raw=data.dataset.options;
+        const card=data.closest('.saved-q-card');
+
+        if(type==='mcq'){
+            const target=card.querySelector('.saved-mcq-preview');
+            parseOptionList(raw).forEach((option,index)=>{
+                const div=document.createElement('div');
+                div.innerHTML='<strong>'+escapeHtml(letters[index]||String(index+1))+'.</strong> '+escapeHtml(option);
+                target.appendChild(div);
             });
-            target.appendChild(line);
-        });
-    }
-    function serializeMatchRows(target){
-        return [...target.querySelectorAll('.match-builder')].map(line=>{
-            const left=line.querySelector('.match-left').value.trim();
-            const right=line.querySelector('.match-right').value.trim();
-            return left||right ? left+'|'+right : '';
-        }).filter(Boolean).join(', ');
-    }
+        }
+
+        if(type==='matching'){
+            const target=card.querySelector('.saved-match-preview');
+            parsePairList(raw).forEach(pair=>{
+                const tr=document.createElement('tr');
+                tr.innerHTML='<td>'+escapeHtml(pair.left)+'</td><td>'+escapeHtml(pair.right)+'</td>';
+                target.appendChild(tr);
+            });
+        }
+    });
 
     // Saved question selection and delete APIs
     const apiUrl={{ url_for('api_delete_questions',paper_id=paper['id'])|tojson }};
-    const selectAll=$('selectAllSaved'),deleteSelected=$('deleteSelectedBtn');
+    const selectAll=$('selectAllSaved');
+    const deleteSelected=$('deleteSelectedBtn');
+
     function updateDeleteState(){
         const boxes=[...document.querySelectorAll('.saved-q-checkbox')];
-        const count=boxes.filter(x=>x.checked).length;
+        const count=boxes.filter(box=>box.checked).length;
         deleteSelected.disabled=count===0;
         selectAll.checked=boxes.length>0&&count===boxes.length;
     }
-    selectAll.addEventListener('change',()=>{document.querySelectorAll('.saved-q-checkbox').forEach(x=>x.checked=selectAll.checked);updateDeleteState();});
-    document.querySelectorAll('.saved-q-checkbox').forEach(x=>x.addEventListener('change',updateDeleteState));
-    async function deleteRequest(payload){
-        const response=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)});
-        const result=await response.json();
-        if(!response.ok||!result.success)throw new Error(result.error||'Delete request failed');
-        return result;
-    }
-    function cleanupSaved(){
-        document.querySelectorAll('.section-group').forEach(group=>{if(!group.querySelector('.saved-q-card'))group.remove();});
-        let n=0;document.querySelectorAll('.saved-q-card .q-num').forEach(el=>{el.textContent=(++n)+'.';});
-        if(!document.querySelector('.saved-q-card')){
-            const body=document.querySelector('.saved-summary').parentElement;
-            if(!$('noQuestionsMessage')){
-                const empty=document.createElement('div');empty.id='noQuestionsMessage';empty.className='qpe-empty';empty.innerHTML='<i class="fa-regular fa-folder-open fa-3x"></i><h3>No questions added yet</h3>';body.appendChild(empty);
-            }
-        }
+
+    selectAll.addEventListener('change',()=>{
+        document.querySelectorAll('.saved-q-checkbox').forEach(box=>{
+            box.checked=selectAll.checked;
+        });
         updateDeleteState();
-    }
-    document.querySelectorAll('.btn-delete-single').forEach(btn=>btn.addEventListener('click',async()=>{
-        if(!confirm('Delete this question permanently?'))return;
-        btn.disabled=true;
-        try{await deleteRequest({question_ids:[btn.dataset.id]});document.getElementById('saved-q-'+btn.dataset.id)?.remove();cleanupSaved();}
-        catch(error){alert(error.message);btn.disabled=false;}
-    }));
-    deleteSelected.addEventListener('click',async()=>{
-        const ids=[...document.querySelectorAll('.saved-q-checkbox:checked')].map(x=>x.value);
-        if(!ids.length||!confirm('Delete '+ids.length+' selected question(s)?'))return;
-        deleteSelected.disabled=true;
-        try{await deleteRequest({question_ids:ids});ids.forEach(id=>document.getElementById('saved-q-'+id)?.remove());cleanupSaved();}
-        catch(error){alert(error.message);updateDeleteState();}
-    });
-    $('deleteAllBtn').addEventListener('click',async()=>{
-        if(!document.querySelector('.saved-q-card'))return alert('There are no saved questions to delete.');
-        if(!confirm('Delete ALL questions from this paper? This cannot be undone.'))return;
-        try{await deleteRequest({delete_all:true});document.querySelectorAll('.saved-q-card').forEach(x=>x.remove());cleanupSaved();}
-        catch(error){alert(error.message);}
     });
 
-    // Edit modal
+    document.querySelectorAll('.saved-q-checkbox').forEach(box=>{
+        box.addEventListener('change',updateDeleteState);
+    });
+
+    async function deleteRequest(payload){
+        const response=await fetch(apiUrl,{
+            method:'POST',
+            headers:{
+                'Content-Type':'application/json',
+                'X-CSRFToken':CSRF_TOKEN
+            },
+            body:JSON.stringify(payload)
+        });
+
+        const result=await response.json();
+
+        if(!response.ok||!result.success){
+            throw new Error(result.error||'Delete request failed');
+        }
+
+        return result;
+    }
+
+    function cleanupSaved(){
+        document.querySelectorAll('.section-group').forEach(group=>{
+            if(!group.querySelector('.saved-q-card')) group.remove();
+        });
+
+        let number=0;
+        document.querySelectorAll('.saved-q-card .q-num').forEach(el=>{
+            el.textContent=(++number)+'.';
+        });
+
+        if(!document.querySelector('.saved-q-card')){
+            const body=document.querySelector('.saved-summary').parentElement;
+
+            if(!$('noQuestionsMessage')){
+                const empty=document.createElement('div');
+                empty.id='noQuestionsMessage';
+                empty.className='qpe-empty';
+                empty.innerHTML='<i class="fa-regular fa-folder-open fa-3x"></i><h3>No questions added yet</h3><p>Use the builder above to add questions.</p>';
+                body.appendChild(empty);
+            }
+        }
+
+        updateDeleteState();
+    }
+
+    document.querySelectorAll('.btn-delete-single').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+            if(!confirm('Delete this question permanently?')) return;
+
+            btn.disabled=true;
+
+            try{
+                await deleteRequest({question_ids:[btn.dataset.id]});
+                document.getElementById('saved-q-'+btn.dataset.id)?.remove();
+                cleanupSaved();
+            }catch(error){
+                alert(error.message);
+                btn.disabled=false;
+            }
+        });
+    });
+
+    deleteSelected.addEventListener('click',async()=>{
+        const ids=[...document.querySelectorAll('.saved-q-checkbox:checked')].map(box=>box.value);
+
+        if(!ids.length || !confirm('Delete '+ids.length+' selected question(s)?')) return;
+
+        deleteSelected.disabled=true;
+
+        try{
+            await deleteRequest({question_ids:ids});
+            ids.forEach(id=>document.getElementById('saved-q-'+id)?.remove());
+            cleanupSaved();
+        }catch(error){
+            alert(error.message);
+            updateDeleteState();
+        }
+    });
+
+    $('deleteAllBtn').addEventListener('click',async()=>{
+        if(!document.querySelector('.saved-q-card')){
+            alert('There are no saved questions to delete.');
+            return;
+        }
+
+        if(!confirm('Delete ALL questions from this paper? This cannot be undone.')) return;
+
+        try{
+            await deleteRequest({delete_all:true});
+            document.querySelectorAll('.saved-q-card').forEach(card=>card.remove());
+            cleanupSaved();
+        }catch(error){
+            alert(error.message);
+        }
+    });
+
+    // Edit question modal
     const modal=$('editQuestionModal');
     const editMatchRows=$('editMatchRows');
-    function openModal(){modal.classList.add('active');modal.setAttribute('aria-hidden','false');}
-    function closeModal(){modal.classList.remove('active');modal.setAttribute('aria-hidden','true');}
+
+    function openModal(){
+        modal.classList.add('active');
+        modal.setAttribute('aria-hidden','false');
+    }
+
+    function closeModal(){
+        modal.classList.remove('active');
+        modal.setAttribute('aria-hidden','true');
+    }
+
     $('closeModalX').addEventListener('click',closeModal);
     $('closeModalCancel').addEventListener('click',closeModal);
-    modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+    modal.addEventListener('click',event=>{
+        if(event.target===modal) closeModal();
+    });
+
+    document.addEventListener('keydown',event=>{
+        if(event.key==='Escape') closeModal();
+    });
+
+    function renderMatchRows(target,pairs=[]){
+        target.innerHTML='';
+
+        const source=pairs.length?pairs:[{left:'',right:''}];
+
+        source.forEach(pair=>{
+            const line=document.createElement('div');
+            line.className='match-builder';
+
+            line.innerHTML=`
+                <input type="text" class="match-left" maxlength="500" placeholder="Column A item">
+                <input type="text" class="match-right" maxlength="500" placeholder="Column B item">
+                <button type="button" class="qpe-btn qpe-danger match-remove" title="Remove pair">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>`;
+
+            line.querySelector('.match-left').value=pair.left||'';
+            line.querySelector('.match-right').value=pair.right||'';
+
+            line.querySelector('.match-remove').addEventListener('click',()=>{
+                line.remove();
+                if(!target.children.length) renderMatchRows(target);
+            });
+
+            target.appendChild(line);
+        });
+    }
+
+    function serializeMatchRows(target){
+        return [...target.querySelectorAll('.match-builder')].map(line=>({
+            left:line.querySelector('.match-left').value.trim(),
+            right:line.querySelector('.match-right').value.trim()
+        })).filter(pair=>pair.left||pair.right);
+    }
+
     function toggleEditType(){
         const type=$('edit_type').value;
+
         $('edit_mcq_editor').hidden=type!=='mcq';
         $('edit_matching_editor').hidden=type!=='matching';
-        $('edit_options_container').hidden=type==='normal';
+        $('edit_true_false_editor').hidden=type!=='true_false';
+        $('edit_fill_blank_editor').hidden=type!=='fill_blank';
+        $('edit_answer_editor').hidden=!['short_answer','long_answer','normal'].includes(type);
+
+        $('edit_options_container').hidden=type==='normal' ||
+            type==='short_answer' || type==='long_answer';
     }
+
     $('edit_type').addEventListener('change',toggleEditType);
-    $('editAddMatch').addEventListener('click',()=>renderMatchRows(editMatchRows,[...splitPairs(serializeMatchRows(editMatchRows)),{left:'',right:''}]));
-    document.querySelectorAll('.btn-edit-single').forEach(btn=>btn.addEventListener('click',async()=>{
-        btn.disabled=true;
-        try{
-            const response=await fetch('/api/question-papers/question/'+encodeURIComponent(btn.dataset.id));
-            const result=await response.json();
-            if(!response.ok||!result.success)throw new Error(result.error||'Unable to load question');
-            const q=result.question;
-            $('edit_q_id').value=q.id;
-            $('edit_section').value=q.section_name||'';
-            $('edit_type').value=q.question_type||'normal';
-            $('edit_text').value=q.question_text||'';
-            $('edit_options').value=splitOptions(q.options).join('\n');
-            $('edit_marks').value=q.marks??1;
-            $('edit_lines').value=q.lines??0;
-            renderMatchRows(editMatchRows,splitPairs(q.options));
-            toggleEditType();
-            openModal();
-        }catch(error){alert(error.message);}
-        finally{btn.disabled=false;}
-    }));
-    $('saveEditBtn').addEventListener('click',async()=>{
-        const id=$('edit_q_id').value,type=$('edit_type').value;
-        const question=$('edit_text').value.trim();
-        if(!question)return alert('Question text is required.');
-        let options='';
-        if(type==='mcq')options=splitOptions($('edit_options').value).join(', ');
-        if(type==='matching')options=serializeMatchRows(editMatchRows);
-        if(type!=='normal'&&!options)return alert('Please provide options / matching pairs.');
-        const payload={section_name:$('edit_section').value.trim(),question_type:type,question_text:question,options,marks:$('edit_marks').value,lines:$('edit_lines').value};
-        const button=$('saveEditBtn');button.disabled=true;button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
-        try{
-            const response=await fetch('/api/question-papers/question/'+encodeURIComponent(id)+'/update',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)});
-            const result=await response.json();
-            if(!response.ok||!result.success)throw new Error(result.error||'Failed to update question');
-            window.location.reload();
-        }catch(error){alert(error.message);button.disabled=false;button.innerHTML='<i class="fa-solid fa-check"></i> Save changes';}
+
+    $('editAddMatch').addEventListener('click',()=>{
+        const pairs=serializeMatchRows(editMatchRows);
+        pairs.push({left:'',right:''});
+        renderMatchRows(editMatchRows,pairs);
     });
+
+    document.querySelectorAll('.btn-edit-single').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+            btn.disabled=true;
+
+            try{
+                const response=await fetch(
+                    '/api/question-papers/question/'+encodeURIComponent(btn.dataset.id)
+                );
+
+                const result=await response.json();
+
+                if(!response.ok||!result.success){
+                    throw new Error(result.error||'Unable to load question');
+                }
+
+                const q=result.question;
+                const type=q.question_type||'normal';
+                const parsed=parseStoredOptions(q.options);
+
+                $('edit_q_id').value=q.id;
+                $('edit_section').value=q.section_name||'';
+                $('edit_type').value=TYPE_LABELS[type]?type:'normal';
+                $('edit_text').value=q.question_text||'';
+                $('edit_marks').value=q.marks??1;
+                $('edit_lines').value=q.lines??0;
+
+                $('edit_options').value=parseOptionList(q.options).join('\n');
+                $('edit_fill_answer').value=parseAnswer(q.options);
+                $('edit_expected_answer').value=parseAnswer(q.options);
+
+                renderMatchRows(editMatchRows,parsePairList(q.options));
+                toggleEditType();
+                openModal();
+
+            }catch(error){
+                alert(error.message);
+            }finally{
+                btn.disabled=false;
+            }
+        });
+    });
+
+    $('saveEditBtn').addEventListener('click',async()=>{
+        const id=$('edit_q_id').value;
+        const type=$('edit_type').value;
+        const question=$('edit_text').value.trim();
+
+        if(!question){
+            alert('Question text is required.');
+            return;
+        }
+
+        const marks=Number($('edit_marks').value);
+        const lines=Number($('edit_lines').value);
+
+        if(!Number.isFinite(marks)||marks<1||marks>1000){
+            alert('Marks must be between 1 and 1000.');
+            return;
+        }
+
+        if(!Number.isFinite(lines)||lines<0||lines>30){
+            alert('Answer lines must be between 0 and 30.');
+            return;
+        }
+
+        let options='';
+
+        if(type==='mcq'){
+            const values=$('edit_options').value.split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
+
+            if(values.length<2){
+                alert('Please provide at least two MCQ options.');
+                return;
+            }
+
+            options=JSON.stringify({options:values});
+        }
+
+        if(type==='matching'){
+            const pairs=serializeMatchRows(editMatchRows);
+
+            if(!pairs.length||pairs.some(pair=>!pair.left||!pair.right)){
+                alert('Please complete all matching pairs.');
+                return;
+            }
+
+            options=JSON.stringify({pairs});
+        }
+
+        if(type==='true_false'){
+            options=JSON.stringify({options:['True','False']});
+        }
+
+        if(type==='fill_blank'){
+            if(!question.includes('____')&&!question.includes('______')){
+                alert('Fill in the Blanks question should contain ______.');
+                return;
+            }
+
+            options=JSON.stringify({answer:$('edit_fill_answer').value.trim()});
+        }
+
+        if(type==='short_answer'||type==='long_answer'||type==='normal'){
+            options=JSON.stringify({answer:$('edit_expected_answer').value.trim()});
+        }
+
+        const payload={
+            section_name:$('edit_section').value.trim(),
+            question_type:type,
+            question_text:question,
+            options:options,
+            marks:marks,
+            lines:lines
+        };
+
+        const button=$('saveEditBtn');
+        button.disabled=true;
+        button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+
+        try{
+            const response=await fetch(
+                '/api/question-papers/question/'+encodeURIComponent(id)+'/update',
+                {
+                    method:'POST',
+                    headers:{
+                        'Content-Type':'application/json',
+                        'X-CSRFToken':CSRF_TOKEN
+                    },
+                    body:JSON.stringify(payload)
+                }
+            );
+
+            const result=await response.json();
+
+            if(!response.ok||!result.success){
+                throw new Error(result.error||'Failed to update question');
+            }
+
+            window.location.reload();
+
+        }catch(error){
+            alert(error.message);
+            button.disabled=false;
+            button.innerHTML='<i class="fa-solid fa-check"></i> Save changes';
+        }
+    });
+
 })();
 </script>
+
 {% endblock %}

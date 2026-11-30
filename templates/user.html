@@ -1775,6 +1775,306 @@
             overflow-wrap: anywhere;
         }
 
+        /* Clickable notice and message rows */
+        .user-dashboard-page .notice-actionable {
+            position: relative;
+            width: 100%;
+            text-align: left;
+            color: inherit;
+            background: transparent;
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+            border-radius: 10px;
+            padding-left: 10px;
+            padding-right: 10px;
+            margin-left: -10px;
+            transition: background .18s ease, transform .18s ease, border-color .18s ease;
+        }
+
+        .user-dashboard-page .notice-actionable:hover {
+            background: #f8fafc;
+            transform: translateX(2px);
+        }
+
+        .user-dashboard-page .notice-actionable:focus-visible,
+        .user-dashboard-page .notice-message-link:focus-visible {
+            outline: 3px solid rgba(180, 35, 54, .25);
+            outline-offset: 2px;
+        }
+
+        .user-dashboard-page .notice-actionable.is-unread::before,
+        .user-dashboard-page .notice-message-link.is-unread::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 17px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #b42336;
+            box-shadow: 0 0 0 3px rgba(180, 35, 54, .10);
+        }
+
+        .user-dashboard-page .notice-actionable.is-read .notice-file,
+        .user-dashboard-page .notice-message-link.is-read .notice-file {
+            background: #eef2f6;
+            color: #667085;
+        }
+
+        .user-dashboard-page .notice-read-state,
+        .user-dashboard-page .message-open-state {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            margin-left: auto;
+            padding: 4px 8px;
+            border-radius: 20px;
+            background: #fff0f1;
+            color: #b42336;
+            font-size: 9px;
+            font-weight: 800;
+            white-space: nowrap;
+            align-self: center;
+        }
+
+        .user-dashboard-page .notice-actionable.is-read .notice-read-state,
+        .user-dashboard-page .notice-message-link.is-read .message-open-state {
+            background: #edf7f1;
+            color: #18794e;
+        }
+
+        .user-dashboard-page .notice-open-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 4px;
+            color: #2457a6 !important;
+            font-weight: 700;
+        }
+
+        .user-dashboard-page .notice-message-link {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 10px;
+            margin: 0 -10px;
+            border-bottom: 1px solid #edf0f3;
+            border-radius: 10px;
+            color: inherit;
+            text-decoration: none;
+            transition: background .18s ease, transform .18s ease;
+        }
+
+        .user-dashboard-page .notice-message-link:last-child {
+            border-bottom: 0;
+        }
+
+        .user-dashboard-page .notice-message-link:hover {
+            background: #f8fafc;
+            transform: translateX(2px);
+        }
+
+        .user-dashboard-page .notice-message-link .message-copy {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-dashboard-page .notice-message-link .message-copy > small {
+            display: block;
+            color: #7a8494;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .user-dashboard-page .notice-message-link .message-copy > small.message-preview {
+            margin-top: 4px;
+            color: #65758a;
+            overflow-wrap: anywhere;
+        }
+
+        /* Full notice reader */
+        .notice-reader-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 7000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(12, 25, 43, .62);
+            backdrop-filter: blur(5px);
+        }
+
+        .notice-reader-overlay.active {
+            display: flex;
+        }
+
+        .notice-reader-dialog {
+            width: min(100%, 620px);
+            max-height: min(84vh, 760px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #e5eaf0;
+            border-radius: 18px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, .25);
+            animation: noticeReaderIn .22s ease-out;
+        }
+
+        @keyframes noticeReaderIn {
+            from { opacity: 0; transform: translateY(12px) scale(.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .notice-reader-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px 22px;
+            background: linear-gradient(135deg, #fff7f8, #fff);
+            border-bottom: 1px solid #edf0f3;
+        }
+
+        .notice-reader-icon {
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #fbecef;
+            color: #b42336;
+            font-size: 17px;
+        }
+
+        .notice-reader-heading {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notice-reader-heading h3 {
+            margin: 0;
+            color: #172b45;
+            font-size: 17px;
+            line-height: 1.35;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .notice-reader-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            margin-top: 8px;
+            color: #667085;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .notice-reader-tag {
+            padding: 3px 9px;
+            border-radius: 20px;
+            background: #fff0f1;
+            color: #a51d31;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .notice-reader-close {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 9px;
+            background: #f1f4f8;
+            color: #526174;
+            cursor: pointer;
+            transition: background .18s ease, color .18s ease;
+        }
+
+        .notice-reader-close:hover {
+            background: #fbecef;
+            color: #b42336;
+        }
+
+        .notice-reader-body {
+            padding: 22px;
+            overflow-y: auto;
+            color: #344054;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .notice-reader-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 22px;
+            background: #fafbfd;
+            border-top: 1px solid #edf0f3;
+        }
+
+        .notice-reader-saved {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #18794e;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .notice-reader-done {
+            min-width: 94px;
+            padding: 9px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: #b42336;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .notice-reader-done:hover {
+            background: #941d2d;
+        }
+
+        .message-inbox-shortcut {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #2457a6;
+            font-size: 10px;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .message-inbox-shortcut:hover {
+            color: #b42336;
+        }
+
+        @media (max-width: 600px) {
+            .notice-reader-overlay { padding: 12px; }
+            .notice-reader-dialog { max-height: 88vh; border-radius: 14px; }
+            .notice-reader-head { padding: 16px; gap: 10px; }
+            .notice-reader-heading h3 { font-size: 15px; }
+            .notice-reader-body { padding: 17px; font-size: 12.5px; }
+            .notice-reader-foot { padding: 12px 16px; }
+            .message-inbox-shortcut span { display: none; }
+        }
+
         .user-dashboard-page .live-dot {
             flex: 0 0 8px;
             width: 8px;
@@ -2929,8 +3229,8 @@
                 </div>
                 {% endif %}
 
-                <!-- NOTICES -->
-                <div class="panel" id="notices">
+                <!-- NOTICES: click any notice to read its complete details -->
+                <div class="panel" id="notices" data-notice-user="{{ user.id }}">
                     <div class="panel-title notice-title">
                         <span class="panel-title-icon"><i class="fa-solid fa-bell"></i></span>
                         <h2>Notices for You</h2>
@@ -2938,12 +3238,24 @@
                     </div>
                     <div class="notice-list">
                         {% for n in notices[:5] %}
-                        <article class="notice">
+                        <article class="notice notice-actionable is-unread"
+                            role="button" tabindex="0"
+                            data-notice-trigger
+                            data-notice-id="{{ n.id }}"
+                            data-notice-title="{{ n.title|e }}"
+                            data-notice-date="{{ n.date|e }}"
+                            data-notice-tag="{{ n.tag|e }}"
+                            data-notice-description="{{ (n.description or '')|e }}"
+                            aria-haspopup="dialog"
+                            aria-controls="noticeReaderModal"
+                            aria-label="Read notice: {{ n.title|e }}">
                             <span class="notice-file"><i class="fa-regular fa-file-lines"></i></span>
                             <div>
                                 <small>{{ n.date }} <b>{{ n.tag }}</b></small>
                                 <p>{{ n.title }}</p>
+                                <small class="notice-open-hint">Click to read full notice <i class="fa-solid fa-arrow-up-right-from-square"></i></small>
                             </div>
+                            <span class="notice-read-state">Unread</span>
                         </article>
                         {% else %}
                         <p class="empty-row" style="padding:20px;">No notices yet.</p>
@@ -3064,26 +3376,64 @@
                 </div>
                 {% endif %}
 
-                <!-- MESSAGES -->
+                <!-- MESSAGES: open the full message; the existing view route handles read status -->
                 <div class="panel" id="messages">
                     <div class="panel-title">
                         <span class="panel-title-icon"><i class="fa-solid fa-comments"></i></span>
                         <h2>Messages from Admin</h2>
+                        <a href="{{ url_for('messages_inbox') }}" class="message-inbox-shortcut" aria-label="Open full message inbox">
+                            <span>Open Inbox</span> <i class="fa-solid fa-arrow-right"></i>
+                        </a>
                     </div>
                     <div class="notice-list">
                         {% for m in messages[:5] %}
-                        <article class="notice">
+                        <a href="{{ url_for('messages_view', msg_id=m.id) }}"
+                            class="notice-message-link {% if m.to_user_id == user.id and m.is_read %}is-read{% elif m.to_user_id == user.id %}is-unread{% endif %}"
+                            aria-label="Open message: {{ m.subject|e }}">
                             <span class="notice-file"><i class="fa-solid fa-envelope"></i></span>
-                            <div>
+                            <div class="message-copy">
                                 <small>{{ m.created_at[:10] }}</small>
                                 <p><strong>{{ m.subject }}</strong></p>
-                                <small style="color:#65758a;">{{ m.body[:80] }}...</small>
+                                <small class="message-preview">{{ m.body[:110] }}{% if m.body|length > 110 %}…{% endif %}</small>
+                                <small class="notice-open-hint">Click to read complete message <i class="fa-solid fa-arrow-up-right-from-square"></i></small>
                             </div>
-                        </article>
+                            {% if m.to_user_id == user.id %}
+                            <span class="message-open-state">{{ 'Read' if m.is_read else 'Unread' }}</span>
+                            {% else %}
+                            <span class="message-open-state">Open</span>
+                            {% endif %}
+                        </a>
                         {% else %}
                         <p class="empty-row" style="padding:20px;">No messages yet.</p>
                         {% endfor %}
                     </div>
+                </div>
+
+                <!-- NOTICE READER MODAL -->
+                <div class="notice-reader-overlay" id="noticeReaderModal" aria-hidden="true">
+                    <section class="notice-reader-dialog" role="dialog" aria-modal="true"
+                        aria-labelledby="noticeReaderTitle" aria-describedby="noticeReaderBody">
+                        <div class="notice-reader-head">
+                            <span class="notice-reader-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                            <div class="notice-reader-heading">
+                                <h3 id="noticeReaderTitle">Notice details</h3>
+                                <div class="notice-reader-meta">
+                                    <span id="noticeReaderDate"></span>
+                                    <span class="notice-reader-tag" id="noticeReaderTag"></span>
+                                </div>
+                            </div>
+                            <button type="button" class="notice-reader-close" data-notice-close aria-label="Close notice">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="notice-reader-body" id="noticeReaderBody" tabindex="0">
+                            Notice details will appear here.
+                        </div>
+                        <div class="notice-reader-foot">
+                            <span class="notice-reader-saved"><i class="fa-solid fa-circle-check"></i> Read status saved on this device</span>
+                            <button type="button" class="notice-reader-done" data-notice-close>Done</button>
+                        </div>
+                    </section>
                 </div>
 
             </section>
@@ -3224,6 +3574,94 @@
                 menuBackdrop.addEventListener('click', closeMenu);
                 mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
             }
+
+            /* ---------- Notice reader + read state ---------- */
+            (function initNoticeReader() {
+                const noticePanel = document.getElementById('notices');
+                const modal = document.getElementById('noticeReaderModal');
+                if (!noticePanel || !modal) return;
+
+                const cards = Array.from(noticePanel.querySelectorAll('[data-notice-trigger]'));
+                if (!cards.length) return;
+
+                const titleEl = document.getElementById('noticeReaderTitle');
+                const dateEl = document.getElementById('noticeReaderDate');
+                const tagEl = document.getElementById('noticeReaderTag');
+                const bodyEl = document.getElementById('noticeReaderBody');
+                const closeButtons = modal.querySelectorAll('[data-notice-close]');
+                const firstCloseButton = modal.querySelector('.notice-reader-close');
+                const storageKey = 'rsn_notice_reads_user_' + (noticePanel.dataset.noticeUser || 'unknown');
+                let readIds = new Set();
+                let activeCard = null;
+
+                try {
+                    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                    if (Array.isArray(saved)) readIds = new Set(saved.map(String));
+                } catch (error) {
+                    readIds = new Set();
+                }
+
+                function applyReadState(card) {
+                    const isRead = readIds.has(String(card.dataset.noticeId));
+                    card.classList.toggle('is-read', isRead);
+                    card.classList.toggle('is-unread', !isRead);
+                    const state = card.querySelector('.notice-read-state');
+                    if (state) state.textContent = isRead ? 'Read' : 'Unread';
+                }
+
+                function markAsRead(card) {
+                    const id = String(card.dataset.noticeId || '');
+                    if (!id) return;
+                    readIds.add(id);
+                    applyReadState(card);
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify(Array.from(readIds)));
+                    } catch (error) {
+                        // The notice remains readable for this page view even if storage is unavailable.
+                    }
+                }
+
+                function openNotice(card) {
+                    activeCard = card;
+                    titleEl.textContent = card.dataset.noticeTitle || 'Notice';
+                    dateEl.textContent = card.dataset.noticeDate || '';
+                    tagEl.textContent = card.dataset.noticeTag || 'Notice';
+                    bodyEl.textContent = (card.dataset.noticeDescription || '').trim() ||
+                        'No additional details are available for this notice.';
+                    markAsRead(card);
+                    modal.classList.add('active');
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                    if (firstCloseButton) firstCloseButton.focus();
+                }
+
+                function closeNotice() {
+                    modal.classList.remove('active');
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                    if (activeCard) activeCard.focus();
+                    activeCard = null;
+                }
+
+                cards.forEach(card => {
+                    applyReadState(card);
+                    card.addEventListener('click', () => openNotice(card));
+                    card.addEventListener('keydown', event => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            openNotice(card);
+                        }
+                    });
+                });
+
+                closeButtons.forEach(button => button.addEventListener('click', closeNotice));
+                modal.addEventListener('click', event => {
+                    if (event.target === modal) closeNotice();
+                });
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && modal.classList.contains('active')) closeNotice();
+                });
+            })();
 
             /* ---------- Footer year ---------- */
             const yearEl = document.getElementById('year');

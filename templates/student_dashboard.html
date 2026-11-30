@@ -399,6 +399,291 @@
         }
         .st-photo-btn.danger:hover { background: #ffd9e0; }
     </style>
+
+
+    <style>
+        /* ============================================================
+           STUDENT DASHBOARD — PROFESSIONAL UI LAYER
+           All existing backend data bindings and endpoint actions remain intact.
+           ============================================================ */
+        :root {
+            --student-ink: #17263b;
+            --student-navy: #0b3562;
+            --student-red: #b42336;
+            --student-yellow: #e3c34f;
+            --student-muted: #68788c;
+            --student-line: #e3e8ef;
+            --student-surface: #ffffff;
+            --student-page: #eef1f5;
+            --student-shadow: 0 10px 28px rgba(18, 38, 63, .075);
+        }
+        html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+        body { background: var(--student-page); color: var(--student-ink); }
+        button, input, select { font: inherit; }
+        a, button { -webkit-tap-highlight-color: transparent; }
+        :focus-visible { outline: 3px solid rgba(180,35,54,.35); outline-offset: 3px; }
+
+        .site-header { box-shadow: 0 4px 18px rgba(15,35,60,.08); }
+        .brand { gap: 10px; min-width: 0; }
+        .brand-mark { flex: 0 0 auto; }
+        .user-avatar-btn { min-height: 46px; }
+        .user-dropdown { border: 1px solid var(--student-line); }
+        .user-dropdown a, .user-dropdown button { min-height: 40px; }
+        .user-dropdown a:hover, .user-dropdown form button:hover { background: #fff3e9; }
+        @media (hover:hover) {
+            .user-profile:hover .user-dropdown { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; }
+        }
+        @media (hover:none) {
+            .user-profile:hover .user-dropdown { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-8px) scale(.98); }
+            .user-profile.dropdown-open .user-dropdown { opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(0) scale(1); }
+        }
+
+        .student-banner, .user-welcome-banner.student-banner {
+            position: relative; overflow: hidden;
+            background: linear-gradient(120deg, #781b2b 0%, #a82439 54%, #0b3562 100%);
+            color: #fff; padding: 48px 0 70px;
+        }
+        .student-banner::before, .user-welcome-banner.student-banner::before {
+            content: ""; position: absolute; width: 380px; height: 380px; border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%; right: -90px; top: -220px; pointer-events: none;
+        }
+        .student-banner::after, .user-welcome-banner.student-banner::after {
+            content: ""; position: absolute; width: 230px; height: 230px; border: 1px solid rgba(227,195,79,.25);
+            border-radius: 50%; right: 110px; bottom: -185px; pointer-events: none;
+        }
+        .student-banner .welcome-inner { position: relative; z-index: 1; gap: 24px; align-items: center; }
+        .student-banner .welcome-text h1 { color: #fff; letter-spacing: -.035em; line-height: 1.12; }
+        .student-banner .welcome-text p { color: rgba(255,255,255,.84); }
+        .student-banner .welcome-text p strong { color: #fff; }
+        .student-banner .welcome-avatar { flex-shrink: 0; }
+        .student-banner .big-avatar { border: 4px solid var(--student-yellow); box-shadow: 0 10px 28px rgba(0,0,0,.22); }
+
+        .dashboard-quick-stats {
+            grid-template-columns: repeat(5, minmax(0,1fr));
+            gap: 14px; margin-top: -34px; margin-bottom: 22px;
+            padding-left: 0; padding-right: 0;
+        }
+        .dq-stat { min-width: 0; border: 1px solid #e8edf3; border-radius: 16px; box-shadow: var(--student-shadow); padding: 17px; }
+        .dq-stat-icon { border-radius: 13px; }
+        .dq-stat strong { color: var(--student-ink); font-size: 21px; overflow-wrap: anywhere; }
+        .dq-stat small { color: var(--student-muted); font-size: 10px; letter-spacing: .075em; }
+
+        .student-overview-toolbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 18px;
+            margin: 0 auto 16px; padding: 0; position: relative; z-index: 5;
+        }
+        .overview-copy { display: flex; flex-direction: column; gap: 2px; }
+        .overview-eyebrow { color: var(--student-red); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+        .overview-copy strong { color: var(--student-ink); font-size: 16px; font-weight: 800; }
+        .overview-copy small { color: var(--student-muted); font-size: 11px; }
+        .dashboard-customizer { position: relative; flex: 0 0 auto; }
+        .dashboard-customizer > summary {
+            display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer;
+            padding: 10px 14px; border: 1px solid #d6dee8; border-radius: 10px; background: #fff;
+            color: var(--student-navy); font-size: 12px; font-weight: 800; box-shadow: 0 3px 10px rgba(20,40,60,.04);
+        }
+        .dashboard-customizer > summary::-webkit-details-marker { display: none; }
+        .dashboard-customizer[open] > summary { border-color: var(--student-red); color: var(--student-red); }
+        .dashboard-customizer-menu {
+            position: absolute; top: calc(100% + 9px); right: 0; width: min(340px, calc(100vw - 32px));
+            padding: 15px; border: 1px solid var(--student-line); border-radius: 14px; background: #fff;
+            box-shadow: 0 18px 46px rgba(17,35,56,.18); z-index: 40;
+        }
+        .customizer-heading { display: flex; flex-direction: column; gap: 3px; padding-bottom: 10px; border-bottom: 1px solid var(--student-line); }
+        .customizer-heading strong { color: var(--student-ink); font-size: 13px; }
+        .customizer-heading small, .customizer-loading { color: var(--student-muted); font-size: 11px; }
+        .dashboard-visibility-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; padding: 12px 0; }
+        .visibility-option { display: flex; align-items: center; gap: 7px; min-width: 0; color: #34445a; font-size: 11px; font-weight: 650; cursor: pointer; }
+        .visibility-option input { accent-color: var(--student-red); width: 15px; height: 15px; flex: 0 0 auto; }
+        .customizer-reset { width: 100%; border: 0; border-radius: 8px; background: #fff0f1; color: var(--student-red); padding: 9px 12px; font-size: 11px; font-weight: 800; cursor: pointer; }
+        .customizer-reset:hover { background: #ffe2e5; }
+
+        .dashboard-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 18px; padding-bottom: 35px; }
+        .dashboard-grid > .panel {
+            min-width: 0; overflow: hidden; border: 1px solid #e4e9f0; border-radius: 17px;
+            background: var(--student-surface); box-shadow: var(--student-shadow); transition: box-shadow .22s, transform .22s;
+        }
+        .dashboard-grid > .panel:hover { box-shadow: 0 14px 34px rgba(15,38,63,.10); }
+        .dashboard-grid > .panel[style*="grid-column: 1 / -1"] { grid-column: 1 / -1; }
+        .panel-title {
+            display: flex; align-items: center; gap: 11px; min-height: 65px;
+            padding: 14px 18px; border-bottom: 1px solid #edf0f4; background: #fff;
+        }
+        .panel-title h2 { margin: 0; color: var(--student-ink); font-size: 15px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; }
+        .panel-title-icon { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: #fff0f1; color: var(--student-red); font-size: 15px; }
+        .panel-heading-link { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--student-red); text-decoration: none; font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .panel-heading-link:hover { color: #7f1727; }
+        .panel-heading-note { margin-left: auto; color: var(--student-muted); font-size: 10px; font-weight: 700; white-space: nowrap; }
+        .panel-collapse-btn { width: 29px; height: 29px; display: inline-grid; place-items: center; flex: 0 0 auto; margin-left: 6px; border: 1px solid #e4e9f0; border-radius: 8px; background: #fff; color: #64748b; cursor: pointer; }
+        .panel-collapse-btn:hover { color: var(--student-red); border-color: #efc5cc; background: #fff7f8; }
+        .panel-content[hidden] { display: none !important; }
+        .dashboard-grid > .panel.dashboard-user-hidden { display: none !important; }
+        .empty-row { color: #78879a !important; font-size: 12px; }
+
+        .profile-body { padding: 18px 20px 20px; }
+        .st-profile-avatar-wrap { margin-bottom: 12px; }
+        .st-profile-avatar { border-color: var(--student-yellow); }
+        .st-profile-actions { margin-bottom: 17px; }
+        .st-photo-btn { min-height: 35px; }
+        .profile-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; padding: 10px 0; border-bottom: 1px solid #edf0f4; }
+        .profile-label { color: #67778c; font-size: 11px; font-weight: 700; }
+        .profile-value { color: #26364c; font-size: 12px; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+
+        .event-mini-list, .hw-list { padding: 16px 18px; }
+        .event-mini-item, .hw-item { border: 1px solid #edf0f4; background: #f9fafc; border-radius: 12px; }
+        .event-mini-date { background: var(--student-navy); }
+        .event-mini-info strong, .hw-info strong { color: var(--student-ink); }
+        .event-mini-item:hover, .hw-item:hover { border-color: #d7e0ea; box-shadow: 0 6px 16px rgba(17,40,65,.06); }
+        .homework-details { margin-top: 8px; }
+        .homework-details summary { color: var(--student-red); cursor: pointer; font-size: 10.5px; font-weight: 800; }
+        .homework-details p { margin: 7px 0 0; padding: 9px 10px; border-radius: 8px; background: #fff; color: #526176; font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+        .attendance-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+        .att-stat { border: 1px solid #edf0f4; border-radius: 12px; background: #fbfcfe; padding: 13px; text-align: center; }
+        .att-stat strong { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; }
+        .att-stat small { display: block; margin-top: 5px; color: var(--student-muted); font-size: 10px; font-weight: 700; }
+        .date-filters { gap: 7px; }
+        .date-btn { border-radius: 8px; padding: 7px 12px; }
+        .date-btn:hover, .date-btn.active { background: var(--student-navy); border-color: var(--student-navy); }
+        .table-responsive { overflow-x: auto; border: 1px solid #edf0f4; border-radius: 10px; }
+        .dash-table { margin: 0; min-width: 360px; font-size: 12px; }
+        .dash-table th { background: #f4f6f9; color: #526176; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+        .dash-table th, .dash-table td { padding: 11px 12px; }
+        .dash-table tr:last-child td { border-bottom: 0; }
+        .att-list { border: 1px solid #edf0f4; border-radius: 10px; padding: 4px 12px; }
+        .att-row { padding: 10px 2px; border-bottom: 1px solid #eef1f5; }
+        .att-row:last-child { border-bottom: 0; }
+        .att-badge { border-radius: 7px; padding: 4px 8px; font-size: 10px; font-weight: 800; }
+        .filter-empty-state { padding: 12px; color: var(--student-muted); text-align: center; font-size: 11px; }
+
+        .exam-filter-label { display: block; margin: 0 0 6px; color: var(--student-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+        .exam-select { min-height: 40px; margin-bottom: 12px; border-radius: 9px; background: #fff; color: var(--student-ink); }
+        .result-percentage { display: inline-flex; padding: 4px 8px; border-radius: 7px; font-size: 11px; font-weight: 800; }
+        .result-percentage.pass { background: #e8f7ef; color: #167448; }
+        .result-percentage.fail { background: #fff0f1; color: #b42336; }
+        .result-percentage.unavailable { background: #f1f4f7; color: #718096; }
+
+        .fee-payment-box { border: 1px solid #e6edf4; border-radius: 12px; background: #f8fafc; padding: 15px; }
+        .fee-qr-img { max-width: 190px; height: auto; border: 1px solid #e0e7ef; border-radius: 10px; background: #fff; }
+        .upi-pay-btn { min-height: 40px; }
+        .admin-form { display: grid; gap: 11px; margin-top: 15px; }
+        .admin-form label { display: grid; gap: 6px; color: #4d5e73; font-size: 11px; font-weight: 800; }
+        .admin-form input { width: 100%; min-height: 41px; border: 1px solid #dce3eb; border-radius: 9px; padding: 9px 11px; background: #fff; color: var(--student-ink); font-size: 12px; }
+        .admin-form input:focus { border-color: var(--student-navy); outline: 3px solid rgba(11,53,98,.09); }
+        .optional-label { color: #94a3b8; font-weight: 600; }
+        .payment-note { display: flex; align-items: flex-start; gap: 7px; margin: 0; color: #68788c; font-size: 10.5px; line-height: 1.5; }
+        .payment-note i { color: #168254; margin-top: 1px; }
+        .btn-admin-primary { min-height: 42px; justify-content: center; border-radius: 9px; }
+
+        .notice-center-toolbar { display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; align-items: center; padding: 13px 18px 5px; }
+        .notice-status-summary { display: flex; align-items: baseline; gap: 7px; }
+        .notice-status-summary strong { color: var(--student-red); font-size: 18px; font-weight: 900; }
+        .notice-status-summary span { color: var(--student-muted); font-size: 10px; font-weight: 700; }
+        .notice-filter-group { display: flex; gap: 4px; padding: 3px; border-radius: 9px; background: #f1f4f7; }
+        .notice-filter-btn { border: 0; background: transparent; border-radius: 7px; padding: 6px 9px; color: #66758a; font-size: 10px; font-weight: 800; cursor: pointer; }
+        .notice-filter-btn.active { background: #fff; color: var(--student-navy); box-shadow: 0 2px 6px rgba(20,40,60,.08); }
+        .mark-all-notices-btn { grid-column: 1 / -1; justify-self: end; border: 0; background: transparent; color: var(--student-red); padding: 5px 0; font-size: 10px; font-weight: 800; cursor: pointer; }
+        .mark-all-notices-btn:hover { color: #7f1727; text-decoration: underline; }
+        .student-notice-list { padding: 8px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+        .student-notice-item { overflow: hidden; border: 1px solid #e9edf2; border-radius: 11px; background: #fff; }
+        .student-notice-item[data-read="false"] { border-left: 3px solid var(--student-red); background: #fffafb; }
+        .student-notice-item[hidden] { display: none !important; }
+        .student-notice-trigger { width: 100%; display: flex; align-items: center; gap: 11px; border: 0; background: transparent; padding: 12px; text-align: left; cursor: pointer; }
+        .student-notice-trigger:hover { background: #f8fafc; }
+        .student-notice-copy, .student-message-copy { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+        .student-notice-meta, .student-message-meta { display: flex; align-items: center; gap: 8px; color: #8995a5; font-size: 9.5px; }
+        .student-notice-meta b { color: #9b6b13; background: #fff6df; border-radius: 5px; padding: 2px 6px; font-size: 9px; }
+        .student-notice-copy strong, .student-message-copy strong { color: var(--student-ink); font-size: 12px; font-weight: 800; line-height: 1.4; }
+        .student-notice-copy small, .student-message-copy small { color: #718096; font-size: 10.5px; line-height: 1.45; }
+        .notice-read-state { display: inline-flex; align-items: center; gap: 5px; color: var(--student-red); font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .notice-read-state i { font-size: 7px; }
+        .student-notice-item[data-read="true"] .notice-read-state { color: #168254; }
+        .student-notice-item[data-read="true"] .notice-read-state i { font-size: 10px; }
+        .notice-open-chevron { color: #a0acbb; font-size: 10px; }
+
+        .student-messages-list { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px 16px; }
+        .student-message-item { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 12px; border: 1px solid #e9edf2; border-radius: 11px; background: #fff; text-decoration: none; transition: .18s ease; }
+        .student-message-item:hover { border-color: #cbd6e2; background: #f8fafc; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(17,40,65,.06); }
+        .student-message-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: #eaf2fb; color: var(--student-navy); }
+        .message-unread-label { border-radius: 5px; padding: 2px 6px; background: #fff0f1; color: var(--student-red); font-size: 9px; }
+        .message-open-label { display: inline-flex; align-items: center; gap: 5px; color: var(--student-navy); font-size: 9px; font-weight: 800; white-space: nowrap; }
+        .message-panel-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 5px; }
+        .message-secondary-btn, .message-primary-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 8px 12px; border-radius: 8px; font-size: 10.5px; font-weight: 800; text-decoration: none; }
+        .message-secondary-btn { background: #f1f4f7; color: var(--student-navy); }
+        .message-primary-btn { background: var(--student-navy); color: #fff; }
+        .message-primary-btn:hover { background: #174b7c; color: #fff; }
+
+        .student-modal-backdrop[hidden] { display: none !important; }
+        .student-modal-backdrop { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 18px; background: rgba(9,24,42,.62); backdrop-filter: blur(4px); }
+        .student-notice-modal { width: min(560px,100%); max-height: min(82vh,700px); display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 28px 80px rgba(0,0,0,.25); animation: noticeModalIn .2s ease-out; }
+        @keyframes noticeModalIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .student-notice-modal-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid #edf0f4; }
+        .notice-modal-heading-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; background: #fff0f1; color: var(--student-red); }
+        .notice-modal-eyebrow { color: var(--student-red); font-size: 9px; font-weight: 900; letter-spacing: .12em; }
+        .student-notice-modal-head h2 { margin: 3px 0 0; color: var(--student-ink); font-size: 16px; line-height: 1.3; }
+        .notice-modal-close { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; border: 1px solid #e8edf2; border-radius: 9px; background: #fff; color: #718096; cursor: pointer; }
+        .notice-modal-close:hover { background: #fff0f1; color: var(--student-red); }
+        .student-notice-modal-body { overflow-y: auto; padding: 20px; }
+        .notice-modal-meta { display: flex; gap: 9px; align-items: center; margin-bottom: 15px; color: #78879a; font-size: 11px; }
+        .notice-modal-meta span { border-radius: 6px; padding: 4px 8px; background: #fff6df; color: #93640c; font-size: 10px; font-weight: 800; }
+        .student-notice-modal-body p { margin: 0; color: #35445a; font-size: 13px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .student-notice-modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-top: 1px solid #edf0f4; background: #fafbfd; }
+        .notice-modal-read-status { color: #168254; font-size: 10px; font-weight: 800; }
+        .notice-modal-action { border: 0; border-radius: 8px; padding: 9px 13px; background: var(--student-navy); color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer; }
+        .notice-modal-action:hover { background: #174b7c; }
+        body.student-modal-open { overflow: hidden; }
+
+        .student-back-to-top { position: fixed; right: 22px; bottom: 22px; z-index: 150; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 13px; background: var(--student-red); color: #fff; box-shadow: 0 8px 22px rgba(180,35,54,.28); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px); transition: .2s ease; }
+        .student-back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .student-back-to-top:hover { background: #891c2d; transform: translateY(-2px); }
+
+        @media (max-width: 1050px) {
+            .dashboard-quick-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+            .dashboard-grid { gap: 14px; }
+        }
+        @media (max-width: 760px) {
+            .student-banner, .user-welcome-banner.student-banner { padding: 34px 0 54px; }
+            .student-banner .welcome-inner { align-items: flex-start; }
+            .dashboard-quick-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: -22px; }
+            .dq-stat { padding: 12px; gap: 9px; }
+            .dq-stat-icon { width: 36px; height: 36px; flex-basis: 36px; }
+            .dq-stat strong { font-size: 17px; }
+            .student-overview-toolbar { align-items: flex-start; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .dashboard-grid > .panel[style*="grid-column: 1 / -1"] { grid-column: auto; }
+            .panel-title { min-height: 59px; padding: 12px 14px; gap: 8px; }
+            .panel-title h2 { font-size: 13.5px; }
+            .panel-heading-link { font-size: 10px; }
+            .panel-heading-note { font-size: 9px; }
+            .attendance-split-layout { grid-template-columns: 1fr; }
+            .notice-center-toolbar { grid-template-columns: 1fr; }
+            .notice-filter-group { justify-self: start; }
+            .mark-all-notices-btn { grid-column: 1; }
+        }
+        @media (max-width: 480px) {
+            .student-banner .welcome-inner { gap: 12px; }
+            .student-banner .welcome-text h1 { font-size: 25px; }
+            .student-banner .welcome-avatar .big-avatar { width: 62px; height: 62px; font-size: 20px; }
+            .student-overview-toolbar { flex-direction: column; }
+            .dashboard-customizer, .dashboard-customizer > summary { width: 100%; }
+            .dashboard-customizer > summary { justify-content: center; }
+            .dashboard-customizer-menu { left: 0; right: auto; }
+            .dashboard-visibility-options { grid-template-columns: 1fr 1fr; }
+            .student-notice-trigger { gap: 8px; padding: 10px; }
+            .notice-read-state { font-size: 8px; }
+            .notice-open-chevron { display: none; }
+            .student-message-item { gap: 8px; padding: 10px; }
+            .message-open-label { font-size: 8px; }
+            .message-panel-actions { justify-content: stretch; }
+            .message-secondary-btn, .message-primary-btn { flex: 1; }
+            .student-notice-modal-foot { align-items: flex-start; flex-direction: column; }
+            .student-back-to-top { right: 14px; bottom: 14px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -407,10 +692,10 @@
     <header class="site-header" id="top">
         <div class="header-inner">
             <a class="brand" href="{{ url_for('home') }}">
-                <a href="{{ url_for('home') }}" class="brand-mark">
-                    <img src="{{ url_for('static', filename='images/school_logo.png') }}" alt="Logo"
+                <span class="brand-mark">
+                    <img src="{{ url_for('static', filename='images/school_logo.png') }}" alt="School logo"
                         class="school_logo">
-                </a>
+                </span>
                 <span class="brand-copy">
                     <strong>RESIDENTIAL SHANTI NIKETAN</strong>
                     <b>NAVINAGAR JAMUI</b>
@@ -578,6 +863,12 @@
             <a href="{{ url_for('study_materials_page') }}"><i class="fa-solid fa-book-open"></i> Study Materials</a>
             <a href="{{ url_for('results_page') }}"><i class="fa-solid fa-file-lines"></i> My Results</a>
             <a href="{{ url_for('exam_form') }}"><i class="fa-solid fa-file-signature"></i> Online Exam Form</a>
+            <a href="#attendance"><i class="fa-solid fa-clipboard-check"></i> Attendance</a>
+            <a href="#homework"><i class="fa-solid fa-book-open"></i> Homework</a>
+            <a href="#exam-results"><i class="fa-solid fa-chart-column"></i> Exam Results</a>
+            <a href="#fee-payment"><i class="fa-solid fa-indian-rupee-sign"></i> Fee Payment</a>
+            <a href="#notices"><i class="fa-solid fa-bell"></i> Notices</a>
+            <a href="#school-messages"><i class="fa-solid fa-comments"></i> Messages</a>
             <a href="{{ url_for('faculty_page') }}"><i class="fa-solid fa-chalkboard-user"></i> Our Faculty</a>
             <a href="{{ url_for('events_page') }}"><i class="fa-regular fa-calendar-days"></i> Events & News</a>
             <a href="{{ url_for('achievements_page') }}"><i class="fa-solid fa-trophy"></i> Achievements</a>
@@ -597,7 +888,7 @@
     </div>
     {% endif %}{% endwith %}
 
-    <main id="main">
+    <main id="main" data-student-key="{{ user.id }}">
         <section class="user-welcome-banner student-banner">
             <div class="wrap welcome-inner">
                 <div class="welcome-text">
@@ -673,6 +964,29 @@
             </div>
         </section>
 
+        <div class="wrap student-overview-toolbar">
+            <div class="overview-copy">
+                <span class="overview-eyebrow">YOUR LEARNING SPACE</span>
+                <strong>Dashboard overview</strong>
+                <small>Open a section or personalize which sections are visible.</small>
+            </div>
+            <details class="dashboard-customizer" id="dashboardCustomizer">
+                <summary><i class="fa-solid fa-sliders"></i> Customize view</summary>
+                <div class="dashboard-customizer-menu">
+                    <div class="customizer-heading">
+                        <strong>Visible sections</strong>
+                        <small>Choose what appears on your dashboard.</small>
+                    </div>
+                    <div id="dashboardVisibilityOptions" class="dashboard-visibility-options">
+                        <p class="customizer-loading">Loading sections…</p>
+                    </div>
+                    <button type="button" id="resetDashboardLayout" class="customizer-reset">
+                        <i class="fa-solid fa-rotate-left"></i> Reset layout
+                    </button>
+                </div>
+            </details>
+        </div>
+
         <section class="wrap dashboard-grid">
 
             <!-- PROFILE (NEW: avatar + change/remove) -->
@@ -747,11 +1061,11 @@
                     {% endif %}
                     <div class="profile-row">
                         <span class="profile-label"><i class="fa-regular fa-envelope"></i> Email</span>
-                        <span class="profile-value">{{ user.email }}</span>
+                        <span class="profile-value">{{ user.email or 'Not provided' }}</span>
                     </div>
                     <div class="profile-row">
                         <span class="profile-label"><i class="fa-solid fa-phone"></i> Mobile</span>
-                        <span class="profile-value">{{ user.phone }}</span>
+                        <span class="profile-value">{{ user.phone or 'Not provided' }}</span>
                     </div>
                     {% if user.dob %}
                     <div class="profile-row">
@@ -773,6 +1087,7 @@
                         <i class="fa-regular fa-calendar-days"></i>
                     </span>
                     <h2>Upcoming Events</h2>
+                    <a class="panel-heading-link" href="{{ url_for('events_page') }}">All events <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
                 <div style="padding: 15px 20px;">
                     <div class="event-mini-list">
@@ -798,7 +1113,7 @@
             </div>
 
             <!-- ATTENDANCE -->
-            <div class="panel" style="grid-column: 1 / -1;">
+            <div class="panel" id="attendance" style="grid-column: 1 / -1;">
                 <div class="panel-title">
                     <span class="panel-title-icon student-icon"><i class="fa-solid fa-clipboard-check"></i></span>
                     <h2>My Attendance</h2>
@@ -859,9 +1174,9 @@
                             <h3 style="font-size: 14px; margin-bottom: 10px; color: #0b3562;"><i
                                     class="fa-solid fa-calendar-days"></i> Recent Logs</h3>
                             <div class="date-filters">
-                                <button class="date-btn active" onclick="filterDates('all')">All</button>
-                                <button class="date-btn" onclick="filterDates('today')">Today</button>
-                                <button class="date-btn" onclick="filterDates('yesterday')">Yesterday</button>
+                                <button type="button" class="date-btn active" onclick="filterDates('all', this)">All</button>
+                                <button type="button" class="date-btn" onclick="filterDates('today', this)">Today</button>
+                                <button type="button" class="date-btn" onclick="filterDates('yesterday', this)">Yesterday</button>
                             </div>
                             <div class="att-list" id="attendanceLogs" style="max-height: 250px; overflow-y: auto;">
                                 {% for a in attendance[:30] %}
@@ -904,9 +1219,10 @@
                                     {% endif %}
                                 </div>
                                 {% if h.description %}
-                                <span class="hw-desc">
-                                    {{ h.description[:90] }}{% if h.description|length > 90 %}…{% endif %}
-                                </span>
+                                <details class="homework-details">
+                                    <summary>View instructions</summary>
+                                    <p>{{ h.description }}</p>
+                                </details>
                                 {% endif %}
                             </div>
                         </div>
@@ -918,7 +1234,7 @@
             </div>
 
             <!-- EXAM RESULTS -->
-            <div class="panel">
+            <div class="panel" id="exam-results">
                 <div class="panel-title">
                     <span class="panel-title-icon" style="background:#fef3c7; color:#b45309;"><i
                             class="fa-solid fa-file-pen"></i></span>
@@ -929,6 +1245,7 @@
                     </a>
                 </div>
                 <div style="padding: 20px;">
+                    <label class="exam-filter-label" for="examTypeFilter">Filter by examination</label>
                     <select class="exam-select" id="examTypeFilter" onchange="filterExams()">
                         <option value="all">All Exams</option>
                         {% set exam_types = exam_marks|map(attribute='exam_type')|unique|list %}
@@ -956,10 +1273,12 @@
                                 <td>{{ m.marks_obtained }}</td>
                                 <td>{{ m.total_marks }}</td>
                                 <td>
-                                    {% set pct = (m.marks_obtained / m.total_marks * 100) | round | int %}
-                                    <span
-                                        style="font-weight:700; color: {{ '#168254' if pct >= 33 else '#d71938' }};">{{
-                                        pct }}%</span>
+                                    {% if m.total_marks and (m.total_marks|float) > 0 %}
+                                    {% set pct = ((m.marks_obtained|float) / (m.total_marks|float) * 100) | round | int %}
+                                    <span class="result-percentage {{ 'pass' if pct >= 33 else 'fail' }}">{{ pct }}%</span>
+                                    {% else %}
+                                    <span class="result-percentage unavailable">—</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% else %}
@@ -974,7 +1293,7 @@
             </div>
 
             <!-- QUICK LINKS -->
-            <div class="panel">
+            <div class="panel" id="quick-links">
                 <div class="panel-title">
                     <span class="panel-title-icon student-icon" style="background:#e1f1ff; color:#1768a7;">
                         <i class="fa-solid fa-link"></i>
@@ -1009,7 +1328,7 @@
             </div>
 
             <!-- FEE PAYMENT -->
-            <div class="panel">
+            <div class="panel" id="fee-payment">
                 <div class="panel-title">
                     <span class="panel-title-icon student-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span>
                     <h2>Pay Your Fees</h2>
@@ -1025,7 +1344,7 @@
                         </div>
                         {% endif %}
                         {% if upi_link %}
-                        <a href="{{ upi_link }}" class="upi-pay-btn">
+                        <a href="{{ upi_link }}" class="upi-pay-btn" target="_blank" rel="noopener noreferrer">
                             <i class="fa-solid fa-mobile-screen-button"></i> Pay via UPI App
                         </a>
                         {% endif %}
@@ -1037,18 +1356,25 @@
                     </div>
                     {% endif %}
 
-                    <form method="POST" action="{{ url_for('fee_pay') }}" class="admin-form">
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <label>Amount (₹) <input type="number" name="amount" step="0.01" required placeholder="5000"></label>
-                        <label>Transaction ID <input type="text" name="transaction_id" placeholder="UPI txn ID"></label>
-                        <label>Remarks <input type="text" name="remarks" placeholder="Optional"></label>
+                    <form method="POST" action="{{ url_for('fee_pay') }}" class="admin-form" id="feePaymentForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <label for="feeAmount">Amount (₹)
+                            <input id="feeAmount" type="number" name="amount" min="1" max="1000000" step="0.01" required placeholder="Enter amount">
+                        </label>
+                        <label for="feeTransactionId">Transaction ID <span class="optional-label">Optional</span>
+                            <input id="feeTransactionId" type="text" name="transaction_id" maxlength="100" placeholder="UPI transaction ID">
+                        </label>
+                        <label for="feeRemarks">Remarks <span class="optional-label">Optional</span>
+                            <input id="feeRemarks" type="text" name="remarks" maxlength="500" placeholder="Any payment details">
+                        </label>
+                        <p class="payment-note"><i class="fa-solid fa-shield-halved"></i> Submission will be sent to the school office for verification.</p>
                         <button type="submit" class="btn-admin-primary"><i class="fa-solid fa-check"></i> Submit Payment</button>
                     </form>
                 </div>
             </div>
 
             <!-- FEE HISTORY -->
-            <div class="panel">
+            <div class="panel" id="fee-history">
                 <div class="panel-title">
                     <span class="panel-title-icon student-icon"><i class="fa-solid fa-receipt"></i></span>
                     <h2>My Fee History</h2>
@@ -1071,20 +1397,46 @@
                 </div>
             </div>
 
-            <!-- NOTICES -->
-            <div class="panel">
+            <!-- NOTICES / NOTIFICATION CENTER -->
+            <div class="panel" id="notices">
                 <div class="panel-title notice-title">
                     <span class="panel-title-icon"><i class="fa-solid fa-bell"></i></span>
                     <h2>Notices for Students</h2>
-                    <span class="live-dot"></span>
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <a class="panel-heading-link" href="{{ url_for('home') }}#notices">Notice board <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
-                <div class="notice-list">
+                <div class="notice-center-toolbar">
+                    <div class="notice-status-summary">
+                        <strong id="noticeUnreadCount">0</strong>
+                        <span>unread notices on this device</span>
+                    </div>
+                    <div class="notice-filter-group" role="group" aria-label="Filter notices">
+                        <button type="button" class="notice-filter-btn active" data-notice-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="notice-filter-btn" data-notice-filter="unread" aria-pressed="false">Unread</button>
+                        <button type="button" class="notice-filter-btn" data-notice-filter="read" aria-pressed="false">Read</button>
+                    </div>
+                    <button type="button" id="markAllNoticesRead" class="mark-all-notices-btn">
+                        <i class="fa-solid fa-check-double"></i> Mark shown read
+                    </button>
+                </div>
+                <div class="notice-list student-notice-list" id="studentNoticeList">
                     {% for n in notices[:6] %}
-                    <article class="notice">
-                        <span class="notice-file"><i class="fa-regular fa-file-lines"></i></span>
-                        <div><small>{{ n.date }} <b>{{ n.tag }}</b></small>
-                            <p>{{ n.title }}</p>
-                        </div>
+                    <article class="student-notice-item" data-notice-id="{{ n.id }}" data-read="false">
+                        <button type="button" class="student-notice-trigger" data-notice-open
+                            data-notice-id="{{ n.id }}"
+                            data-notice-title="{{ n.title|e }}"
+                            data-notice-date="{{ n.date|e }}"
+                            data-notice-tag="{{ n.tag|e }}"
+                            data-notice-description="{{ (n.description or '')|e }}">
+                            <span class="notice-file"><i class="fa-regular fa-file-lines"></i></span>
+                            <span class="student-notice-copy">
+                                <span class="student-notice-meta"><time>{{ n.date }}</time><b>{{ n.tag }}</b></span>
+                                <strong>{{ n.title }}</strong>
+                                <small>{{ (n.description or 'Open to view notice details.')[:105] }}{% if n.description and n.description|length > 105 %}…{% endif %}</small>
+                            </span>
+                            <span class="notice-read-state"><i class="fa-solid fa-circle"></i><span>Unread</span></span>
+                            <i class="fa-solid fa-chevron-right notice-open-chevron" aria-hidden="true"></i>
+                        </button>
                     </article>
                     {% else %}
                     <p class="empty-row" style="padding:20px;">No notices yet.</p>
@@ -1093,35 +1445,63 @@
             </div>
 
             <!-- MESSAGES -->
-            <div class="panel">
+            <div class="panel" id="school-messages">
                 <div class="panel-title">
                     <span class="panel-title-icon student-icon"><i class="fa-solid fa-comments"></i></span>
                     <h2>Messages from School</h2>
-                    <a href="{{ url_for('messages_inbox') }}"
-                        style="margin-left:auto; font-size:11.5px; font-weight:700; color:#d71938; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
-                        Open inbox <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i>
+                    <a href="{{ url_for('messages_inbox') }}" class="panel-heading-link">
+                        Open inbox <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
-                <div class="notice-list">
+                <div class="student-messages-list">
                     {% for m in messages[:5] %}
-                    <article class="notice">
-                        <span class="notice-file"><i class="fa-solid fa-envelope"></i></span>
-                        <div><small>{{ m.created_at[:10] }}</small>
-                            <p><strong>{{ m.subject }}</strong></p>
-                            <small style="color:#65758a;">{{ m.body[:100] }}...</small>
-                        </div>
-                    </article>
+                    <a class="student-message-item" href="{{ url_for('messages_view', msg_id=m.id) }}">
+                        <span class="student-message-icon"><i class="fa-solid fa-envelope"></i></span>
+                        <span class="student-message-copy">
+                            <span class="student-message-meta"><time>{{ (m.created_at or '')[:10] }}</time>
+                                {% if m.to_user_id == user.id and not m.is_read %}<b class="message-unread-label">New</b>{% endif %}
+                            </span>
+                            <strong>{{ m.subject }}</strong>
+                            <small>{{ (m.body or '')[:115] }}{% if m.body and m.body|length > 115 %}…{% endif %}</small>
+                        </span>
+                        <span class="message-open-label">Read <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                    </a>
                     {% else %}
                     <p class="empty-row" style="padding:20px;">No messages yet.</p>
                     {% endfor %}
-                    <a href="{{ url_for('messages_compose') }}"
-                        style="display:inline-flex; align-items:center; gap:6px; margin:12px 20px 20px; padding:8px 14px; background:#0b3562; color:#fff; border-radius:8px; font-size:12px; font-weight:700; text-decoration:none;">
-                        <i class="fa-solid fa-pen"></i> Compose new message
-                    </a>
+                    <div class="message-panel-actions">
+                        <a href="{{ url_for('messages_inbox') }}" class="message-secondary-btn"><i class="fa-solid fa-inbox"></i> View all messages</a>
+                        <a href="{{ url_for('messages_compose') }}" class="message-primary-btn"><i class="fa-solid fa-pen"></i> Compose message</a>
+                    </div>
                 </div>
             </div>
         </section>
+
+        <div class="student-modal-backdrop" id="studentNoticeModal" hidden>
+            <section class="student-notice-modal" role="dialog" aria-modal="true" aria-labelledby="noticeModalTitle">
+                <header class="student-notice-modal-head">
+                    <div class="notice-modal-heading-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                    <div>
+                        <span class="notice-modal-eyebrow">SCHOOL NOTIFICATION</span>
+                        <h2 id="noticeModalTitle">Notice details</h2>
+                    </div>
+                    <button type="button" class="notice-modal-close" id="closeNoticeModal" aria-label="Close notice"><i class="fa-solid fa-xmark"></i></button>
+                </header>
+                <div class="student-notice-modal-body">
+                    <div class="notice-modal-meta"><time id="noticeModalDate"></time><span id="noticeModalTag"></span></div>
+                    <p id="noticeModalDescription"></p>
+                </div>
+                <footer class="student-notice-modal-foot">
+                    <span id="noticeModalReadStatus" class="notice-modal-read-status"><i class="fa-solid fa-check-circle"></i> Read on this device</span>
+                    <button type="button" id="toggleNoticeReadState" class="notice-modal-action">Mark as unread</button>
+                </footer>
+            </section>
+        </div>
     </main>
+
+    <button type="button" id="studentBackToTop" class="student-back-to-top" aria-label="Back to top" title="Back to top">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
 
     <footer class="site-footer">
         <div class="wrap footer-inner">
@@ -1155,123 +1535,367 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const menuToggle = document.getElementById('menuToggle');
-            const mobileMenu = document.getElementById('mobileMenu');
-            const menuBackdrop = document.getElementById('menuBackdrop');
-            const menuClose = document.getElementById('menuClose');
+            const $ = (selector, root = document) => root.querySelector(selector);
+            const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-            if (!menuToggle || !mobileMenu || !menuBackdrop) return;
+            /* Mobile navigation: keep other dashboard controls initialized even if a menu node is absent. */
+            const menuToggle = $('#menuToggle');
+            const mobileMenu = $('#mobileMenu');
+            const menuBackdrop = $('#menuBackdrop');
+            const menuClose = $('#menuClose');
 
-            function openMenu() {
-                mobileMenu.classList.add('is-open');
-                mobileMenu.removeAttribute('inert');
-                mobileMenu.setAttribute('aria-hidden', 'false');
-                menuToggle.setAttribute('aria-expanded', 'true');
-                menuBackdrop.hidden = false;
-                setTimeout(() => menuBackdrop.classList.add('is-open'), 10);
-                document.body.classList.add('menu-open');
-            }
-
-            function closeMenu() {
+            function closeMobileMenu() {
+                if (!mobileMenu || !menuToggle || !menuBackdrop) return;
                 mobileMenu.classList.remove('is-open');
                 mobileMenu.setAttribute('inert', '');
                 mobileMenu.setAttribute('aria-hidden', 'true');
                 menuToggle.setAttribute('aria-expanded', 'false');
                 menuBackdrop.classList.remove('is-open');
-                setTimeout(() => { menuBackdrop.hidden = true; }, 300);
+                window.setTimeout(() => { menuBackdrop.hidden = true; }, 300);
                 document.body.classList.remove('menu-open');
             }
-
-            menuToggle.addEventListener('click', () => {
-                menuToggle.getAttribute('aria-expanded') === 'true' ? closeMenu() : openMenu();
-            });
-            if (menuClose) menuClose.addEventListener('click', closeMenu);
-            menuBackdrop.addEventListener('click', closeMenu);
-            mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-
-            const yearEl = document.getElementById('year');
-            if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-            document.querySelectorAll('.flash-close').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const flash = btn.closest('.flash');
-                    flash.style.opacity = '0';
-                    flash.style.transform = 'translateX(100%)';
-                    setTimeout(() => flash.remove(), 300);
+            function openMobileMenu() {
+                if (!mobileMenu || !menuToggle || !menuBackdrop) return;
+                mobileMenu.classList.add('is-open');
+                mobileMenu.removeAttribute('inert');
+                mobileMenu.setAttribute('aria-hidden', 'false');
+                menuToggle.setAttribute('aria-expanded', 'true');
+                menuBackdrop.hidden = false;
+                window.setTimeout(() => menuBackdrop.classList.add('is-open'), 10);
+                document.body.classList.add('menu-open');
+            }
+            if (menuToggle && mobileMenu && menuBackdrop) {
+                menuToggle.addEventListener('click', () => {
+                    menuToggle.getAttribute('aria-expanded') === 'true' ? closeMobileMenu() : openMobileMenu();
                 });
-            });
-
-            /* ===== USER PROFILE DROPDOWN ===== */
-            (function initUserDropdown() {
-                const userProfile = document.getElementById('userProfile');
-                const userMenuBtn = document.getElementById('userMenuBtn');
-                const userDropdown = document.getElementById('userDropdown');
-                if (!userProfile || !userMenuBtn || !userDropdown) return;
-
-                function openMenu() {
-                    userProfile.classList.add('dropdown-open');
-                    userMenuBtn.setAttribute('aria-expanded', 'true');
-                }
-                function closeMenu() {
-                    userProfile.classList.remove('dropdown-open');
-                    userMenuBtn.setAttribute('aria-expanded', 'false');
-                }
-                function toggleMenu(e) {
-                    e.preventDefault(); e.stopPropagation();
-                    userProfile.classList.contains('dropdown-open') ? closeMenu() : openMenu();
-                }
-                userMenuBtn.addEventListener('click', toggleMenu);
-                userDropdown.addEventListener('click', e => e.stopPropagation());
-                document.addEventListener('click', e => {
-                    if (userProfile.classList.contains('dropdown-open') && !userProfile.contains(e.target)) closeMenu();
-                });
-                document.addEventListener('keydown', e => {
-                    if (e.key === 'Escape' && userProfile.classList.contains('dropdown-open')) {
-                        closeMenu(); userMenuBtn.focus();
+                if (menuClose) menuClose.addEventListener('click', closeMobileMenu);
+                menuBackdrop.addEventListener('click', closeMobileMenu);
+                $$('#mobileMenu a').forEach(link => link.addEventListener('click', closeMobileMenu));
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+                        closeMobileMenu(); menuToggle.focus();
                     }
                 });
-                document.addEventListener('touchstart', e => {
-                    if (userProfile.classList.contains('dropdown-open') && !userProfile.contains(e.target)) closeMenu();
-                }, { passive: true });
+            }
+
+            /* Footer year and dismissible flash messages. */
+            const yearEl = $('#year');
+            if (yearEl) yearEl.textContent = new Date().getFullYear();
+            $$('.flash-close').forEach(button => {
+                button.addEventListener('click', () => {
+                    const flash = button.closest('.flash');
+                    if (!flash) return;
+                    flash.style.opacity = '0';
+                    flash.style.transform = 'translateX(100%)';
+                    window.setTimeout(() => flash.remove(), 300);
+                });
+            });
+
+            /* Profile dropdown: click, outside click, Escape and keyboard state. */
+            (() => {
+                const profile = $('#userProfile');
+                const trigger = $('#userMenuBtn');
+                const dropdown = $('#userDropdown');
+                if (!profile || !trigger || !dropdown) return;
+                const close = () => { profile.classList.remove('dropdown-open'); trigger.setAttribute('aria-expanded', 'false'); };
+                const open = () => { profile.classList.add('dropdown-open'); trigger.setAttribute('aria-expanded', 'true'); };
+                trigger.addEventListener('click', event => {
+                    event.preventDefault(); event.stopPropagation();
+                    profile.classList.contains('dropdown-open') ? close() : open();
+                });
+                dropdown.addEventListener('click', event => event.stopPropagation());
+                document.addEventListener('click', event => { if (!profile.contains(event.target)) close(); });
+                document.addEventListener('keydown', event => {
+                    if (event.key === 'Escape' && profile.classList.contains('dropdown-open')) { close(); trigger.focus(); }
+                });
             })();
+
+            /* User-specific local layout settings (section visibility and collapse state). */
+            (() => {
+                const main = $('#main');
+                const grid = $('.dashboard-grid');
+                const options = $('#dashboardVisibilityOptions');
+                if (!main || !grid || !options) return;
+                const studentKey = main.dataset.studentKey || 'student';
+                const visibilityStorageKey = `rsn.student.dashboard.${studentKey}.visibility`;
+                const collapseStorageKey = `rsn.student.dashboard.${studentKey}.collapsed`;
+                const readObject = key => {
+                    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+                    catch (_) { return {}; }
+                };
+                const writeObject = (key, value) => {
+                    try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* Storage may be disabled. */ }
+                };
+                let visibility = readObject(visibilityStorageKey);
+                let collapsed = readObject(collapseStorageKey);
+                const panels = $$('.panel', grid);
+
+                panels.forEach((panel, index) => {
+                    const heading = $('.panel-title h2', panel);
+                    const title = heading ? heading.textContent.trim() : `Section ${index + 1}`;
+                    if (!panel.id) panel.id = `student-section-${index + 1}`;
+                    const key = panel.id;
+                    panel.dataset.dashboardTitle = title;
+
+                    let content = $('.panel-content', panel);
+                    if (!content) {
+                        content = document.createElement('div');
+                        content.className = 'panel-content';
+                        const children = Array.from(panel.children).filter(child => !child.classList.contains('panel-title'));
+                        children.forEach(child => content.appendChild(child));
+                        panel.appendChild(content);
+                    }
+
+                    const panelTitle = $('.panel-title', panel);
+                    if (panelTitle && !$('.panel-collapse-btn', panelTitle)) {
+                        const collapseButton = document.createElement('button');
+                        collapseButton.type = 'button';
+                        collapseButton.className = 'panel-collapse-btn';
+                        collapseButton.innerHTML = '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+                        collapseButton.setAttribute('aria-controls', `${key}-content`);
+                        collapseButton.setAttribute('aria-label', `Collapse ${title}`);
+                        content.id = `${key}-content`;
+                        panelTitle.appendChild(collapseButton);
+                        collapseButton.addEventListener('click', () => {
+                            const isCollapsed = !content.hidden;
+                            content.hidden = isCollapsed;
+                            collapsed[key] = isCollapsed;
+                            writeObject(collapseStorageKey, collapsed);
+                            collapseButton.setAttribute('aria-expanded', String(!isCollapsed));
+                            collapseButton.setAttribute('aria-label', `${isCollapsed ? 'Expand' : 'Collapse'} ${title}`);
+                            collapseButton.innerHTML = `<i class="fa-solid fa-chevron-${isCollapsed ? 'down' : 'up'}" aria-hidden="true"></i>`;
+                        });
+                    }
+                    const collapseButton = $('.panel-collapse-btn', panelTitle || panel);
+                    if (collapsed[key] === true) {
+                        content.hidden = true;
+                        if (collapseButton) {
+                            collapseButton.setAttribute('aria-expanded', 'false');
+                            collapseButton.setAttribute('aria-label', `Expand ${title}`);
+                            collapseButton.innerHTML = '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>';
+                        }
+                    } else if (collapseButton) {
+                        collapseButton.setAttribute('aria-expanded', 'true');
+                    }
+
+                    const optionLabel = document.createElement('label');
+                    optionLabel.className = 'visibility-option';
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.checked = visibility[key] !== false;
+                    checkbox.setAttribute('aria-label', `Show ${title}`);
+                    const labelText = document.createElement('span');
+                    labelText.textContent = title;
+                    optionLabel.append(checkbox, labelText);
+                    options.appendChild(optionLabel);
+                    panel.classList.toggle('dashboard-user-hidden', !checkbox.checked);
+                    checkbox.addEventListener('change', () => {
+                        visibility[key] = checkbox.checked;
+                        panel.classList.toggle('dashboard-user-hidden', !checkbox.checked);
+                        writeObject(visibilityStorageKey, visibility);
+                    });
+                });
+
+                const resetButton = $('#resetDashboardLayout');
+                if (resetButton) resetButton.addEventListener('click', () => {
+                    visibility = {}; collapsed = {};
+                    try { localStorage.removeItem(visibilityStorageKey); localStorage.removeItem(collapseStorageKey); } catch (_) {}
+                    panels.forEach(panel => {
+                        panel.classList.remove('dashboard-user-hidden');
+                        const content = $('.panel-content', panel);
+                        const button = $('.panel-collapse-btn', panel);
+                        if (content) content.hidden = false;
+                        if (button) {
+                            button.setAttribute('aria-expanded', 'true');
+                            button.setAttribute('aria-label', `Collapse ${panel.dataset.dashboardTitle || 'section'}`);
+                            button.innerHTML = '<i class="fa-solid fa-chevron-up" aria-hidden="true"></i>';
+                        }
+                    });
+                    $$('input[type="checkbox"]', options).forEach(input => { input.checked = true; });
+                });
+            })();
+
+            /* Notice read state and full-detail modal. Stored per signed-in student on this browser. */
+            (() => {
+                const main = $('#main');
+                const list = $('#studentNoticeList');
+                const modal = $('#studentNoticeModal');
+                if (!main || !list || !modal) return;
+                const studentKey = main.dataset.studentKey || 'student';
+                const storageKey = `rsn.student.${studentKey}.notice-read.v1`;
+                const unreadCount = $('#noticeUnreadCount');
+                const markAllButton = $('#markAllNoticesRead');
+                const closeButton = $('#closeNoticeModal');
+                const toggleStateButton = $('#toggleNoticeReadState');
+                let readIds = new Set();
+                let activeNoticeId = null;
+                let lastFocusedElement = null;
+                try {
+                    const stored = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                    if (Array.isArray(stored)) readIds = new Set(stored.map(String));
+                } catch (_) { readIds = new Set(); }
+
+                const cards = $$('.student-notice-item', list);
+                const persist = () => {
+                    try { localStorage.setItem(storageKey, JSON.stringify(Array.from(readIds))); } catch (_) {}
+                };
+                const updateCard = card => {
+                    const id = String(card.dataset.noticeId || '');
+                    const isRead = readIds.has(id);
+                    card.dataset.read = String(isRead);
+                    const state = $('.notice-read-state', card);
+                    if (state) state.innerHTML = isRead
+                        ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Read</span>'
+                        : '<i class="fa-solid fa-circle" aria-hidden="true"></i><span>Unread</span>';
+                };
+                const updateCounts = () => {
+                    const unread = cards.filter(card => !readIds.has(String(card.dataset.noticeId || ''))).length;
+                    if (unreadCount) unreadCount.textContent = String(unread);
+                    if (markAllButton) markAllButton.disabled = unread === 0;
+                };
+                const setRead = (id, value) => {
+                    const key = String(id);
+                    if (!key) return;
+                    value ? readIds.add(key) : readIds.delete(key);
+                    persist();
+                    const card = cards.find(item => String(item.dataset.noticeId) === key);
+                    if (card) updateCard(card);
+                    updateCounts();
+                    applyFilter(activeFilter);
+                };
+                let activeFilter = 'all';
+                const applyFilter = filter => {
+                    activeFilter = filter;
+                    cards.forEach(card => {
+                        const isRead = readIds.has(String(card.dataset.noticeId || ''));
+                        card.hidden = filter === 'read' ? !isRead : filter === 'unread' ? isRead : false;
+                    });
+                    $$('[data-notice-filter]').forEach(button => {
+                        const active = button.dataset.noticeFilter === filter;
+                        button.classList.toggle('active', active);
+                        button.setAttribute('aria-pressed', String(active));
+                    });
+                };
+                const openModal = button => {
+                    activeNoticeId = String(button.dataset.noticeId || '');
+                    lastFocusedElement = document.activeElement;
+                    $('#noticeModalTitle').textContent = button.dataset.noticeTitle || 'Notice details';
+                    $('#noticeModalDate').textContent = button.dataset.noticeDate || '';
+                    $('#noticeModalTag').textContent = button.dataset.noticeTag || 'Notice';
+                    $('#noticeModalDescription').textContent = button.dataset.noticeDescription || 'No additional details were provided.';
+                    setRead(activeNoticeId, true);
+                    updateModalState();
+                    modal.hidden = false;
+                    document.body.classList.add('student-modal-open');
+                    if (closeButton) closeButton.focus();
+                };
+                const closeModal = () => {
+                    modal.hidden = true;
+                    document.body.classList.remove('student-modal-open');
+                    activeNoticeId = null;
+                    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
+                };
+                const updateModalState = () => {
+                    const isRead = activeNoticeId && readIds.has(activeNoticeId);
+                    const status = $('#noticeModalReadStatus');
+                    if (status) status.innerHTML = isRead
+                        ? '<i class="fa-solid fa-check-circle" aria-hidden="true"></i> Read on this device'
+                        : '<i class="fa-regular fa-circle" aria-hidden="true"></i> Not marked as read';
+                    if (toggleStateButton) toggleStateButton.textContent = isRead ? 'Mark as unread' : 'Mark as read';
+                };
+
+                cards.forEach(updateCard);
+                updateCounts();
+                applyFilter('all');
+                list.addEventListener('click', event => {
+                    const button = event.target.closest('[data-notice-open]');
+                    if (button) openModal(button);
+                });
+                $$('[data-notice-filter]').forEach(button => button.addEventListener('click', () => applyFilter(button.dataset.noticeFilter)));
+                if (markAllButton) markAllButton.addEventListener('click', () => {
+                    cards.forEach(card => readIds.add(String(card.dataset.noticeId || '')));
+                    persist(); cards.forEach(updateCard); updateCounts(); applyFilter(activeFilter);
+                });
+                if (closeButton) closeButton.addEventListener('click', closeModal);
+                modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+                if (toggleStateButton) toggleStateButton.addEventListener('click', () => {
+                    if (!activeNoticeId) return;
+                    setRead(activeNoticeId, !readIds.has(activeNoticeId));
+                    updateModalState();
+                });
+                document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) closeModal(); });
+            })();
+
+            /* Attendance date filters use local calendar dates, not UTC dates. */
+            const localDateKey = date => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            window.filterDates = function (type, button) {
+                const logs = $('#attendanceLogs');
+                if (!logs) return;
+                const rows = $$('.att-row[data-date]', logs);
+                const today = localDateKey(new Date());
+                const yesterdayDate = new Date();
+                yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+                const yesterday = localDateKey(yesterdayDate);
+                rows.forEach(row => {
+                    const rowDate = (row.dataset.date || '').slice(0, 10);
+                    const show = type === 'all' || (type === 'today' && rowDate === today) || (type === 'yesterday' && rowDate === yesterday);
+                    row.hidden = !show;
+                    row.style.display = show ? 'flex' : 'none';
+                });
+                const buttons = $$('.date-btn', logs.closest('.panel') || document);
+                buttons.forEach(item => item.classList.toggle('active', item === button || (!button && item.textContent.trim().toLowerCase() === type)));
+                let empty = $('.filter-empty-state', logs.parentElement);
+                const visibleCount = rows.filter(row => !row.hidden).length;
+                if (!empty && rows.length) {
+                    empty = document.createElement('p'); empty.className = 'filter-empty-state';
+                    logs.insertAdjacentElement('afterend', empty);
+                }
+                if (empty) { empty.hidden = visibleCount > 0; empty.textContent = `No attendance records for ${type === 'today' ? 'today' : 'yesterday'}.`; }
+            };
+
+            /* Exam result filter. */
+            window.filterExams = function () {
+                const select = $('#examTypeFilter');
+                const table = $('#examTable');
+                if (!select || !table) return;
+                const selected = select.value;
+                $$('.exam-row', table).forEach(row => {
+                    row.hidden = !(selected === 'all' || row.dataset.exam === selected);
+                    row.style.display = row.hidden ? 'none' : 'table-row';
+                });
+            };
+
+            /* Back-to-top control. */
+            const backToTop = $('#studentBackToTop');
+            if (backToTop) {
+                const updateBackToTop = () => backToTop.classList.toggle('visible', window.scrollY > 420);
+                window.addEventListener('scroll', updateBackToTop, { passive: true });
+                updateBackToTop();
+                backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+            }
+
+            /* Native fee form validation mirrors the limits enforced by the Flask route. */
+            const feeForm = $('#feePaymentForm');
+            const feeAmount = $('#feeAmount');
+            if (feeForm && feeAmount) {
+                feeForm.addEventListener('submit', event => {
+                    const value = Number(feeAmount.value);
+                    if (!Number.isFinite(value) || value <= 0 || value > 1000000) {
+                        event.preventDefault();
+                        feeAmount.setCustomValidity('Enter an amount greater than ₹0 and not more than ₹10,00,000.');
+                        feeAmount.reportValidity();
+                    } else {
+                        feeAmount.setCustomValidity('');
+                    }
+                });
+                feeAmount.addEventListener('input', () => feeAmount.setCustomValidity(''));
+            }
         });
-
-        /* Filter Attendance by Date */
-        window.filterDates = function (type) {
-            const rows = document.querySelectorAll('#attendanceLogs .att-row');
-            const today = new Date().toISOString().split('T')[0];
-            const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-
-            document.querySelectorAll('.date-btn').forEach(btn => btn.classList.remove('active'));
-            if (event && event.target) event.target.classList.add('active');
-
-            rows.forEach(row => {
-                const rowDate = row.getAttribute('data-date');
-                if (type === 'all') {
-                    row.style.display = 'flex';
-                } else if (type === 'today' && rowDate === today) {
-                    row.style.display = 'flex';
-                } else if (type === 'yesterday' && rowDate === yesterday) {
-                    row.style.display = 'flex';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        };
-
-        /* Filter Exams */
-        window.filterExams = function () {
-            const filter = document.getElementById('examTypeFilter').value;
-            const rows = document.querySelectorAll('.exam-row');
-
-            rows.forEach(row => {
-                if (filter === 'all' || row.getAttribute('data-exam') === filter) {
-                    row.style.display = 'table-row';
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-        };
     </script>
 </body>
 

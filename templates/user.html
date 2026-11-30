@@ -1004,10 +1004,1145 @@
             font-size: 11px;
             font-weight: 800;
         }
+
+
+        /* ============================================================
+           USER DASHBOARD — PROFESSIONAL ROLE-BASED DESIGN LAYER
+           All existing Jinja conditions, endpoints, forms and IDs remain intact.
+           ============================================================ */
+        .user-dashboard-page {
+            --ud-bg: #c7c9cc;
+            --ud-surface: #ffffff;
+            --ud-text: #1d2939;
+            --ud-muted: #667085;
+            --ud-border: #e3e6eb;
+            --ud-red: #b42336;
+            --ud-red-dark: #8f1d2c;
+            --ud-yellow: #e3c34f;
+            --ud-sidebar-bg: #142b45;
+            --ud-sidebar-text: #ffffff;
+            --ud-sidebar-muted: rgba(255, 255, 255, .62);
+            --ud-sidebar-border: rgba(255, 255, 255, .12);
+            --ud-active-bg: #b42336;
+            --ud-active-text: #ffffff;
+            background: var(--ud-bg);
+            color: var(--ud-text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .user-dashboard-page.role-admin,
+        .user-dashboard-page.role-administrator {
+            --ud-sidebar-bg: #b42336;
+            --ud-sidebar-text: #ffffff;
+            --ud-sidebar-muted: rgba(255, 255, 255, .72);
+            --ud-sidebar-border: rgba(255, 255, 255, .16);
+            --ud-active-bg: #e3c34f;
+            --ud-active-text: #3b2b08;
+        }
+
+        .user-dashboard-page.role-teacher {
+            --ud-sidebar-bg: #e3c34f;
+            --ud-sidebar-text: #263238;
+            --ud-sidebar-muted: rgba(38, 50, 56, .70);
+            --ud-sidebar-border: rgba(38, 50, 56, .14);
+            --ud-active-bg: #b42336;
+            --ud-active-text: #ffffff;
+        }
+
+        .user-dashboard-page *,
+        .user-dashboard-page *::before,
+        .user-dashboard-page *::after {
+            box-sizing: border-box;
+        }
+
+        .user-dashboard-page a,
+        .user-dashboard-page button,
+        .user-dashboard-page input,
+        .user-dashboard-page select,
+        .user-dashboard-page textarea {
+            font-family: inherit;
+        }
+
+        .user-dashboard-page .dash-layout {
+            min-height: calc(100vh - 1px);
+            align-items: stretch;
+            background: var(--ud-bg);
+        }
+
+        .user-dashboard-page .dash-sidebar {
+            flex: 0 0 276px;
+            width: 276px;
+            height: 100vh;
+            top: 0;
+            padding: 0 0 24px;
+            background: var(--ud-sidebar-bg);
+            color: var(--ud-sidebar-text);
+            border-right: 1px solid var(--ud-sidebar-border);
+            box-shadow: 5px 0 22px rgba(16, 24, 40, .10);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(120, 120, 120, .35) transparent;
+        }
+
+        .user-dashboard-page .dash-sidebar-head {
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--ud-sidebar-border);
+        }
+
+        .user-dashboard-page .dash-brand {
+            color: var(--ud-sidebar-text);
+            gap: 12px;
+        }
+
+        .user-dashboard-page .dash-brand img {
+            width: 42px;
+            height: 42px;
+            padding: 4px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .94);
+            object-fit: contain;
+        }
+
+        .user-dashboard-page .dash-brand strong {
+            color: var(--ud-sidebar-text);
+            font-size: 14px;
+            letter-spacing: .01em;
+        }
+
+        .user-dashboard-page .dash-brand small {
+            color: var(--ud-sidebar-muted);
+            font-size: 9px;
+            letter-spacing: .12em;
+        }
+
+        .user-dashboard-page .dash-user-box {
+            margin: 16px 14px 12px;
+            padding: 13px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .11);
+            border: 1px solid var(--ud-sidebar-border);
+            gap: 11px;
+        }
+
+        .user-dashboard-page .dash-user-box::before {
+            background: var(--ud-yellow);
+            width: 3px;
+        }
+
+        .user-dashboard-page .dash-user-avatar {
+            width: 44px;
+            height: 44px;
+            flex-basis: 44px;
+            border: 2px solid var(--ud-yellow);
+            background: var(--ud-red);
+            color: #ffffff;
+        }
+
+        .user-dashboard-page.role-teacher .dash-user-avatar {
+            border-color: var(--ud-red);
+        }
+
+        .user-dashboard-page .dash-user-text strong {
+            color: var(--ud-sidebar-text);
+            font-size: 13px;
+        }
+
+        .user-dashboard-page .dash-user-text small {
+            color: var(--ud-sidebar-muted);
+            font-size: 10px;
+        }
+
+        .user-dashboard-page .dash-user-text small i {
+            color: var(--ud-red);
+        }
+
+        .user-dashboard-page.role-admin .dash-user-text small i,
+        .user-dashboard-page.role-administrator .dash-user-text small i {
+            color: var(--ud-yellow);
+        }
+
+        .user-dashboard-page .dash-role-badge {
+            margin-top: 4px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            background: var(--ud-yellow);
+            color: #3b2b08;
+            font-size: 9px;
+            letter-spacing: .07em;
+        }
+
+        .user-dashboard-page.role-teacher .dash-role-badge {
+            background: var(--ud-red);
+            color: #ffffff;
+        }
+
+        .user-dashboard-page .dash-admin-btn {
+            margin: 10px 14px 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--ud-yellow);
+            color: #3b2b08;
+            box-shadow: 0 5px 14px rgba(20, 20, 20, .12);
+        }
+
+        .user-dashboard-page .dash-admin-btn:hover {
+            background: #f0d66e;
+            box-shadow: 0 8px 18px rgba(20, 20, 20, .16);
+        }
+
+        .user-dashboard-page .dash-nav {
+            padding: 6px 0 20px;
+        }
+
+        .user-dashboard-page .dash-nav-group-label {
+            padding: 18px 20px 7px;
+            color: var(--ud-sidebar-muted);
+            font-size: 9px;
+            letter-spacing: .14em;
+        }
+
+        .user-dashboard-page .dash-nav-link {
+            min-height: 41px;
+            margin: 3px 10px;
+            padding: 10px 13px;
+            gap: 11px;
+            border: 0;
+            border-radius: 9px;
+            color: var(--ud-sidebar-text);
+            font-size: 12.5px;
+            font-weight: 650;
+            transition: background .18s ease, color .18s ease, transform .18s ease;
+        }
+
+        .user-dashboard-page .dash-nav-link i {
+            width: 18px;
+            color: var(--ud-sidebar-muted);
+            font-size: 13px;
+        }
+
+        .user-dashboard-page .dash-nav-link:hover {
+            border: 0;
+            background: rgba(255, 255, 255, .15);
+            color: var(--ud-sidebar-text);
+            transform: translateX(2px);
+        }
+
+        .user-dashboard-page .dash-nav-link:hover i {
+            color: var(--ud-sidebar-text);
+        }
+
+        .user-dashboard-page .dash-nav-link.active {
+            border: 0;
+            background: var(--ud-active-bg);
+            color: var(--ud-active-text);
+            box-shadow: 0 5px 14px rgba(20, 24, 32, .13);
+        }
+
+        .user-dashboard-page .dash-nav-link.active i {
+            color: var(--ud-active-text);
+        }
+
+        .user-dashboard-page .dash-nav-link.logout-link {
+            color: #ffd5db;
+        }
+
+        .user-dashboard-page.role-teacher .dash-nav-link.logout-link {
+            color: #9f1d2e;
+        }
+
+        .user-dashboard-page .dash-nav-link.logout-link i {
+            color: inherit;
+        }
+
+        .user-dashboard-page .dash-nav-link.logout-link:hover {
+            background: rgba(180, 35, 54, .18);
+            color: #ffffff;
+        }
+
+        .user-dashboard-page .logout-form {
+            margin: 0;
+        }
+
+        .user-dashboard-page .dash-nav-badge {
+            min-width: 22px;
+            height: 20px;
+            border-radius: 7px;
+            background: var(--ud-yellow);
+            color: #3b2b08;
+        }
+
+        .user-dashboard-page .dash-nav-badge.exam {
+            background: #ffffff;
+            color: var(--ud-red);
+            box-shadow: none;
+        }
+
+        .user-dashboard-page .dash-main {
+            min-width: 0;
+            background: var(--ud-bg);
+        }
+
+        .user-dashboard-page .user-welcome-banner {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(118deg, #7f1d2d 0%, #b42336 58%, #8f1d2c 100%);
+            border-bottom: 4px solid var(--ud-yellow);
+        }
+
+        .user-dashboard-page .user-welcome-banner::before {
+            content: "";
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            right: 8%;
+            top: -230px;
+            border: 1px solid rgba(255, 255, 255, .14);
+            border-radius: 50%;
+            box-shadow: 0 0 0 34px rgba(255, 255, 255, .035), 0 0 0 72px rgba(255, 255, 255, .025);
+            pointer-events: none;
+        }
+
+        .user-dashboard-page .welcome-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1520px;
+            min-height: 218px;
+            margin: 0 auto;
+            padding: 36px 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .user-dashboard-page .welcome-text {
+            max-width: 760px;
+        }
+
+        .user-dashboard-page .welcome-text .section-kicker {
+            margin: 0 0 10px;
+            color: rgba(255, 255, 255, .72);
+            font-size: 10px;
+            letter-spacing: .16em;
+            font-weight: 800;
+        }
+
+        .user-dashboard-page .welcome-text h1 {
+            margin: 0 0 9px;
+            color: #ffffff;
+            font-size: clamp(25px, 3vw, 36px);
+            line-height: 1.15;
+            letter-spacing: -.035em;
+            font-weight: 800;
+        }
+
+        .user-dashboard-page .welcome-text > p:not(.section-kicker) {
+            margin: 0;
+            color: rgba(255, 255, 255, .82);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .user-dashboard-page .welcome-text > p strong {
+            color: #ffffff;
+        }
+
+        .user-dashboard-page .welcome-exam-pill {
+            margin-top: 15px;
+            background: rgba(255, 255, 255, .12);
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 9px;
+        }
+
+        .user-dashboard-page .welcome-exam-pill .count {
+            background: var(--ud-yellow);
+            color: #3b2b08;
+        }
+
+        .user-dashboard-page .welcome-avatar {
+            flex: 0 0 auto;
+            padding: 7px;
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .10);
+        }
+
+        .user-dashboard-page .welcome-avatar .big-avatar {
+            width: 94px;
+            height: 94px;
+            border: 3px solid var(--ud-yellow);
+            background: #ffffff;
+            color: var(--ud-red);
+            font-size: 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+        }
+
+        .user-dashboard-page .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            align-items: start;
+            gap: 20px;
+            width: 100%;
+            max-width: 1520px;
+            margin: 0 auto;
+            padding: 25px 30px 40px;
+        }
+
+        .user-dashboard-page .dashboard-section-intro {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 0 2px 2px;
+        }
+
+        .user-dashboard-page .dashboard-section-kicker {
+            display: block;
+            margin-bottom: 5px;
+            color: #7b2633;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .15em;
+        }
+
+        .user-dashboard-page .dashboard-section-intro h2 {
+            margin: 0;
+            color: #253247;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.025em;
+        }
+
+        .user-dashboard-page .dashboard-section-intro p {
+            margin: 5px 0 0;
+            color: #596579;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .user-dashboard-page .dashboard-role-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+            padding: 9px 13px;
+            border: 1px solid rgba(180, 35, 54, .16);
+            border-radius: 9px;
+            background: rgba(255, 255, 255, .68);
+            color: #7b2633;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .user-dashboard-page .dashboard-grid > .panel {
+            grid-column: span 6;
+            min-width: 0;
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid #e1e5eb;
+            border-radius: 15px;
+            background: var(--ud-surface);
+            box-shadow: 0 3px 13px rgba(25, 38, 55, .055);
+            transition: box-shadow .2s ease, border-color .2s ease, transform .2s ease;
+        }
+
+        .user-dashboard-page .dashboard-grid > .panel:hover {
+            border-color: #d3d9e2;
+            box-shadow: 0 9px 24px rgba(25, 38, 55, .09);
+            transform: translateY(-1px);
+        }
+
+        .user-dashboard-page #profile {
+            grid-column: span 5;
+        }
+
+        .user-dashboard-page #attendance {
+            grid-column: span 7;
+        }
+
+        .user-dashboard-page .panel-title {
+            min-height: 68px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px 19px;
+            border-bottom: 1px solid #edf0f3;
+            background: #ffffff;
+        }
+
+        .user-dashboard-page .panel-title h2 {
+            margin: 0;
+            color: #253247;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: -.015em;
+        }
+
+        .user-dashboard-page .panel-title-icon {
+            flex: 0 0 38px;
+            width: 38px;
+            height: 38px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 10px;
+            background: #fbecef;
+            color: var(--ud-red);
+            font-size: 15px;
+        }
+
+        .user-dashboard-page .panel-title-icon.exam-accent {
+            background: #fff5d6;
+            color: #946c00 !important;
+        }
+
+        .user-dashboard-page .panel-title-icon.report-accent {
+            background: #eaf0ff;
+            color: #3159a8 !important;
+        }
+
+        .user-dashboard-page .panel-counter {
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 9px;
+            letter-spacing: .06em;
+        }
+
+        .user-dashboard-page .profile-body {
+            padding: 18px 21px 21px;
+        }
+
+        .user-dashboard-page .st-profile-avatar-wrap {
+            margin: 0 0 10px;
+            padding-top: 2px;
+        }
+
+        .user-dashboard-page .st-profile-avatar {
+            width: 82px;
+            height: 82px;
+            border: 3px solid var(--ud-yellow);
+            background: linear-gradient(140deg, #b42336, #7f1d2d);
+            box-shadow: 0 5px 16px rgba(180, 35, 54, .16);
+        }
+
+        .user-dashboard-page .st-profile-actions {
+            margin-bottom: 14px;
+        }
+
+        .user-dashboard-page .st-photo-btn {
+            min-height: 34px;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border-color: #dfe4eb;
+            color: #344054;
+            font-size: 11px;
+        }
+
+        .user-dashboard-page .st-photo-btn:hover {
+            border-color: #c8aeb3;
+            background: #fff7f8;
+            color: var(--ud-red);
+        }
+
+        .user-dashboard-page .st-photo-btn.danger {
+            border-color: #f3cbd1;
+            background: #fff1f3;
+            color: #b42336;
+        }
+
+        .user-dashboard-page .profile-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 11px 0;
+            border-bottom: 1px solid #eef0f3;
+        }
+
+        .user-dashboard-page .profile-row:last-of-type {
+            border-bottom: 0;
+        }
+
+        .user-dashboard-page .profile-label {
+            flex: 0 0 42%;
+            color: #667085;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .user-dashboard-page .profile-label i {
+            width: 16px;
+            margin-right: 5px;
+            color: #a33a49;
+        }
+
+        .user-dashboard-page .profile-value {
+            min-width: 0;
+            color: #253247;
+            font-size: 12px;
+            font-weight: 650;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .user-dashboard-page .profile-value strong {
+            color: var(--ud-red);
+            letter-spacing: .02em;
+        }
+
+        .user-dashboard-page .profile-body > div[style*="display: flex"] {
+            margin-top: 17px !important;
+        }
+
+        .user-dashboard-page .btn-admin-primary,
+        .user-dashboard-page .exam-alert-btn {
+            min-height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            background: var(--ud-red);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+        }
+
+        .user-dashboard-page .btn-admin-primary:hover,
+        .user-dashboard-page .exam-alert-btn:hover {
+            background: var(--ud-red-dark);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(180, 35, 54, .18);
+        }
+
+        .user-dashboard-page .exam-alert-btn.green {
+            background: #18794e;
+        }
+
+        .user-dashboard-page .exam-alert-btn.green:hover {
+            background: #12613e;
+        }
+
+        .user-dashboard-page .exam-alert-btn.blue {
+            background: #3159a8;
+        }
+
+        .user-dashboard-page .exam-alert-btn.blue:hover {
+            background: #254887;
+        }
+
+        .user-dashboard-page .attendance-summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            padding: 18px 19px 15px;
+            background: #ffffff;
+        }
+
+        .user-dashboard-page .att-stat {
+            min-width: 0;
+            padding: 15px 10px;
+            border: 1px solid #e9edf2;
+            border-radius: 11px;
+            background: #f8fafc;
+            text-align: center;
+        }
+
+        .user-dashboard-page .att-stat strong {
+            display: block;
+            color: #26364d;
+            font-size: 25px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .user-dashboard-page .att-stat small {
+            display: block;
+            margin-top: 5px;
+            color: #667085;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .user-dashboard-page .att-list {
+            padding: 0 19px 18px;
+        }
+
+        .user-dashboard-page .att-row {
+            min-height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 9px 2px;
+            border-bottom: 1px solid #edf0f3;
+            color: #344054;
+            font-size: 11.5px;
+        }
+
+        .user-dashboard-page .att-row:last-child {
+            border-bottom: 0;
+        }
+
+        .user-dashboard-page .att-badge,
+        .user-dashboard-page .kind-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 68px;
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: capitalize;
+        }
+
+        .user-dashboard-page .att-badge.att-present,
+        .user-dashboard-page .kind-badge.kind-admission {
+            background: #e8f6ee;
+            color: #18794e;
+        }
+
+        .user-dashboard-page .att-badge.att-absent,
+        .user-dashboard-page .kind-badge.kind-contact {
+            background: #fff0f1;
+            color: #b42336;
+        }
+
+        .user-dashboard-page .att-badge:not(.att-present):not(.att-absent),
+        .user-dashboard-page .kind-badge.kind-notice {
+            background: #fff6dc;
+            color: #8a6500;
+        }
+
+        .user-dashboard-page .notice-list {
+            padding: 6px 19px 14px;
+        }
+
+        .user-dashboard-page .notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #edf0f3;
+        }
+
+        .user-dashboard-page .notice:last-child {
+            border-bottom: 0;
+        }
+
+        .user-dashboard-page .notice-file {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: #fbecef;
+            color: var(--ud-red);
+            font-size: 13px;
+        }
+
+        .user-dashboard-page .notice > div {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .user-dashboard-page .notice small {
+            color: #7a8494;
+            font-size: 10px;
+            line-height: 1.5;
+        }
+
+        .user-dashboard-page .notice small b {
+            margin-left: 5px;
+            color: #9c2a3a;
+            font-weight: 800;
+        }
+
+        .user-dashboard-page .notice p {
+            margin: 4px 0 0;
+            color: #26364d;
+            font-size: 12px;
+            line-height: 1.5;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .user-dashboard-page .live-dot {
+            flex: 0 0 8px;
+            width: 8px;
+            height: 8px;
+            margin-left: auto;
+            border-radius: 50%;
+            background: #1c9b62;
+            box-shadow: 0 0 0 4px rgba(28, 155, 98, .12);
+        }
+
+        .user-dashboard-page .report-card-tile {
+            gap: 12px;
+            padding: 13px;
+            margin-bottom: 9px;
+            border: 1px solid #e6eaf0;
+            border-radius: 11px;
+            background: #fbfcfe;
+        }
+
+        .user-dashboard-page .report-card-tile:hover {
+            border-color: #c9d4e7;
+            background: #ffffff;
+            box-shadow: 0 6px 16px rgba(30, 50, 80, .07);
+        }
+
+        .user-dashboard-page .report-card-tile-icon {
+            width: 40px;
+            height: 40px;
+            flex-basis: 40px;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .user-dashboard-page .report-card-tile-body strong {
+            color: #253247;
+            font-size: 12px;
+        }
+
+        .user-dashboard-page .report-card-tile-body small {
+            color: #7a8494;
+            font-size: 10px;
+        }
+
+        .user-dashboard-page .report-card-tile-btn {
+            border-radius: 7px;
+            background: #3159a8;
+            font-size: 10px;
+        }
+
+        .user-dashboard-page .exam-alert-card {
+            border-radius: 12px;
+            padding: 14px;
+            gap: 12px;
+        }
+
+        .user-dashboard-page .exam-alert-icon {
+            width: 40px;
+            height: 40px;
+            flex-basis: 40px;
+            font-size: 16px;
+        }
+
+        .user-dashboard-page .exam-alert-body strong {
+            font-size: 12px;
+        }
+
+        .user-dashboard-page .exam-alert-body small {
+            font-size: 10.5px;
+        }
+
+        .user-dashboard-page .dashboard-grid .admin-form {
+            display: grid;
+            gap: 13px;
+            padding: 19px 21px 21px;
+        }
+
+        .user-dashboard-page .dashboard-grid .admin-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            color: #475467;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .user-dashboard-page .dashboard-grid .admin-form input,
+        .user-dashboard-page .dashboard-grid .admin-form select,
+        .user-dashboard-page .dashboard-grid .admin-form textarea {
+            width: 100%;
+            min-height: 39px;
+            padding: 9px 11px;
+            border: 1px solid #d9dfe7;
+            border-radius: 8px;
+            outline: none;
+            background: #ffffff;
+            color: #253247;
+            font-size: 12px;
+            transition: border-color .18s ease, box-shadow .18s ease;
+        }
+
+        .user-dashboard-page .dashboard-grid .admin-form textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .user-dashboard-page .dashboard-grid .admin-form input:focus,
+        .user-dashboard-page .dashboard-grid .admin-form select:focus,
+        .user-dashboard-page .dashboard-grid .admin-form textarea:focus {
+            border-color: #b42336;
+            box-shadow: 0 0 0 3px rgba(180, 35, 54, .10);
+        }
+
+        .user-dashboard-page .form-row-2col {
+            gap: 12px;
+        }
+
+        .user-dashboard-page #leave > div[style*="padding:0 20px"] {
+            padding: 0 21px 20px !important;
+        }
+
+        .user-dashboard-page #fee > div[style*="padding:20px"] {
+            padding: 19px 21px 21px !important;
+        }
+
+        .user-dashboard-page .fee-payment-box,
+        .user-dashboard-page .fee-not-set {
+            border-radius: 12px;
+        }
+
+        .user-dashboard-page .fee-payment-title {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .user-dashboard-page .modal-container {
+            max-height: calc(100vh - 36px);
+            border: 1px solid #e3e7ed;
+            border-radius: 16px;
+        }
+
+        .user-dashboard-page .modal-header,
+        .user-dashboard-page .modal-footer {
+            background: #f8f9fb;
+        }
+
+        .user-dashboard-page .modal-header h3 {
+            color: #253247;
+        }
+
+        .user-dashboard-page .modal-close {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+        }
+
+        .user-dashboard-page .modal-close:hover {
+            background: #fff0f1;
+        }
+
+        .user-dashboard-page .site-footer {
+            margin-top: 0;
+        }
+
+        .user-dashboard-page .dash-menu-toggle {
+            width: 48px;
+            height: 48px;
+            left: 18px;
+            bottom: 18px;
+            background: var(--ud-red);
+            box-shadow: 0 7px 20px rgba(81, 16, 28, .28);
+        }
+
+        .user-dashboard-page .dash-menu-toggle:hover {
+            background: #8f1d2c;
+        }
+
+        .user-dashboard-page .dash-backdrop {
+            background: rgba(14, 24, 38, .52);
+        }
+
+        .user-dashboard-page [id] {
+            scroll-margin-top: 18px;
+        }
+
+        @media (max-width: 1200px) {
+            .user-dashboard-page .dashboard-grid {
+                gap: 16px;
+                padding: 22px 22px 34px;
+            }
+
+            .user-dashboard-page #profile,
+            .user-dashboard-page #attendance {
+                grid-column: span 6;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .user-dashboard-page .dash-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: min(286px, 86vw);
+                height: 100vh;
+                flex-basis: 286px;
+                transform: translateX(-105%);
+                z-index: 300;
+            }
+
+            .user-dashboard-page .dash-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .user-dashboard-page .dash-main {
+                width: 100%;
+            }
+
+            .user-dashboard-page .welcome-inner {
+                min-height: 195px;
+                padding: 30px 26px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .user-dashboard-page .welcome-inner {
+                min-height: auto;
+                padding: 27px 19px 29px;
+                gap: 14px;
+            }
+
+            .user-dashboard-page .welcome-text h1 {
+                font-size: 25px;
+            }
+
+            .user-dashboard-page .welcome-text > p:not(.section-kicker) {
+                font-size: 11.5px;
+            }
+
+            .user-dashboard-page .welcome-avatar {
+                padding: 4px;
+            }
+
+            .user-dashboard-page .welcome-avatar .big-avatar {
+                width: 63px;
+                height: 63px;
+                font-size: 20px;
+            }
+
+            .user-dashboard-page .dashboard-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
+                padding: 19px 13px 28px;
+            }
+
+            .user-dashboard-page .dashboard-section-intro,
+            .user-dashboard-page .dashboard-grid > .panel,
+            .user-dashboard-page #profile,
+            .user-dashboard-page #attendance {
+                grid-column: 1 / -1;
+            }
+
+            .user-dashboard-page .dashboard-section-intro {
+                align-items: flex-start;
+            }
+
+            .user-dashboard-page .dashboard-section-intro h2 {
+                font-size: 18px;
+            }
+
+            .user-dashboard-page .dashboard-section-intro p {
+                max-width: 420px;
+                font-size: 11px;
+            }
+
+            .user-dashboard-page .dashboard-role-chip {
+                padding: 7px 9px;
+                font-size: 9px;
+            }
+
+            .user-dashboard-page .panel-title {
+                min-height: 62px;
+                padding: 12px 15px;
+            }
+
+            .user-dashboard-page .profile-body {
+                padding: 16px;
+            }
+
+            .user-dashboard-page .notice-list,
+            .user-dashboard-page .att-list {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .user-dashboard-page .dashboard-role-chip {
+                display: none;
+            }
+
+            .user-dashboard-page .welcome-avatar .big-avatar {
+                width: 55px;
+                height: 55px;
+                font-size: 17px;
+            }
+
+            .user-dashboard-page .welcome-inner {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .user-dashboard-page .attendance-summary {
+                gap: 7px;
+                padding: 14px 12px 12px;
+            }
+
+            .user-dashboard-page .att-stat {
+                padding: 12px 5px;
+            }
+
+            .user-dashboard-page .att-stat strong {
+                font-size: 22px;
+            }
+
+            .user-dashboard-page .profile-row {
+                gap: 8px;
+            }
+
+            .user-dashboard-page .profile-label {
+                flex-basis: 43%;
+                font-size: 10px;
+            }
+
+            .user-dashboard-page .profile-value {
+                font-size: 11px;
+            }
+
+            .user-dashboard-page .report-card-tile {
+                gap: 9px;
+                padding: 10px;
+            }
+
+            .user-dashboard-page .report-card-tile-btn {
+                padding: 6px 8px;
+            }
+
+            .user-dashboard-page .form-row-2col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .user-dashboard-page *,
+            .user-dashboard-page *::before,
+            .user-dashboard-page *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
     </style>
 </head>
 
-<body>
+<body class="user-dashboard-page role-{{ user.role|lower }}">
 
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -1015,10 +2150,10 @@
     <header class="site-header" id="top">
         <div class="header-inner">
             <a class="brand" href="{{ url_for('home') }}">
-                <a href="{{ url_for('home') }}" class="brand-mark">
+                <span class="brand-mark">
                     <img src="{{ url_for('static', filename='images/school_logo.png') }}" alt="Logo" class="school_logo"
                         width="64" height="64">
-                </a>
+                </span>
                 <span class="brand-copy">
                     <strong>RESIDENTIAL SHANTI NIKETAN</strong>
                     <b>NAVINAGAR JAMUI</b>
@@ -1243,7 +2378,7 @@
     <div class="dash-layout">
 
         <!-- ========== ROLE-BASED SIDEBAR ========== -->
-        <aside class="dash-sidebar" id="dashSidebar" aria-label="Dashboard navigation">
+        <aside class="dash-sidebar dash-sidebar-{{ user.role|lower }}" id="dashSidebar" aria-label="Dashboard navigation">
             <div class="dash-sidebar-head">
                 <a href="{{ url_for('user_dashboard') }}" class="dash-brand">
                     <img src="{{ url_for('static', filename='images/school_logo.png') }}" alt="Logo">
@@ -1401,7 +2536,7 @@
                 </a>
                 <a href="{{ url_for('study_materials_page') }}" class="dash-nav-link"><i
                         class="fa-solid fa-folder-open"></i> Study Materials</a>
-                <a href="#profile" class="dash-nav-link"><i class="fa-solid fa-calendar-minus"></i> Leave Requests</a>
+                <a href="#leave" class="dash-nav-link"><i class="fa-solid fa-calendar-minus"></i> Leave Requests</a>
                 <a href="#notices" class="dash-nav-link"><i class="fa-solid fa-bell"></i> Notices</a>
 
                 <div class="dash-nav-group-label">Communication</div>
@@ -1567,6 +2702,15 @@
 
             <!-- Dashboard Grid -->
             <section class="wrap dashboard-grid">
+
+                <div class="dashboard-section-intro">
+                    <div>
+                        <span class="dashboard-section-kicker">ACCOUNT OVERVIEW</span>
+                        <h2>Dashboard overview</h2>
+                        <p>Access your profile, academic information and important school updates from one place.</p>
+                    </div>
+                    <span class="dashboard-role-chip"><i class="fa-solid fa-shield-halved"></i> {{ user.role|capitalize }} Portal</span>
+                </div>
 
                 <!-- PROFILE -->
                 <div class="panel" id="profile">

@@ -978,6 +978,234 @@
             transition-duration: .01ms !important;
         }
     }
+    
+
+    /* ============================================================
+       GALLERY EXPERIENCE REFRESH — RESPONSIVE / ACCESSIBLE
+       ============================================================ */
+    :root {
+        --g-coral: #b42336;
+        --g-paper: #f7f6f2;
+        --g-shadow: 0 18px 50px rgba(10, 31, 55, .09);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--g-paper); }
+    .site-header { box-shadow: 0 8px 28px rgba(10, 31, 55, .07); }
+    .gallery-hero {
+        padding: 58px 0 68px;
+        background:
+            radial-gradient(700px 420px at 78% 22%, rgba(240,180,41,.18), transparent 66%),
+            radial-gradient(650px 420px at 8% 100%, rgba(180,35,54,.22), transparent 65%),
+            linear-gradient(125deg, #071627 0%, #0b2340 54%, #173e67 100%);
+    }
+    .gallery-hero-inner {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
+        align-items: center;
+        gap: clamp(28px, 5vw, 68px);
+    }
+    .gallery-hero-copy { min-width: 0; }
+    .g-crumbs { margin-bottom: 22px; }
+    .g-badge { margin-bottom: 16px; }
+    .gallery-hero h1 { max-width: 650px; font-size: clamp(2.45rem, 5.2vw, 4.15rem); }
+    .gallery-hero p { max-width: 570px; margin-bottom: 26px; }
+    .g-hero-meta { gap: 10px; }
+    .g-meta-chip { padding: 10px 14px; border-radius: 12px; }
+    .btn-back-home { margin-left: 0; padding: 11px 16px; border-radius: 12px; }
+
+    .gallery-hero-showcase {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.15fr .85fr;
+        grid-template-rows: minmax(115px, 1fr) minmax(115px, 1fr);
+        gap: 14px;
+        min-height: 330px;
+        padding: 14px;
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 26px;
+        background: rgba(255,255,255,.075);
+        box-shadow: 0 26px 70px rgba(0,0,0,.24);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        transform: rotate(1deg);
+    }
+    .gallery-showcase-photo {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+        border-radius: 17px;
+        background: linear-gradient(145deg, #234d75, #102943);
+        box-shadow: 0 12px 28px rgba(0,0,0,.18);
+    }
+    .gallery-showcase-photo:first-child { grid-row: 1 / 3; }
+    .gallery-showcase-photo img {
+        width: 100%; height: 100%; min-height: 100%; object-fit: cover; display: block;
+        transition: transform .7s cubic-bezier(.2,.7,.3,1);
+    }
+    .gallery-showcase-photo:hover img { transform: scale(1.07); }
+    .gallery-showcase-photo::after {
+        content: ''; position: absolute; inset: 35% 0 0;
+        background: linear-gradient(transparent, rgba(3,12,24,.62)); pointer-events: none;
+    }
+    .gallery-showcase-label {
+        position: absolute; z-index: 1; left: 14px; right: 12px; bottom: 13px;
+        color: #fff; font-size: 11px; line-height: 1.35; font-weight: 800;
+        letter-spacing: .04em; text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    }
+    .gallery-showcase-photo.is-placeholder {
+        display: grid; place-items: center; color: rgba(255,255,255,.8);
+        background: radial-gradient(circle at 30% 25%, rgba(240,180,41,.25), transparent 45%), linear-gradient(145deg,#234d75,#102943);
+    }
+    .gallery-showcase-photo.is-placeholder i { font-size: clamp(34px, 5vw, 62px); color: var(--g-gold-2); }
+    .gallery-showcase-note {
+        position: absolute; right: -14px; bottom: -16px; z-index: 2;
+        padding: 11px 15px; border-radius: 13px; color: #0b2340;
+        background: linear-gradient(135deg,#ffe9a8,#f0b429);
+        font-size: 11px; font-weight: 800; letter-spacing: .04em;
+        box-shadow: 0 12px 28px rgba(0,0,0,.22);
+    }
+
+    .gallery-page-content { padding-top: 48px; }
+    .gallery-section-heading {
+        display: flex; align-items: end; justify-content: space-between; gap: 20px;
+        margin: 0 0 19px;
+    }
+    .gallery-section-heading .eyebrow {
+        display: block; margin-bottom: 7px; color: var(--g-coral);
+        text-transform: uppercase; letter-spacing: .15em; font-size: 10px; font-weight: 800;
+    }
+    .gallery-section-heading h2 {
+        margin: 0; color: var(--g-navy); font-size: clamp(22px,3vw,30px);
+        font-weight: 800; letter-spacing: -.04em;
+    }
+    .gallery-section-heading p { margin: 6px 0 0; color: var(--g-muted); font-size: 13px; }
+    .gallery-toolbar {
+        display: grid; grid-template-columns: 1fr; gap: 16px;
+        margin-bottom: 24px; padding: 18px; border-radius: 18px;
+        border: 1px solid #e8e6df; box-shadow: 0 10px 32px rgba(15,31,51,.045);
+    }
+    .gallery-toolbar-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .gallery-controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .gallery-search {
+        display: flex; align-items: center; gap: 9px; min-width: min(270px, 100%);
+        padding: 0 12px; height: 42px; border: 1px solid #e1e6ed; border-radius: 11px;
+        background: #fbfcfe; color: #64748b;
+    }
+    .gallery-search:focus-within { border-color: #8ba7c5; box-shadow: 0 0 0 3px rgba(23,64,110,.08); }
+    .gallery-search input {
+        width: 100%; min-width: 0; border: 0; outline: 0; background: transparent;
+        color: var(--g-ink); font: 600 12.5px 'DM Sans',sans-serif;
+    }
+    .gallery-search input::placeholder { color: #94a3b8; }
+    .gallery-clear-search {
+        border: 0; background: transparent; color: #94a3b8; cursor: pointer;
+        padding: 4px; border-radius: 6px; display: none;
+    }
+    .gallery-clear-search.visible { display: inline-flex; }
+    .gallery-sort {
+        height: 42px; padding: 0 34px 0 12px; border: 1px solid #e1e6ed;
+        border-radius: 11px; background: #fff; color: #475569;
+        font: 700 12px 'DM Sans',sans-serif; cursor: pointer;
+    }
+    .gallery-filters { gap: 8px; }
+    .gallery-chip { min-height: 39px; padding: 9px 13px; font-size: 12px; }
+    .gallery-chip.active { background: linear-gradient(135deg,#b42336,#8f1d2b); box-shadow: 0 8px 18px rgba(180,35,54,.2); }
+    .gallery-chip.active i { color: #ffe9a8; }
+    .gallery-result { margin-left: auto; font-size: 12px; }
+    .gallery-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 18px;
+        grid-auto-flow: dense;
+    }
+    .gallery-card {
+        aspect-ratio: 4 / 3; border-radius: 17px; cursor: zoom-in;
+        opacity: 1; transform: none; transition: box-shadow .3s ease, transform .3s ease;
+    }
+    .gallery-card.is-visible { animation: gCardIn .42s ease both; animation-delay: var(--delay,0ms); }
+    .gallery-card-featured { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; min-height: 320px; }
+    .gallery-card img { transition: transform .75s cubic-bezier(.2,.7,.3,1), filter .45s ease; }
+    .gallery-card:hover img { filter: saturate(1.08); }
+    .card-overlay { opacity: 1; transform: none; padding: 19px; background: linear-gradient(to top,rgba(4,14,28,.88),rgba(4,14,28,.18) 48%,transparent 78%); }
+    .card-overlay h3 { font-size: 14px; }
+    .card-tag { margin-bottom: 7px; padding: 4px 9px; font-size: 9px; }
+    .card-zoom { opacity: .92; transform: none; width: 40px; height: 40px; }
+    .gallery-card:hover .card-zoom { transform: scale(1.08); background: rgba(255,255,255,.24); }
+    .gallery-card:focus-visible { outline: 3px solid var(--g-gold); outline-offset: 4px; }
+    .gallery-card.is-hidden { display: none; }
+    .gallery-empty { background: #fff; border-color: #d9e0e8; }
+    .gallery-empty button {
+        margin-top: 17px; padding: 10px 15px; border: 0; border-radius: 10px;
+        color: #fff; background: var(--g-navy); font: 700 12px 'DM Sans',sans-serif; cursor: pointer;
+    }
+    .mobile-menu-backdrop {
+        position: fixed; inset: 0; z-index: 1900; border: 0; padding: 0;
+        background: rgba(5,18,32,.48); opacity: 0; transition: opacity .28s ease;
+    }
+    .mobile-menu-backdrop.open { opacity: 1; }
+    .mobile-menu { z-index: 2001; }
+    body.gallery-menu-open { overflow: hidden; }
+    .lightbox { z-index: 2500; }
+    .lightbox-download {
+        display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+        color: #0b2340; background: linear-gradient(135deg,#ffe9a8,#f0b429);
+        padding: 9px 14px; border-radius: 10px; text-decoration: none;
+        font-size: 11px; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,.18);
+    }
+    .lightbox-download:hover { transform: translateY(-2px); }
+    .lb-btn:focus-visible, .gallery-search:focus-within, .gallery-sort:focus-visible,
+    .gallery-empty button:focus-visible, .lightbox-download:focus-visible {
+        outline: 3px solid var(--g-gold); outline-offset: 3px;
+    }
+
+    @media (max-width: 980px) {
+        .gallery-hero-inner { grid-template-columns: 1fr; }
+        .gallery-hero-showcase { max-width: 640px; width: 100%; min-height: 260px; margin: 4px auto 8px; }
+        .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        .gallery-card-featured { min-height: 280px; }
+    }
+    @media (max-width: 640px) {
+        .gallery-hero { padding: 42px 0 52px; }
+        .gallery-hero-inner { gap: 26px; }
+        .gallery-hero-showcase { min-height: 205px; gap: 8px; padding: 9px; border-radius: 19px; }
+        .gallery-showcase-photo { border-radius: 12px; }
+        .gallery-showcase-label { left: 9px; bottom: 9px; font-size: 9px; }
+        .gallery-showcase-note { right: -4px; bottom: -10px; padding: 8px 10px; font-size: 9px; }
+        .gallery-page-content { padding: 30px 15px 62px; }
+        .gallery-section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
+        .gallery-toolbar { padding: 13px; gap: 13px; }
+        .gallery-toolbar-top { align-items: stretch; }
+        .gallery-controls { width: 100%; }
+        .gallery-search { flex: 1 1 100%; min-width: 0; }
+        .gallery-sort { width: 100%; }
+        .gallery-filters { width: 100%; }
+        .gallery-chip { flex: 0 0 auto; }
+        .gallery-result { margin-left: 0; }
+        .gallery-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+        .gallery-card { aspect-ratio: 1 / 1.08; border-radius: 13px; }
+        .gallery-card-featured { grid-column: span 2; grid-row: span 1; aspect-ratio: 1.55 / 1; min-height: 0; }
+        .card-overlay { padding: 11px; }
+        .card-overlay h3 { font-size: 11.5px; }
+        .card-tag { font-size: 8px; padding: 3px 7px; }
+        .card-zoom { width: 32px; height: 32px; top: 9px; right: 9px; font-size: 11px; }
+        .lightbox { padding: 12px; }
+        .lb-prev { left: 8px; }
+        .lb-next { right: 8px; }
+        .lightbox-figure { width: 100%; max-width: 100%; }
+    }
+    @media (max-width: 380px) {
+        .gallery-grid { grid-template-columns: 1fr; }
+        .gallery-card, .gallery-card-featured { grid-column: span 1; aspect-ratio: 1.28 / 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .gallery-hero-showcase, .gallery-showcase-photo img { transform: none !important; }
+        .gallery-card.is-visible { animation: none; }
+    }
+
     </style>
 </head>
 
@@ -1029,7 +1257,7 @@
                 </a>
                 {% endif %}
 
-                <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+                <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-controls="mobileMenu" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
             </div>
@@ -1037,7 +1265,8 @@
     </header>
 
     <!-- MOBILE MENU -->
-    <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-backdrop" id="mobileMenuBackdrop" type="button" aria-label="Close navigation" hidden></button>
+    <div class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true" inert>
         <button class="menu-close" id="menuClose" aria-label="Close menu">
             <i class="fa-solid fa-xmark"></i>
         </button>
@@ -1059,108 +1288,155 @@
         <!-- HERO -->
         <section class="gallery-hero">
             <div class="gallery-hero-inner">
+                <div class="gallery-hero-copy">
+                    <nav class="g-crumbs" aria-label="Breadcrumb">
+                        <a href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> Home</a>
+                        <i class="fa-solid fa-chevron-right sep"></i>
+                        <span>Gallery</span>
+                    </nav>
 
-                <nav class="g-crumbs" aria-label="Breadcrumb">
-                    <a href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> Home</a>
-                    <i class="fa-solid fa-chevron-right sep"></i>
-                    <span>Gallery</span>
-                </nav>
-
-                <div class="g-badge">
-                    <i class="fa-regular fa-images"></i> Photo Album
-                </div>
-
-                <h1>Our <span class="grad-text">Gallery</span></h1>
-
-                <p>
-                    Explore memories, events and life at Residential Shanti Niketan —
-                    every frame tells a story of learning, joy and togetherness.
-                </p>
-
-                <div class="g-hero-meta">
-                    <div class="g-meta-chip">
-                        <i class="fa-regular fa-image"></i>
-                        <strong id="totalPhotos">{{ images|length }}</strong> Photos
+                    <div class="g-badge">
+                        <i class="fa-regular fa-images"></i> SCHOOL LIFE • IN FOCUS
                     </div>
 
-                    <div class="g-meta-chip">
-                        <i class="fa-solid fa-layer-group"></i>
-                        <strong id="totalCategories">0</strong> Categories
-                    </div>
+                    <h1>Every Moment Has <span class="grad-text">A Story.</span></h1>
+                    <p>
+                        Explore the moments that make school life memorable —
+                        learning, creativity, celebrations, teamwork and togetherness at Residential Shanti Niketan.
+                    </p>
 
-                    <a href="{{ url_for('home') }}" class="btn-back-home">
-                        <i class="fa-solid fa-arrow-left"></i> Back to Home
-                    </a>
+                    <div class="g-hero-meta">
+                        <div class="g-meta-chip">
+                            <i class="fa-regular fa-image"></i>
+                            <strong id="totalPhotos">{{ images|length }}</strong> Photos
+                        </div>
+                        <div class="g-meta-chip">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <strong id="totalCategories">0</strong> Categories
+                        </div>
+                        <a href="{{ url_for('home') }}" class="btn-back-home">
+                            <i class="fa-solid fa-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
                 </div>
 
+                <div class="gallery-hero-showcase" aria-label="Highlights from the school gallery">
+                    {% for img in images[:3] %}
+                    <div class="gallery-showcase-photo">
+                        <img src="{{ url_for('static', filename='images/' + img.image_url) }}"
+                             onerror="this.onerror=null;this.src='{{ img.image_url }}';"
+                             alt="{{ img.title }}" {% if not loop.first %}loading="lazy"{% endif %}>
+                        <span class="gallery-showcase-label">{{ img.title }}</span>
+                    </div>
+                    {% endfor %}
+                    {% if images|length == 0 %}
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-camera-retro"></i>
+                        <span class="gallery-showcase-label">Memories begin here</span>
+                    </div>
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span class="gallery-showcase-label">Learning • Growing • Achieving</span>
+                    </div>
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-people-group"></i>
+                        <span class="gallery-showcase-label">A school community</span>
+                    </div>
+                    {% elif images|length == 1 %}
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-star"></i>
+                        <span class="gallery-showcase-label">Little moments, lasting memories</span>
+                    </div>
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span class="gallery-showcase-label">A journey of learning</span>
+                    </div>
+                    {% elif images|length == 2 %}
+                    <div class="gallery-showcase-photo is-placeholder">
+                        <i class="fa-solid fa-heart"></i>
+                        <span class="gallery-showcase-label">Moments to remember</span>
+                    </div>
+                    {% endif %}
+                    <span class="gallery-showcase-note"><i class="fa-solid fa-sparkles"></i> Moments that matter</span>
+                </div>
             </div>
         </section>
 
         <!-- GALLERY -->
-        <section class="gallery-page-content">
-
-            <div class="gallery-toolbar">
-                <div class="gallery-filters" role="group" aria-label="Gallery filters">
-
-                    <button class="gallery-chip active" data-filter="all">
-                        <i class="fa-solid fa-border-all"></i>
-                        All <span class="chip-count">0</span>
-                    </button>
-
-                    <button class="gallery-chip" data-filter="campus">
-                        <i class="fa-solid fa-school"></i>
-                        Campus <span class="chip-count">0</span>
-                    </button>
-
-                    <button class="gallery-chip" data-filter="events">
-                        <i class="fa-solid fa-calendar-star"></i>
-                        Events <span class="chip-count">0</span>
-                    </button>
-
-                    <button class="gallery-chip" data-filter="faculty">
-                        <i class="fa-solid fa-chalkboard-user"></i>
-                        Faculty <span class="chip-count">0</span>
-                    </button>
-
-                    <button class="gallery-chip" data-filter="sports">
-                        <i class="fa-solid fa-futbol"></i>
-                        Sports <span class="chip-count">0</span>
-                    </button>
-
-                    <button class="gallery-chip" data-filter="activities">
-                        <i class="fa-solid fa-palette"></i>
-                        Activities <span class="chip-count">0</span>
-                    </button>
-
-                </div>
-
-                <div class="gallery-result">
-                    <i class="fa-solid fa-eye"></i>
-                    Showing <strong id="visibleCount">0</strong> photos
+        <section class="gallery-page-content" aria-labelledby="gallerySectionTitle">
+            <div class="gallery-section-heading">
+                <div>
+                    <span class="eyebrow">Explore the album</span>
+                    <h2 id="gallerySectionTitle">A Window Into Our School</h2>
+                    <p>Browse photographs by category, or search for a particular moment.</p>
                 </div>
             </div>
 
-            <div class="gallery-grid" id="galleryGrid">
+            <div class="gallery-toolbar">
+                <div class="gallery-toolbar-top">
+                    <div class="gallery-controls">
+                        <label class="gallery-search" for="gallerySearch">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="gallerySearch" placeholder="Search photos or categories..." autocomplete="off">
+                            <button type="button" class="gallery-clear-search" id="clearGallerySearch" aria-label="Clear search">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </label>
+                        <select class="gallery-sort" id="gallerySort" aria-label="Sort gallery photos">
+                            <option value="featured">Featured order</option>
+                            <option value="title-asc">Title: A to Z</option>
+                            <option value="title-desc">Title: Z to A</option>
+                        </select>
+                    </div>
+                    <div class="gallery-result" aria-live="polite">
+                        <i class="fa-solid fa-eye"></i>
+                        Showing <strong id="visibleCount">0</strong> of <strong>{{ images|length }}</strong> photos
+                    </div>
+                </div>
+
+                <div class="gallery-filters" id="galleryFilters" role="group" aria-label="Filter gallery by category">
+                    <button class="gallery-chip active" type="button" data-filter="all" aria-pressed="true">
+                        <i class="fa-solid fa-border-all"></i>
+                        All <span class="chip-count">{{ images|length }}</span>
+                    </button>
+                    {% set gallery_categories = images|map(attribute='category')|select|unique|list %}
+                    {% for category in gallery_categories %}
+                    <button class="gallery-chip" type="button" data-filter="{{ category|lower|trim }}" aria-pressed="false">
+                        {% if category|lower in ['campus', 'school'] %}
+                        <i class="fa-solid fa-school"></i>
+                        {% elif category|lower in ['event', 'events'] %}
+                        <i class="fa-solid fa-calendar-days"></i>
+                        {% elif category|lower in ['faculty', 'staff', 'teachers'] %}
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        {% elif category|lower in ['sports', 'games'] %}
+                        <i class="fa-solid fa-futbol"></i>
+                        {% elif category|lower in ['activities', 'activity', 'arts', 'art'] %}
+                        <i class="fa-solid fa-palette"></i>
+                        {% else %}
+                        <i class="fa-solid fa-folder-open"></i>
+                        {% endif %}
+                        {{ category }} <span class="chip-count">0</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid" aria-live="polite">
                 {% for img in images %}
-                <article class="gallery-card"
-                         data-category="{{ img.category }}"
-                         data-title="{{ img.title }}"
+                <article class="gallery-card{% if loop.first %} gallery-card-featured{% endif %}"
+                         data-category="{{ img.category|default('other', true)|lower|trim }}"
+                         data-title="{{ img.title|default('', true)|e }}"
+                         data-original-index="{{ loop.index0 }}"
                          tabindex="0"
                          role="button"
                          aria-label="View {{ img.title }}">
-
                     <img src="{{ url_for('static', filename='images/' + img.image_url) }}"
                          onerror="this.onerror=null;this.src='{{ img.image_url }}';"
-                         alt="{{ img.title }}"
-                         loading="lazy">
-
-                    <span class="card-shine"></span>
-
+                         alt="{{ img.title }}" loading="lazy">
+                    <span class="card-shine" aria-hidden="true"></span>
                     <div class="card-overlay">
-                        <span class="card-zoom">
-                            <i class="fa-solid fa-expand"></i>
-                        </span>
-                        <span class="card-tag">{{ img.category | capitalize }}</span>
+                        <span class="card-zoom" aria-hidden="true"><i class="fa-solid fa-expand"></i></span>
+                        <span class="card-tag">{{ img.category|default('Gallery', true) }}</span>
                         <h3>{{ img.title }}</h3>
                     </div>
                 </article>
@@ -1168,14 +1444,13 @@
             </div>
 
             <div class="gallery-empty" id="galleryEmpty" hidden>
-                <div class="empty-icon">
-                    <i class="fa-regular fa-images"></i>
-                </div>
+                <div class="empty-icon"><i class="fa-regular fa-images"></i></div>
                 <h3 id="emptyTitle">No Photos Yet</h3>
-                <p id="emptyText">Admin will add photos soon.</p>
+                <p id="emptyText">New school memories will appear here soon.</p>
+                <button type="button" id="resetGalleryFilters">Show all photos</button>
             </div>
-
         </section>
+
     </main>
 
     <!-- LIGHTBOX -->
@@ -1202,351 +1477,322 @@
             <figcaption class="lightbox-caption">
                 <h3 id="lightboxTitle"></h3>
                 <span id="lightboxCat"></span>
+                <a class="lightbox-download" id="lightboxDownload" href="#" download>
+                    <i class="fa-solid fa-download"></i> Download photo
+                </a>
             </figcaption>
         </figure>
     </div>
 
     <script>
-    /* ============================================================
-       MOBILE MENU
-       ============================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+        'use strict';
 
-    const menuToggle = document.getElementById('menuToggle');
-    const mobileMenu = document.getElementById('mobileMenu');
-    const menuClose = document.getElementById('menuClose');
+        /* ---------------- MOBILE NAVIGATION ---------------- */
+        const menuToggle = document.getElementById('menuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuClose = document.getElementById('menuClose');
+        const menuBackdrop = document.getElementById('mobileMenuBackdrop');
+        let menuReturnFocus = null;
 
-    if (menuToggle && mobileMenu) {
-        menuToggle.addEventListener('click', () => {
+        function openMobileMenu() {
+            if (!mobileMenu || !menuBackdrop || !menuToggle) return;
+            menuReturnFocus = document.activeElement;
             mobileMenu.classList.add('open');
-        });
-    }
+            mobileMenu.removeAttribute('inert');
+            mobileMenu.setAttribute('aria-hidden', 'false');
+            menuToggle.setAttribute('aria-expanded', 'true');
+            menuToggle.setAttribute('aria-label', 'Close menu');
+            menuBackdrop.hidden = false;
+            requestAnimationFrame(() => menuBackdrop.classList.add('open'));
+            document.body.classList.add('gallery-menu-open');
+            if (menuClose) menuClose.focus();
+        }
 
-    if (menuClose && mobileMenu) {
-        menuClose.addEventListener('click', () => {
+        function closeMobileMenu(restoreFocus = true) {
+            if (!mobileMenu || !menuBackdrop || !menuToggle) return;
             mobileMenu.classList.remove('open');
+            mobileMenu.setAttribute('inert', '');
+            mobileMenu.setAttribute('aria-hidden', 'true');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.setAttribute('aria-label', 'Open menu');
+            menuBackdrop.classList.remove('open');
+            window.setTimeout(() => { menuBackdrop.hidden = true; }, 280);
+            document.body.classList.remove('gallery-menu-open');
+            if (restoreFocus && menuReturnFocus && typeof menuReturnFocus.focus === 'function') {
+                menuReturnFocus.focus();
+            }
+        }
+
+        if (menuToggle) menuToggle.addEventListener('click', () => {
+            menuToggle.getAttribute('aria-expanded') === 'true' ? closeMobileMenu() : openMobileMenu();
         });
-    }
+        if (menuClose) menuClose.addEventListener('click', () => closeMobileMenu());
+        if (menuBackdrop) menuBackdrop.addEventListener('click', () => closeMobileMenu());
+        if (mobileMenu) mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => closeMobileMenu(false));
+        });
 
-    /* ============================================================
-       GALLERY FILTERS AND LIGHTBOX
-       ============================================================ */
-
-    (function () {
-        "use strict";
-
+        /* ---------------- GALLERY DATA / FILTERS ---------------- */
         const grid = document.getElementById('galleryGrid');
-
-        if (!grid) return;
-
-        const cards = Array.from(grid.querySelectorAll('.gallery-card'));
+        const cards = grid ? Array.from(grid.querySelectorAll('.gallery-card')) : [];
         const chips = Array.from(document.querySelectorAll('.gallery-chip'));
-
         const visibleCount = document.getElementById('visibleCount');
+        const totalCategories = document.getElementById('totalCategories');
+        const searchInput = document.getElementById('gallerySearch');
+        const clearSearch = document.getElementById('clearGallerySearch');
+        const sortSelect = document.getElementById('gallerySort');
         const emptyBox = document.getElementById('galleryEmpty');
         const emptyTitle = document.getElementById('emptyTitle');
         const emptyText = document.getElementById('emptyText');
-        const totalCat = document.getElementById('totalCategories');
+        const resetFilters = document.getElementById('resetGalleryFilters');
+        const normalize = value => (value || '').toString().trim().toLocaleLowerCase();
 
-        /* ---------------- COUNTS ---------------- */
-
-        const counts = { all: cards.length };
-
+        const originalCards = [...cards].sort((a, b) =>
+            Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex)
+        );
+        const categoryCounts = new Map();
         cards.forEach(card => {
-            const key = (card.dataset.category || 'other').toLowerCase();
-            counts[key] = (counts[key] || 0) + 1;
+            const key = normalize(card.dataset.category) || 'other';
+            categoryCounts.set(key, (categoryCounts.get(key) || 0) + 1);
         });
 
         chips.forEach(chip => {
-            const badge = chip.querySelector('.chip-count');
-
-            if (badge) {
-                badge.textContent = counts[chip.dataset.filter] || 0;
-            }
+            const key = normalize(chip.dataset.filter);
+            const count = chip.querySelector('.chip-count');
+            if (count) count.textContent = key === 'all' ? cards.length : (categoryCounts.get(key) || 0);
         });
-
-        if (totalCat) {
-            totalCat.textContent = Object.keys(counts)
-                .filter(key => key !== 'all').length;
-        }
-
-        /* ---------------- FILTERING ---------------- */
+        if (totalCategories) totalCategories.textContent = categoryCounts.size;
 
         let activeFilter = 'all';
+        let activeSearch = '';
+        let activeSort = 'featured';
 
-        function applyFilter(filter) {
-            activeFilter = filter;
+        function updateClearButton() {
+            if (clearSearch) clearSearch.classList.toggle('visible', Boolean(activeSearch));
+        }
 
-            chips.forEach(chip => {
-                chip.classList.toggle(
-                    'active',
-                    chip.dataset.filter === filter
-                );
+        function applyGalleryView() {
+            const matching = cards.filter(card => {
+                const category = normalize(card.dataset.category) || 'other';
+                const title = normalize(card.dataset.title);
+                const imageAlt = normalize(card.querySelector('img')?.alt);
+                const categoryMatch = activeFilter === 'all' || category === activeFilter;
+                const searchMatch = !activeSearch || `${title} ${category} ${imageAlt}`.includes(activeSearch);
+                return categoryMatch && searchMatch;
             });
+
+            let ordered = [...matching];
+            if (activeSort === 'title-asc') {
+                ordered.sort((a, b) => normalize(a.dataset.title).localeCompare(normalize(b.dataset.title)));
+            } else if (activeSort === 'title-desc') {
+                ordered.sort((a, b) => normalize(b.dataset.title).localeCompare(normalize(a.dataset.title)));
+            } else {
+                ordered.sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex));
+            }
+
+            if (grid) {
+                ordered.forEach(card => grid.appendChild(card));
+                cards.filter(card => !matching.includes(card)).forEach(card => grid.appendChild(card));
+            }
+
+            cards.forEach(card => card.classList.remove('gallery-card-featured'));
+            if (ordered[0]) ordered[0].classList.add('gallery-card-featured');
 
             cards.forEach(card => {
-                const category = (card.dataset.category || '').toLowerCase();
-
-                const show = (
-                    filter === 'all' ||
-                    category === filter
-                );
-
-                card.classList.toggle('is-hidden', !show);
+                const isShown = matching.includes(card);
+                card.classList.toggle('is-hidden', !isShown);
                 card.classList.remove('is-visible');
+                card.setAttribute('aria-hidden', isShown ? 'false' : 'true');
+                card.tabIndex = isShown ? 0 : -1;
             });
 
-            const visible = cards.filter(card =>
-                !card.classList.contains('is-hidden')
-            );
+            chips.forEach(chip => {
+                const selected = normalize(chip.dataset.filter) === activeFilter;
+                chip.classList.toggle('active', selected);
+                chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
 
-            if (visibleCount) {
-                visibleCount.textContent = visible.length;
+            if (visibleCount) visibleCount.textContent = matching.length;
+            if (emptyBox) emptyBox.hidden = matching.length !== 0;
+            if (emptyTitle) {
+                emptyTitle.textContent = cards.length === 0 ? 'Your Gallery Is Getting Ready' : 'No Matching Photos';
+            }
+            if (emptyText) {
+                emptyText.textContent = cards.length === 0
+                    ? 'New school memories will appear here soon.'
+                    : 'Try another category or change your search to discover more moments.';
             }
 
-            /* EMPTY STATE */
-
-            if (visible.length === 0) {
-                if (emptyBox) emptyBox.hidden = false;
-
-                if (emptyTitle) {
-                    emptyTitle.textContent = cards.length === 0
-                        ? 'No Photos Yet'
-                        : 'No Photos in this Category';
-                }
-
-                if (emptyText) {
-                    emptyText.textContent = cards.length === 0
-                        ? 'Admin will add photos soon.'
-                        : 'Try a different filter or check back soon.';
-                }
-            } else if (emptyBox) {
-                emptyBox.hidden = true;
-            }
-
-            /* STAGGERED REVEAL */
-
+            updateClearButton();
             requestAnimationFrame(() => {
-                visible.forEach((card, index) => {
-                    card.style.setProperty(
-                        '--delay',
-                        Math.min(index, 14) * 50 + 'ms'
-                    );
-
+                ordered.forEach((card, index) => {
+                    card.style.setProperty('--delay', `${Math.min(index, 10) * 35}ms`);
                     card.classList.add('is-visible');
                 });
             });
         }
 
-        chips.forEach(chip => {
-            chip.addEventListener('click', () => {
-                if (chip.dataset.filter !== activeFilter) {
-                    applyFilter(chip.dataset.filter);
-                }
-            });
+        chips.forEach(chip => chip.addEventListener('click', () => {
+            activeFilter = normalize(chip.dataset.filter) || 'all';
+            applyGalleryView();
+        }));
+
+        if (searchInput) searchInput.addEventListener('input', () => {
+            activeSearch = normalize(searchInput.value);
+            applyGalleryView();
+        });
+        if (clearSearch) clearSearch.addEventListener('click', () => {
+            if (searchInput) {
+                searchInput.value = '';
+                activeSearch = '';
+                applyGalleryView();
+                searchInput.focus();
+            }
+        });
+        if (sortSelect) sortSelect.addEventListener('change', () => {
+            activeSort = sortSelect.value;
+            applyGalleryView();
+        });
+        if (resetFilters) resetFilters.addEventListener('click', () => {
+            activeFilter = 'all';
+            activeSearch = '';
+            activeSort = 'featured';
+            if (searchInput) searchInput.value = '';
+            if (sortSelect) sortSelect.value = 'featured';
+            applyGalleryView();
         });
 
         /* ---------------- LIGHTBOX ---------------- */
-
         const lightbox = document.getElementById('lightbox');
-        const lbImg = document.getElementById('lightboxImg');
-        const lbCounter = document.getElementById('lightboxCounter');
-        const lbTitle = document.getElementById('lightboxTitle');
-        const lbCat = document.getElementById('lightboxCat');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCounter = document.getElementById('lightboxCounter');
+        const lightboxTitle = document.getElementById('lightboxTitle');
+        const lightboxCategory = document.getElementById('lightboxCat');
+        const lightboxDownload = document.getElementById('lightboxDownload');
+        const closeButton = document.getElementById('lightboxClose');
+        const prevButton = document.getElementById('lightboxPrev');
+        const nextButton = document.getElementById('lightboxNext');
+        let lightboxCards = [];
+        let lightboxIndex = 0;
+        let lightboxReturnFocus = null;
+        let touchStartX = 0;
+        let touchStartY = 0;
 
-        let lbList = [];
-        let lbIndex = 0;
+        function renderLightbox() {
+            const card = lightboxCards[lightboxIndex];
+            const image = card?.querySelector('img');
+            if (!image || !lightboxImg) return;
+
+            lightboxImg.style.animation = 'none';
+            void lightboxImg.offsetWidth;
+            lightboxImg.style.animation = '';
+            lightboxImg.src = image.currentSrc || image.src;
+            lightboxImg.alt = image.alt || card.dataset.title || 'School gallery photograph';
+            if (lightboxTitle) lightboxTitle.textContent = card.dataset.title || image.alt || 'School photograph';
+            if (lightboxCategory) lightboxCategory.textContent = card.dataset.category || 'Gallery';
+            if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${lightboxCards.length}`;
+            if (lightboxDownload) {
+                const imageUrl = image.currentSrc || image.src;
+                lightboxDownload.href = imageUrl;
+                let extension = 'jpg';
+                try {
+                    const pathname = new URL(imageUrl, document.baseURI).pathname;
+                    const match = pathname.match(/\.([a-z0-9]{2,5})$/i);
+                    if (match) extension = match[1].toLowerCase();
+                } catch (_) { /* Keep the safe .jpg fallback. */ }
+                lightboxDownload.setAttribute('download', (card.dataset.title || 'school-photo').replace(/[^a-z0-9-_]+/gi, '-').toLowerCase() + '.' + extension);
+            }
+
+            [lightboxIndex + 1, lightboxIndex - 1].forEach(index => {
+                const neighbour = lightboxCards[(index + lightboxCards.length) % lightboxCards.length];
+                const neighbourImg = neighbour?.querySelector('img');
+                if (neighbourImg) {
+                    const preload = new Image();
+                    preload.src = neighbourImg.currentSrc || neighbourImg.src;
+                }
+            });
+        }
 
         function openLightbox(card) {
             if (!lightbox) return;
-
-            lbList = cards.filter(card =>
-                !card.classList.contains('is-hidden')
-            );
-
-            lbIndex = lbList.indexOf(card);
-
-            if (lbIndex < 0) lbIndex = 0;
-
+            lightboxCards = grid
+                ? Array.from(grid.querySelectorAll('.gallery-card:not(.is-hidden)'))
+                : cards.filter(item => !item.classList.contains('is-hidden'));
+            lightboxIndex = lightboxCards.indexOf(card);
+            if (lightboxIndex < 0 || !lightboxCards.length) return;
+            lightboxReturnFocus = document.activeElement;
             renderLightbox();
-
             lightbox.classList.add('active');
+            lightbox.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
-        }
-
-        function renderLightbox() {
-            const card = lbList[lbIndex];
-
-            if (!card || !lbImg) return;
-
-            const img = card.querySelector('img');
-
-            if (!img) return;
-
-            /* Restart fade animation */
-
-            lbImg.style.animation = 'none';
-            void lbImg.offsetWidth;
-            lbImg.style.animation = '';
-
-            lbImg.src = img.currentSrc || img.src;
-            lbImg.alt = img.alt || '';
-
-            if (lbTitle) {
-                lbTitle.textContent = card.dataset.title || img.alt || '';
-            }
-
-            if (lbCat) {
-                lbCat.textContent = card.dataset.category || '';
-            }
-
-            if (lbCounter) {
-                lbCounter.textContent =
-                    (lbIndex + 1) + ' / ' + lbList.length;
-            }
-
-            /* PRELOAD NEIGHBOURING IMAGES */
-
-            [lbIndex + 1, lbIndex - 1].forEach(index => {
-                const next = lbList[
-                    (index + lbList.length) % lbList.length
-                ];
-
-                if (next) {
-                    const pre = new Image();
-                    pre.src = next.querySelector('img').src;
-                }
-            });
+            if (closeButton) closeButton.focus();
         }
 
         function closeLightbox() {
             if (!lightbox) return;
-
             lightbox.classList.remove('active');
+            lightbox.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
+            if (lightboxReturnFocus && typeof lightboxReturnFocus.focus === 'function') lightboxReturnFocus.focus();
         }
 
-        function goPrev() {
-            if (!lbList.length) return;
-
-            lbIndex = (
-                lbIndex - 1 + lbList.length
-            ) % lbList.length;
-
+        function moveLightbox(step) {
+            if (!lightboxCards.length) return;
+            lightboxIndex = (lightboxIndex + step + lightboxCards.length) % lightboxCards.length;
             renderLightbox();
         }
-
-        function goNext() {
-            if (!lbList.length) return;
-
-            lbIndex = (lbIndex + 1) % lbList.length;
-
-            renderLightbox();
-        }
-
-        /* CARD CLICK AND KEYBOARD */
 
         cards.forEach(card => {
-            card.addEventListener('click', () => {
-                openLightbox(card);
-            });
-
+            card.addEventListener('click', () => openLightbox(card));
             card.addEventListener('keydown', event => {
-                if (
-                    event.key === 'Enter' ||
-                    event.key === ' '
-                ) {
+                if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     openLightbox(card);
                 }
             });
         });
-
-        /* LIGHTBOX BUTTONS */
-
-        const closeBtn = document.getElementById('lightboxClose');
-        const prevBtn = document.getElementById('lightboxPrev');
-        const nextBtn = document.getElementById('lightboxNext');
-
-        if (closeBtn) {
-            closeBtn.addEventListener('click', closeLightbox);
-        }
-
-        if (prevBtn) {
-            prevBtn.addEventListener('click', event => {
-                event.stopPropagation();
-                goPrev();
-            });
-        }
-
-        if (nextBtn) {
-            nextBtn.addEventListener('click', event => {
-                event.stopPropagation();
-                goNext();
-            });
-        }
-
-        /* BACKDROP CLICK */
-
+        if (closeButton) closeButton.addEventListener('click', closeLightbox);
+        if (prevButton) prevButton.addEventListener('click', event => { event.stopPropagation(); moveLightbox(-1); });
+        if (nextButton) nextButton.addEventListener('click', event => { event.stopPropagation(); moveLightbox(1); });
         if (lightbox) {
             lightbox.addEventListener('click', event => {
-                if (
-                    event.target === lightbox ||
-                    event.target.classList.contains('lightbox-figure')
-                ) {
-                    closeLightbox();
-                }
+                if (event.target === lightbox) closeLightbox();
             });
+            lightbox.addEventListener('touchstart', event => {
+                touchStartX = event.changedTouches[0].clientX;
+                touchStartY = event.changedTouches[0].clientY;
+            }, { passive: true });
+            lightbox.addEventListener('touchend', event => {
+                const dx = event.changedTouches[0].clientX - touchStartX;
+                const dy = event.changedTouches[0].clientY - touchStartY;
+                if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) moveLightbox(dx > 0 ? -1 : 1);
+            }, { passive: true });
         }
 
-        /* KEYBOARD CONTROLS */
-
         document.addEventListener('keydown', event => {
-            if (!lightbox || !lightbox.classList.contains('active')) {
-                return;
-            }
-
-            if (event.key === 'Escape') {
-                closeLightbox();
-            }
-
-            if (event.key === 'ArrowLeft') {
-                goPrev();
-            }
-
-            if (event.key === 'ArrowRight') {
-                goNext();
+            if (lightbox?.classList.contains('active')) {
+                if (event.key === 'Escape') { event.preventDefault(); closeLightbox(); }
+                else if (event.key === 'ArrowLeft') { event.preventDefault(); moveLightbox(-1); }
+                else if (event.key === 'ArrowRight') { event.preventDefault(); moveLightbox(1); }
+                else if (event.key === 'Tab') {
+                    const focusable = [closeButton, prevButton, nextButton, lightboxDownload].filter(el => el && !el.hidden);
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+                }
+            } else if (event.key === 'Escape' && mobileMenu?.classList.contains('open')) {
+                closeMobileMenu();
             }
         });
 
-        /* TOUCH SWIPE SUPPORT */
+        /* ---------------- PAGE UTILITIES ---------------- */
+        const yearElement = document.getElementById('year');
+        if (yearElement) yearElement.textContent = new Date().getFullYear();
 
-        let touchX = 0;
-        let touchY = 0;
-
-        if (lightbox) {
-            lightbox.addEventListener('touchstart', event => {
-                touchX = event.changedTouches[0].clientX;
-                touchY = event.changedTouches[0].clientY;
-            }, { passive: true });
-
-            lightbox.addEventListener('touchend', event => {
-                const dx = event.changedTouches[0].clientX - touchX;
-                const dy = event.changedTouches[0].clientY - touchY;
-
-                if (
-                    Math.abs(dx) > 55 &&
-                    Math.abs(dx) > Math.abs(dy)
-                ) {
-                    dx > 0 ? goPrev() : goNext();
-                }
-            }, { passive: true });
-        }
-
-        /* INITIALIZE */
-
-        applyFilter('all');
-
-    })();
+        applyGalleryView();
+    });
     </script>
 
 </body>

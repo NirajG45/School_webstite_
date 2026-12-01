@@ -5892,7 +5892,8 @@ def print_question_paper(paper_id):
         school_logo=(
             get_setting('school_logo_url')
             or get_setting('school_logo')
-        )
+        ),
+        watermark_logo_url=url_for('static', filename='images/school_logo.png')
     )
 
 

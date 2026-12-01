@@ -48,6 +48,30 @@
 .qp-sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 4px 24px #00000012;padding:10mm 12mm;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;overflow:hidden}
 .qp-sheet.qp-landscape-preview{width:297mm;min-height:210mm;padding:7mm 8mm}
 
+
+/* Optional print watermark and question-only typography controls. */
+.qp-rendered-sheet,.qp-half-sheet{position:relative;isolation:isolate}
+.qp-rendered-sheet::before,.qp-half-sheet::before{
+ content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:url("{{ watermark_logo_url or url_for('static', filename='images/school_logo.png') }}");background-repeat:no-repeat;
+ background-position:center center;background-size:44% auto;opacity:.075;
+}
+.qp-rendered-sheet.qp-watermark-off::before,.qp-half-sheet.qp-watermark-off::before{display:none}
+.qp-rendered-sheet>*,.qp-half-sheet>*{position:relative;z-index:1}
+.qp-rendered-sheet .qp-q-text,.qp-half-sheet .qp-q-text{
+ font-family:var(--qp-question-font-family,inherit)!important;
+}
+.qp-rendered-sheet.qp-custom-question-size .qp-q-text,
+.qp-half-sheet.qp-custom-question-size .qp-q-text{
+ font-size:var(--qp-question-font-size)!important;
+}
+.qp-page-footer{white-space:pre-wrap;text-align:center;font-size:8pt;line-height:1.25;color:#333;overflow-wrap:anywhere}
+.qp-control textarea{display:block;width:100%;min-height:56px;resize:vertical;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;box-sizing:border-box}
+.qp-control input[type="range"]{width:100%;accent-color:#0f766e}
+.qp-inline-setting{display:flex;align-items:center;gap:9px;color:#334155;font-size:12px;font-weight:700}
+.qp-inline-setting input{width:16px;height:16px;accent-color:#0f766e}
+.qp-setting-value{font-size:12px;font-weight:850;color:#0f766e}
+
 /* Two complete copies on one landscape sheet */
 .qp-print-stage.qp-two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:3mm;width:min(100%,297mm);margin:0 auto}
 .qp-print-stage.qp-two-up .qp-sheet{width:100%;min-width:0;min-height:196mm;padding:4mm 4mm;font-size:9.4pt;line-height:1.22;box-shadow:0 3px 16px #00000012;overflow:visible}
@@ -467,6 +491,47 @@
                 </span>
                 <span class="qp-control-hint" id="qp-pages-hint">Available in Landscape mode. Prints two identical copies side by side on one sheet.</span>
             </label>
+
+            <label class="qp-control" for="qp-question-font">
+                <span class="qp-control-label"><i class="fa-solid fa-font" aria-hidden="true"></i> Question font</span>
+                <span class="qp-select-wrap"><select id="qp-question-font">
+                    <option value="Cambria, Georgia, serif">Cambria</option>
+                    <option value="Calibri, Arial, sans-serif">Calibri</option>
+                    <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
+                    <option value="Arial, Helvetica, sans-serif">Arial</option>
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Verdana, Geneva, sans-serif">Verdana</option>
+                    <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                    <option value="Garamond, serif">Garamond</option>
+                    <option value="'Book Antiqua', Palatino, serif">Book Antiqua</option>
+                    <option value="'Palatino Linotype', Palatino, serif">Palatino Linotype</option>
+                    <option value="Constantia, Georgia, serif">Constantia</option>
+                    <option value="Candara, Calibri, sans-serif">Candara</option>
+                    <option value="Corbel, Arial, sans-serif">Corbel</option>
+                    <option value="'Century Gothic', sans-serif">Century Gothic</option>
+                    <option value="'Lucida Sans', 'Lucida Grande', sans-serif">Lucida Sans</option>
+                    <option value="'Courier New', Courier, monospace">Courier New</option>
+                    <option value="Consolas, 'Courier New', monospace">Consolas</option>
+                </select></span>
+                <span class="qp-control-hint">Font applies only to question text; school header remains unchanged.</span>
+            </label>
+            <div class="qp-control">
+                <label class="qp-control-label" for="qp-question-size"><i class="fa-solid fa-text-height" aria-hidden="true"></i> Question text size</label>
+                <input id="qp-question-size" type="range" min="8" max="20" step="0.1" value="11">
+                <span class="qp-control-hint">Size: <strong class="qp-setting-value" id="qp-question-size-value">11 pt</strong> · Adjust question spacing.</span>
+            </div>
+            <div class="qp-control">
+                <span class="qp-control-label"><i class="fa-solid fa-stamp" aria-hidden="true"></i> School logo watermark</span>
+                <label class="qp-inline-setting" for="qp-watermark-toggle"><input id="qp-watermark-toggle" type="checkbox" checked> Show watermark (default ON)</label>
+                <span class="qp-control-hint">Light watermark stays behind questions without reducing text visibility.</span>
+            </div>
+            <div class="qp-control">
+                <span class="qp-control-label"><i class="fa-solid fa-align-left" aria-hidden="true"></i> Optional footer</span>
+                <label class="qp-inline-setting" for="qp-footer-toggle"><input id="qp-footer-toggle" type="checkbox"> Add footer to printed pages</label>
+                <textarea id="qp-footer-text" placeholder="Enter footer text (optional)" disabled></textarea>
+                <span class="qp-control-hint">If disabled or blank, the question paper remains unchanged.</span>
+            </div>
         </div>
 
         <div class="qp-toolbar-footer">
@@ -516,7 +581,7 @@
                         {% if section and section|string|lower not in ['general','none',''] %}
                             <div class="qp-section-heading">
                                 <span>{{ section }}</span>
-                                <span>{% if '(' not in (section|string) %}{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}{% endif %}</span>
+                                <span>{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}</span>
                             </div>
                         {% endif %}
                         {% for q in qs %}
@@ -724,6 +789,12 @@
     const renderedPages = document.getElementById('qp-rendered-pages');
     const pageStyle = document.getElementById('qp-dynamic-page-style');
     const previewStatus = document.getElementById('qp-preview-status');
+    const questionFont = document.getElementById('qp-question-font');
+    const questionSize = document.getElementById('qp-question-size');
+    const questionSizeValue = document.getElementById('qp-question-size-value');
+    const watermarkToggle = document.getElementById('qp-watermark-toggle');
+    const footerToggle = document.getElementById('qp-footer-toggle');
+    const footerText = document.getElementById('qp-footer-text');
     const HEADER_SELECTORS = [
         '.qp-header', '.qp-meta-row', '.qp-rule', '.qp-student-row',
         '.qp-instruction', '.qp-subinstruction'
@@ -783,6 +854,13 @@
             : 'qp-rendered-sheet' + (settings.orientation === 'landscape' ? ' qp-landscape' : '');
         // Keep class-specific student-friendly typography on every cloned page/copy.
         paper.dataset.classBand = sourceSheet.dataset.classBand || 'standard';
+        const selectedFont = questionFont ? questionFont.value : "'Times New Roman', Times, serif";
+        paper.style.setProperty('--qp-question-font-family', selectedFont);
+        if (questionSize && questionSize.dataset.userAdjusted === 'true') {
+            paper.classList.add('qp-custom-question-size');
+            paper.style.setProperty('--qp-question-font-size', Number(questionSize.value) + 'pt');
+        }
+        if (watermarkToggle && !watermarkToggle.checked) paper.classList.add('qp-watermark-off');
         if (includeHeader) clonePageHeader(paper);
 
         const body = document.createElement('div');
@@ -799,6 +877,13 @@
             columns.push(column);
         }
         paper.appendChild(body);
+        const footerValue = footerText ? footerText.value.trim() : '';
+        if (footerToggle && footerToggle.checked && footerValue) {
+            const footer = document.createElement('div');
+            footer.className = 'qp-page-footer';
+            footer.textContent = footerValue;
+            paper.appendChild(footer);
+        }
         return { paper, body, columns };
     }
 
@@ -1008,6 +1093,25 @@
         pagesSelect.value = currentSettings().orientation === 'landscape' && value === '2' ? '2' : '1';
         scheduleRebuild();
     };
+
+    if (questionFont) questionFont.addEventListener('change', scheduleRebuild);
+    if (questionSize) {
+        const classBand = sourceSheet ? sourceSheet.dataset.classBand : 'standard';
+        const initialSizes = {'early':13,'primary-lower':11.8,'primary-upper':11.3,'standard':11};
+        questionSize.value = String(initialSizes[classBand] || 11);
+        if (questionSizeValue) questionSizeValue.textContent = questionSize.value + ' pt';
+        questionSize.addEventListener('input', () => {
+            questionSize.dataset.userAdjusted = 'true';
+            if (questionSizeValue) questionSizeValue.textContent = questionSize.value + ' pt';
+            scheduleRebuild();
+        });
+    }
+    if (watermarkToggle) watermarkToggle.addEventListener('change', scheduleRebuild);
+    if (footerToggle) footerToggle.addEventListener('change', () => {
+        if (footerText) footerText.disabled = !footerToggle.checked;
+        scheduleRebuild();
+    });
+    if (footerText) footerText.addEventListener('input', scheduleRebuild);
 
     document.addEventListener('DOMContentLoaded', buildPages);
     window.addEventListener('beforeprint', buildPages);

@@ -63,9 +63,22 @@
 .qpe-row:focus-within{border-color:#9bb7f3;box-shadow:0 0 0 3px #2457d60d}
 .qpe-row-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;flex-wrap:wrap}
 .qpe-row-badge{font-size:11px;font-weight:900;color:#1d4ed8;background:#eff6ff;border-radius:20px;padding:5px 10px}
-.qpe-row-grid{display:grid;grid-template-columns:155px minmax(220px,2fr) minmax(150px,1fr) 90px 115px;gap:11px;align-items:start}
+.qpe-row-grid{display:grid;grid-template-columns:minmax(180px,1.25fr) minmax(180px,1.25fr) minmax(105px,.65fr) minmax(145px,.9fr);gap:12px;align-items:start}
 .qpe-row .qpe-field label{font-size:10px;letter-spacing:.5px}
-.qpe-row .qpe-field textarea{min-height:74px;line-height:1.5}
+.qpe-row .qpe-field textarea{min-height:86px;line-height:1.55}
+.qpe-row .question-field{grid-column:1/-1}
+.qpe-row .question-field textarea{min-height:92px;resize:vertical;font-size:14px;line-height:1.65;white-space:pre-wrap}
+.qpe-row .qpe-field:not(.question-field) input,.qpe-row .qpe-field select{min-height:40px}
+.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel,.qpe-row-grid .expected-answer-wrap{grid-column:1/-1}
+.qpe-row-grid .editor-panel{min-width:0}
+.qpe-row-grid .editor-panel .option-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qpe-row-grid .editor-panel .pair-list{grid-template-columns:minmax(0,1fr)}
+.qpe-row-badge{letter-spacing:.35px}
+.qpe-row{padding:19px}
+.bulk-area .qpe-grid{align-items:end}
+#bulkQuestions{min-height:100px;line-height:1.6}
+#bulkOptions{min-height:85px;line-height:1.55}
+.qpe-field textarea{overflow-wrap:anywhere}
 .qpe-row .qpe-field input[type=number]{font-weight:700}
 .question-field{min-width:0}
 .answer-line-control{display:flex;align-items:center;gap:5px}
@@ -127,21 +140,30 @@
 .match-builder{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin:7px 0}
 @media(max-width:900px){
     .qpe-row-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1/-1}
+    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel,.qpe-row-grid .expected-answer-wrap{grid-column:1/-1}
+    .qpe-row-grid .editor-panel .option-list{grid-template-columns:1fr}
 }
 @media(max-width:620px){
-    .qpe-hero{padding:17px}.qpe-hero h1{font-size:18px}
-    .qpe-panel-body{padding:13px}
+    .qpe-hero{padding:14px}.qpe-hero h1{font-size:18px}
+    .qpe-panel-body{padding:11px}
     .span-6,.span-4,.span-3,.span-2{grid-column:span 12}
-    .qpe-row{padding:13px}.qpe-row-grid{grid-template-columns:1fr}
-    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel{grid-column:1}
+    .qpe-row{padding:12px}.qpe-row-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .qpe-row-grid .question-field,.qpe-row-grid .editor-launchers,.qpe-row-grid .editor-panel,.qpe-row-grid .expected-answer-wrap{grid-column:1/-1}
+    .qpe-row .question-field textarea{min-height:110px;font-size:15px}
+    .qpe-row-top{align-items:center}
+    .qpe-row-top .inline-actions{width:100%;justify-content:space-between}
+    .qpe-row-grid .answer-line-control input{max-width:none;flex:1;min-width:0}
     .qpe-sticky{position:static;flex-direction:column;align-items:stretch}
     .qpe-sticky .qpe-btn{width:100%}
     .saved-q-card{flex-wrap:wrap}.saved-q-actions{margin-left:auto}
     .mcq-preview{grid-template-columns:1fr}
     .qpe-modal-grid{grid-template-columns:1fr}
     .qpe-modal-grid .full{grid-column:1}
-    .pair-item{grid-template-columns:22px minmax(0,1fr) 14px minmax(0,1fr) 32px}
+    .pair-item{grid-template-columns:20px minmax(0,1fr) 12px minmax(0,1fr) 30px;gap:5px}
+    .qpe-modal-overlay{padding:7px}.qpe-modal{max-height:96vh}
+    .qpe-modal-body{padding:13px}
+    .qpe-actions,.inline-actions{gap:6px}
+    .qpe-btn{padding:9px 11px}
 }
 </style>
 
@@ -182,8 +204,8 @@
             <div class="qpe-panel-body">
                 <div class="qpe-note">
                     <strong>Question Builder Instructions:</strong>
-                    Question type select karne par uske according dedicated editor open hoga.
-                    Section name optional hai. Answer lines default 0 hain.
+                    Question type select karne par dedicated editor open hoga.
+                    Question ko full-width writing area mein likhein. English aur हिन्दी dono supported hain. Section optional hai; answer lines default 0 hain.
                     MCQ, Matching aur True/False ke options structured format mein save honge.
                 </div>
 
@@ -214,8 +236,8 @@
                             <input id="bulkMarks" type="number" min="1" max="1000" value="1">
                         </div>
 
-                        <div class="qpe-field span-4">
-                            <label for="bulkQuestions">Questions (one per line)</label>
+                        <div class="qpe-field span-12">
+                            <label for="bulkQuestions">Questions (one per line · English / हिन्दी)</label>
                             <textarea id="bulkQuestions" rows="3" placeholder="Enter one question per line"></textarea>
                         </div>
 
@@ -708,11 +730,6 @@
                     </select>
                 </div>
 
-                <div class="qpe-field question-field">
-                    <label>Question / Instruction *</label>
-                    <textarea name="question[]" maxlength="2000" rows="2" placeholder="Type your question here..." required></textarea>
-                </div>
-
                 <div class="qpe-field">
                     <label>Section (optional)</label>
                     <input name="section[]" maxlength="150" placeholder="e.g. Section A">
@@ -731,6 +748,12 @@
                         <button type="button" data-line-plus aria-label="Increase lines">+</button>
                     </div>
                     <div class="qpe-subhint">Default: 0 lines</div>
+                </div>
+
+                <div class="qpe-field question-field">
+                    <label>Question / Instruction · प्रश्न *</label>
+                    <textarea name="question[]" maxlength="2000" rows="3" placeholder="Type or paste the complete question here (English / हिन्दी)..." required></textarea>
+                    <div class="qpe-subhint">Full-width writing area · Hindi and English text supported.</div>
                 </div>
 
                 <div class="editor-launchers" hidden>

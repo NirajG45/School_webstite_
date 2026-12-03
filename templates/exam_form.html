@@ -1,18 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Online Examination Form | Residential Shanti Niketan</title>
+
+    <title>Examination Form | Residential Shanti Niketan</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
@@ -20,101 +18,108 @@
 
     <style>
         :root {
-            --navy: #102b4e;
-            --navy-dark: #081b32;
-            --navy-light: #1d4774;
-            --gold: #e8b542;
-            --gold-light: #fff1c6;
-            --ink: #192b40;
+            --primary: #142f50;
+            --primary-dark: #0b2039;
+            --primary-light: #244d78;
+            --gold: #e6b94f;
+            --gold-light: #fff5d9;
+            --ink: #24364b;
             --muted: #718096;
-            --line: #e4eaf1;
+            --line: #e1e7ef;
             --surface: #ffffff;
-            --bg: #f3f6fa;
+            --background: #f1f4f8;
             --success: #16845b;
-            --danger: #d94343;
-            --radius: 16px;
-            --shadow: 0 12px 35px rgba(16, 43, 78, .07);
+            --danger: #c83e46;
+            --warning: #a36d13;
+            --radius: 14px;
+            --shadow: 0 12px 35px rgba(15, 39, 66, .08);
         }
 
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             margin: 0;
             padding: 0;
-            background: var(--bg);
             color: var(--ink);
+            background: var(--background);
             font-family: 'DM Sans', sans-serif;
             -webkit-font-smoothing: antialiased;
         }
 
-        button, input, select, textarea { font: inherit; }
-        button { cursor: pointer; }
-        [hidden] { display: none !important; }
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
 
         .page-shell {
-            width: min(1050px, calc(100% - 36px));
-            margin: 38px auto;
+            width: min(1120px, calc(100% - 36px));
+            margin: 32px auto;
         }
 
-        /* FLASH MESSAGES */
-        .flash-stack { padding: 14px 24px 0; }
-        .flash {
-            padding: 12px 16px;
-            margin-bottom: 8px;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            border: 1px solid;
-        }
-        .flash-success { background: #e7f7ef; color: #0d6c48; border-color: #b9e6ce; }
-        .flash-error   { background: #fdecec; color: #a52a2a; border-color: #f4c7c7; }
-        .flash-info    { background: #eaf2fd; color: #1c3f77; border-color: #c5d9f5; }
-        .flash-warning { background: #fff8e7; color: #76561c; border-color: #f1e2bb; }
+        /* =====================================================
+           SCHOOL HEADER
+        ===================================================== */
 
-        /* HEADER */
         .school-header {
             position: relative;
             display: grid;
-            grid-template-columns: 90px 1fr 90px;
+            grid-template-columns: 82px 1fr 82px;
             align-items: center;
             gap: 20px;
-            padding: 30px 35px;
+            padding: 28px 35px;
             overflow: hidden;
             color: white;
             background:
-                radial-gradient(circle at 90% 0%, rgba(232, 181, 66, .19), transparent 30%),
-                linear-gradient(125deg, var(--navy-dark), var(--navy), #1d4774);
-            border-radius: 22px 22px 0 0;
+                radial-gradient(circle at 90% 10%, rgba(230, 185, 79, .17), transparent 28%),
+                linear-gradient(125deg, var(--primary-dark), var(--primary), var(--primary-light));
+            border-radius: 18px 18px 0 0;
         }
 
         .school-header::after {
             content: "";
             position: absolute;
-            width: 230px;
-            height: 230px;
-            right: -100px;
-            bottom: -150px;
-            border: 1px solid rgba(255, 255, 255, .12);
+            width: 260px;
+            height: 260px;
+            right: -110px;
+            bottom: -170px;
+            border: 1px solid rgba(255,255,255,.12);
             border-radius: 50%;
-            box-shadow: 0 0 0 25px rgba(255, 255, 255, .025), 0 0 0 50px rgba(255, 255, 255, .02);
+            box-shadow:
+                0 0 0 25px rgba(255,255,255,.025),
+                0 0 0 50px rgba(255,255,255,.02);
             pointer-events: none;
         }
 
-        .school_logo {
-            width: 78px;
-            height: 78px;
+        .school-logo {
+            width: 76px;
+            height: 76px;
+            padding: 6px;
             object-fit: contain;
-            padding: 7px;
             background: white;
-            border: 2px solid rgba(232, 181, 66, .7);
-            border-radius: 16px;
+            border: 2px solid rgba(230,185,79,.8);
+            border-radius: 14px;
         }
 
         .school-heading {
-            text-align: center;
             position: relative;
             z-index: 1;
+            text-align: center;
         }
 
         .school-heading h1 {
@@ -123,93 +128,225 @@
             font-size: clamp(17px, 2.5vw, 25px);
             font-weight: 800;
             letter-spacing: .5px;
+            line-height: 1.4;
         }
 
-        .school-heading > p {
+        .school-heading .school-location {
             margin: 5px 0;
-            color: #dbe7f4;
-            font-size: 13px;
+            color: #d9e5f1;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 1px;
         }
 
-        .school-heading .exam-session {
-            display: inline-block;
-            margin: 10px 0;
+        .session-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 9px;
             padding: 6px 13px;
-            color: #ffe4a0;
-            background: rgba(232, 181, 66, .13);
-            border: 1px solid rgba(232, 181, 66, .3);
+            color: #ffe6a7;
+            background: rgba(230,185,79,.13);
+            border: 1px solid rgba(230,185,79,.35);
             border-radius: 30px;
             font-size: 11px;
-            letter-spacing: 1.2px;
-        }
-
-        .school-heading h2 {
-            margin: 5px 0 0;
-            color: white;
-            font-family: 'Playfair Display', serif;
-            font-size: 23px;
+            font-weight: 800;
             letter-spacing: 1px;
         }
 
-        /* NOTICE */
-        .notice {
-            padding: 14px 24px;
-            color: #76561c;
-            background: #fff8e7;
-            border-bottom: 1px solid #f1e2bb;
-            font-size: 13px;
+        .school-heading h2 {
+            margin: 12px 0 0;
+            color: white;
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(18px, 2.5vw, 25px);
+            letter-spacing: 1.2px;
         }
-        .notice i { margin-right: 7px; color: #c18b20; }
 
-        /* META STRIP */
-        .meta-strip {
+        .header-subtitle {
+            margin: 6px 0 0;
+            color: #d4e0ed;
+            font-size: 11px;
+            letter-spacing: .6px;
+        }
+
+        /* =====================================================
+           FLASH MESSAGES
+        ===================================================== */
+
+        .flash-stack {
+            padding: 14px 22px 0;
+            background: white;
+        }
+
+        .flash {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 9px;
+            padding: 12px 15px;
+            border: 1px solid;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .flash-success {
+            color: #116b49;
+            background: #e9f7ef;
+            border-color: #bce7ce;
+        }
+
+        .flash-error {
+            color: #a52d35;
+            background: #fff0f0;
+            border-color: #f1caca;
+        }
+
+        .flash-info {
+            color: #1d4774;
+            background: #edf4fc;
+            border-color: #cbdcf0;
+        }
+
+        .flash-warning {
+            color: #805d1d;
+            background: #fff8e8;
+            border-color: #f0dfb8;
+        }
+
+        /* =====================================================
+           INFORMATION STRIP
+        ===================================================== */
+
+        .information-strip {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
             padding: 18px 24px;
             background: white;
             border-bottom: 1px solid var(--line);
         }
-        .meta-strip > div {
+
+        .information-item {
+            min-width: 0;
             padding: 8px 14px;
             border-left: 3px solid var(--gold);
         }
-        .meta-strip span {
+
+        .information-item span {
             display: block;
             margin-bottom: 5px;
             color: var(--muted);
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
+            font-size: 10px;
+            font-weight: 800;
             letter-spacing: .8px;
+            text-transform: uppercase;
         }
-        .meta-strip strong { color: var(--navy); font-size: 14px; }
+
+        .information-item strong {
+            display: block;
+            overflow-wrap: anywhere;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        /* =====================================================
+           MAIN CONTAINER
+        ===================================================== */
 
         main {
-            padding: 25px;
+            padding: 26px;
             background: white;
-            border-radius: 0 0 22px 22px;
+            border-radius: 0 0 18px 18px;
             box-shadow: var(--shadow);
         }
 
-        /* FORM SECTIONS */
+        .instruction-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 22px;
+            padding: 15px 17px;
+            color: #76551b;
+            background: #fff8e8;
+            border: 1px solid #f1e2bd;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .instruction-banner i {
+            margin-top: 2px;
+            color: #bd8b29;
+            font-size: 16px;
+        }
+
+        .required {
+            color: var(--danger);
+        }
+
+        /* =====================================================
+           FORM PROGRESS
+        ===================================================== */
+
+        .form-progress {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin-bottom: 24px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            padding: 12px;
+            background: #f7f9fc;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+        }
+
+        .progress-number {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 29px;
+            height: 29px;
+            color: var(--primary);
+            background: #e9eff7;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .progress-step span:last-child {
+            color: #53657a;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        /* =====================================================
+           FORM SECTIONS
+        ===================================================== */
+
         .form-section {
-            margin-bottom: 25px;
-            padding: 24px;
-            background: #fff;
+            margin-bottom: 23px;
+            padding: 23px;
+            background: white;
             border: 1px solid var(--line);
             border-radius: var(--radius);
-            box-shadow: 0 5px 18px rgba(16, 43, 78, .035);
+            box-shadow: 0 4px 16px rgba(15,39,66,.035);
         }
 
         .section-heading {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 23px;
-            padding-bottom: 15px;
+            gap: 13px;
+            margin-bottom: 22px;
+            padding-bottom: 16px;
             border-bottom: 1px solid var(--line);
         }
 
@@ -217,67 +354,116 @@
             display: grid;
             place-items: center;
             flex-shrink: 0;
-            width: 40px;
-            height: 40px;
-            color: var(--navy);
+            width: 43px;
+            height: 43px;
+            color: var(--primary);
             background: #edf3fa;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: 17px;
         }
 
         .section-heading h3 {
             margin: 0;
-            color: var(--navy);
-            font-size: 15px;
+            color: var(--primary);
+            font-size: 14px;
             font-weight: 800;
-            letter-spacing: .8px;
+            letter-spacing: .65px;
         }
+
         .section-heading p {
-            margin: 4px 0 0;
+            margin: 5px 0 0;
             color: var(--muted);
             font-size: 11px;
+            line-height: 1.5;
         }
+
+        .section-number {
+            margin-left: auto;
+            color: #a6b1bf;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        /* =====================================================
+           FORM FIELDS
+        ===================================================== */
 
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px;
+            gap: 19px 22px;
         }
-        .field { min-width: 0; }
-        .field.wide { grid-column: 1 / -1; }
+
+        .field {
+            min-width: 0;
+        }
+
+        .field.wide {
+            grid-column: 1 / -1;
+        }
 
         .field label {
             display: block;
             margin-bottom: 8px;
-            color: #34465c;
+            color: #34485f;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
         }
-        .required { color: var(--danger); }
 
-        .field input, .field select, .field textarea {
+        .field input,
+        .field select,
+        .field textarea {
+            display: block;
             width: 100%;
-            min-height: 46px;
-            padding: 11px 13px;
+            min-height: 47px;
+            padding: 12px 14px;
             color: var(--ink);
             background: #fbfcfe;
-            border: 1px solid #dfe6ee;
+            border: 1px solid #dce4ed;
             border-radius: 9px;
             outline: none;
-            transition: .2s ease;
+            font-size: 13px;
+            transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
         }
-        .field textarea { min-height: 90px; resize: vertical; }
 
-        .field input:focus, .field select:focus, .field textarea:focus {
+        .field textarea {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: #a0acba;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
             background: white;
-            border-color: var(--navy-light);
-            box-shadow: 0 0 0 4px rgba(29, 71, 116, .09);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(36,77,120,.09);
         }
-        .field input[readonly] { color: var(--muted); background: #f1f4f8; }
 
-        .field input.invalid, .field select.invalid, .field textarea.invalid {
-            border-color: var(--danger);
+        .field input[readonly] {
+            color: var(--muted);
+            background: #f1f4f8;
+        }
+
+        .field input.invalid,
+        .field select.invalid,
+        .field textarea.invalid {
             background: #fffafa;
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(200,62,70,.07);
+        }
+
+        .field-hint {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.5;
         }
 
         .error {
@@ -286,67 +472,101 @@
             margin-top: 5px;
             color: var(--danger);
             font-size: 11px;
+            font-weight: 600;
         }
 
-        /* EXAM DETAILS */
-        .exam-highlight {
+        /* =====================================================
+           EXAMINATION DETAILS
+        ===================================================== */
+
+        .exam-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 15px;
-            margin-bottom: 26px;
+            margin-bottom: 25px;
         }
 
         .exam-info {
             padding: 17px;
             background: #f7f9fc;
             border: 1px solid var(--line);
-            border-radius: 12px;
+            border-radius: 11px;
         }
+
         .exam-info label {
             display: block;
-            margin-bottom: 8px;
-            color: var(--muted);
-            font-size: 11px;
+            margin-bottom: 9px;
+            color: #69798c;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: .6px;
+            letter-spacing: .7px;
             text-transform: uppercase;
         }
-        .exam-info input, .exam-info select {
+
+        .exam-info input,
+        .exam-info select {
             width: 100%;
-            padding: 10px;
-            color: var(--navy);
+            min-height: 44px;
+            padding: 10px 12px;
+            color: var(--primary);
             background: white;
-            border: 1px solid var(--line);
+            border: 1px solid #dce4ed;
             border-radius: 8px;
+            font-size: 13px;
             font-weight: 700;
+            outline: none;
+        }
+
+        .exam-info input[readonly] {
+            background: #edf2f8;
+        }
+
+        .exam-info select:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(36,77,120,.08);
         }
 
         .submitted-note {
             display: block;
-            margin-top: 8px;
+            margin-top: 9px;
             color: var(--muted);
-            font-size: 11px;
+            font-size: 10px;
         }
-        .submitted-note i { color: var(--success); margin-right: 4px; }
 
-        .subject-heading {
+        .submitted-note i {
+            margin-right: 4px;
+            color: var(--success);
+        }
+
+        /* =====================================================
+           SUBJECT SELECTION
+        ===================================================== */
+
+        .subject-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
             gap: 12px;
-            margin: 10px 0 15px;
+            margin: 10px 0 14px;
         }
-        .subject-heading h4 {
+
+        .subject-header h4 {
             margin: 0;
-            color: var(--navy);
+            color: var(--primary);
             font-size: 13px;
             font-weight: 800;
             letter-spacing: .5px;
         }
+
         .subject-count {
-            padding: 7px 12px;
-            color: var(--navy);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 13px;
+            color: var(--primary);
             background: var(--gold-light);
+            border: 1px solid #f0dfb3;
             border-radius: 30px;
             font-size: 11px;
             font-weight: 800;
@@ -355,102 +575,134 @@
         .subjects-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
+            gap: 11px;
         }
 
-        .subject-option { position: relative; }
+        .subject-option {
+            position: relative;
+            min-width: 0;
+        }
+
         .subject-option input {
             position: absolute;
+            width: 1px;
+            height: 1px;
             opacity: 0;
             pointer-events: none;
         }
+
         .subject-option label {
             display: flex;
             align-items: center;
             gap: 10px;
             min-height: 52px;
             padding: 12px;
-            color: #45566c;
+            color: #45586e;
             background: #f8fafc;
             border: 1px solid var(--line);
-            border-radius: 10px;
+            border-radius: 9px;
             font-size: 12px;
             font-weight: 700;
+            line-height: 1.45;
             cursor: pointer;
             transition: .2s ease;
         }
+
         .subject-option label::before {
             content: "";
-            flex-shrink: 0;
-            width: 17px;
-            height: 17px;
-            border: 1.5px solid #bdc9d7;
-            border-radius: 5px;
-            background: white;
-        }
-        .subject-option input:checked + label {
-            color: var(--navy);
-            background: #edf4fc;
-            border-color: var(--navy-light);
-            box-shadow: 0 4px 12px rgba(16, 43, 78, .07);
-        }
-        .subject-option input:checked + label::before {
-            content: "✓";
             display: grid;
             place-items: center;
-            color: white;
-            background: var(--navy);
-            border-color: var(--navy);
-            font-size: 12px;
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border: 1.5px solid #bdc9d7;
+            border-radius: 5px;
         }
+
+        .subject-option input:checked + label {
+            color: var(--primary);
+            background: #edf4fc;
+            border-color: var(--primary-light);
+            box-shadow: 0 3px 10px rgba(16,43,78,.06);
+        }
+
+        .subject-option input:checked + label::before {
+            content: "✓";
+            color: white;
+            background: var(--primary);
+            border-color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
         .subject-option input:focus-visible + label {
-            outline: 3px solid rgba(232, 181, 66, .45);
+            outline: 3px solid rgba(230,185,79,.45);
             outline-offset: 2px;
         }
 
         .subject-empty {
             grid-column: 1 / -1;
-            padding: 25px;
+            padding: 30px 15px;
             color: var(--muted);
             background: #f8fafc;
-            border: 1px dashed #ccd6e2;
-            border-radius: 12px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
             text-align: center;
-            font-size: 13px;
+            font-size: 12px;
         }
 
-        /* DECLARATION */
+        .subject-empty i {
+            margin-bottom: 8px;
+            color: #8d9bad;
+            font-size: 24px;
+        }
+
+        .subject-empty p {
+            margin: 0;
+        }
+
+        /* =====================================================
+           DECLARATION
+        ===================================================== */
+
         .declaration {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
+            gap: 13px;
             padding: 17px;
+            color: #40536a;
             background: #f7f9fc;
             border: 1px solid var(--line);
-            border-radius: 11px;
-            color: #40536a;
+            border-radius: 10px;
             font-size: 12px;
-            line-height: 1.7;
+            line-height: 1.8;
             cursor: pointer;
         }
+
         .declaration input {
-            width: 18px;
-            height: 18px;
+            width: 19px;
+            height: 19px;
             flex-shrink: 0;
-            margin: 1px 0 0;
-            accent-color: var(--navy);
+            margin: 2px 0 0;
+            accent-color: var(--primary);
+            cursor: pointer;
         }
 
-        /* BUTTONS */
-        .actions {
+        /* =====================================================
+           FORM ACTIONS
+        ===================================================== */
+
+        .form-actions {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
-            gap: 12px;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 22px;
             padding: 18px;
             background: #f7f9fc;
             border: 1px solid var(--line);
-            border-radius: 14px;
+            border-radius: 12px;
         }
 
         .btn {
@@ -458,8 +710,8 @@
             align-items: center;
             justify-content: center;
             gap: 9px;
-            min-height: 44px;
-            padding: 11px 20px;
+            min-height: 45px;
+            padding: 11px 19px;
             border: 1px solid transparent;
             border-radius: 9px;
             font-size: 12px;
@@ -467,61 +719,123 @@
             text-decoration: none;
             transition: .2s ease;
         }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-primary { color: white; background: var(--navy); }
-        .btn-primary:hover { background: var(--navy-light); }
-        .btn-gold { color: #342509; background: linear-gradient(135deg, #ffe8a2, var(--gold)); }
-        .btn-outline { color: var(--navy); background: white; border-color: #d9e2ed; }
-        .btn-danger { color: #b33232; background: #fff1f1; border-color: #f3d5d5; }
-        .btn-back { margin-left: auto; }
 
-        /* PREVIEW */
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: .65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            color: white;
+            background: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-gold {
+            color: #342509;
+            background: linear-gradient(135deg, #f9dfa0, var(--gold));
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #ffe9b0, #e8b94e);
+        }
+
+        .btn-outline {
+            color: var(--primary);
+            background: white;
+            border-color: #d6e0eb;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5fa;
+            border-color: #b9c8d9;
+        }
+
+        .btn-danger {
+            color: #b33232;
+            background: #fff1f1;
+            border-color: #f1d6d6;
+        }
+
+        .btn-dashboard {
+            margin-left: auto;
+        }
+
+        /* =====================================================
+           PREVIEW
+        ===================================================== */
+
         .preview-toolbar {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
             margin-bottom: 18px;
-            padding: 16px;
-            background: var(--navy);
-            border-radius: 12px;
+            padding: 15px;
+            background: var(--primary);
+            border-radius: 11px;
         }
+
         .preview-toolbar h3 {
             margin: 0 auto 0 0;
             color: white;
-            font-size: 14px;
-            letter-spacing: 1px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .8px;
         }
 
         .preview-document {
             padding: 35px;
             background: white;
             border: 1px solid #dce3ec;
-            border-radius: 12px;
+            border-radius: 11px;
         }
 
         .preview-school {
             padding-bottom: 20px;
             text-align: center;
-            border-bottom: 2px solid var(--navy);
+            border-bottom: 2px solid var(--primary);
         }
+
         .preview-school h2 {
             margin: 0;
-            color: var(--navy);
+            color: var(--primary);
             font-family: 'Playfair Display', serif;
             font-size: 21px;
         }
-        .preview-school p { margin: 5px; color: #526276; font-size: 12px; }
-        .preview-school h3 { margin: 15px 0 0; color: var(--navy); font-size: 16px; }
 
-        .preview-block { margin-top: 24px; }
+        .preview-school p {
+            margin: 5px;
+            color: #526276;
+            font-size: 12px;
+        }
+
+        .preview-school h3 {
+            margin: 14px 0 0;
+            color: var(--primary);
+            font-size: 16px;
+            letter-spacing: .8px;
+        }
+
+        .preview-block {
+            margin-top: 23px;
+        }
+
         .preview-block h4 {
             margin: 0 0 12px;
-            padding: 10px;
+            padding: 10px 12px;
             color: white;
-            background: var(--navy);
+            background: var(--primary);
             font-size: 12px;
-            letter-spacing: .8px;
+            letter-spacing: .7px;
         }
 
         .preview-table {
@@ -529,11 +843,15 @@
             border-collapse: collapse;
             font-size: 12px;
         }
-        .preview-table td, .preview-table th {
-            padding: 11px;
+
+        .preview-table td,
+        .preview-table th {
+            padding: 10px 12px;
             border: 1px solid #dce3ec;
             text-align: left;
+            overflow-wrap: anywhere;
         }
+
         .preview-table th {
             width: 35%;
             color: #40536a;
@@ -543,33 +861,36 @@
         .preview-subjects {
             display: flex;
             flex-wrap: wrap;
-            gap: 9px;
+            gap: 8px;
         }
+
         .preview-subjects span {
-            padding: 8px 12px;
-            color: var(--navy);
+            padding: 8px 11px;
+            color: var(--primary);
             background: #edf3fa;
+            border: 1px solid #dbe5f0;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
         }
 
         .preview-declaration {
-            margin-top: 25px;
+            margin-top: 24px;
             padding: 15px;
             background: #f8fafc;
             border: 1px solid var(--line);
-            font-size: 12px;
-            line-height: 1.7;
+            font-size: 11px;
+            line-height: 1.8;
         }
 
         .preview-signatures {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 40px;
+            gap: 45px;
             margin-top: 65px;
             text-align: center;
         }
+
         .preview-signatures div {
             padding-top: 10px;
             border-top: 1px solid #45566c;
@@ -577,567 +898,1257 @@
             font-weight: 700;
         }
 
-        /* SUBMITTED CARD */
+        /* =====================================================
+           SUBMITTED STATE
+        ===================================================== */
+
         .submitted-card {
+            padding: 40px 20px;
             text-align: center;
-            padding: 40px 24px;
         }
-        .submitted-card .success-icon {
-            font-size: 56px;
+
+        .submitted-icon {
+            display: grid;
+            place-items: center;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 18px;
             color: var(--success);
-            margin-bottom: 12px;
+            background: #e8f7ef;
+            border-radius: 50%;
+            font-size: 35px;
         }
+
         .submitted-card h3 {
-            font-size: 22px;
-            color: var(--navy);
-            margin: 0 0 8px;
+            margin: 0 0 10px;
+            color: var(--primary);
+            font-size: 23px;
+            font-weight: 800;
         }
+
         .submitted-card > p {
+            max-width: 570px;
+            margin: 0 auto 25px;
             color: #526276;
-            font-size: 14px;
-            max-width: 520px;
-            margin: 0 auto 22px;
+            font-size: 13px;
+            line-height: 1.8;
         }
-        .submitted-card .preview-table {
-            max-width: 600px;
-            margin: 0 auto 24px;
-            text-align: left;
-        }
+
         .submission-block {
-            max-width: 600px;
-            margin: 0 auto 24px;
+            max-width: 690px;
+            margin: 0 auto 22px;
+            overflow: hidden;
             text-align: left;
+            border: 1px solid var(--line);
+            border-radius: 10px;
         }
-        .submission-block .submission-header {
-            padding: 10px;
+
+        .submission-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 15px;
             color: white;
-            background: var(--navy);
+            background: var(--primary);
             font-size: 12px;
             font-weight: 800;
-            letter-spacing: .8px;
+            letter-spacing: .7px;
         }
+
+        .submission-header i {
+            color: #a7e4c4;
+        }
+
+        .submission-block .preview-table {
+            margin: 0;
+        }
+
         .submission-block .preview-subjects {
-            padding: 12px;
+            padding: 13px;
             background: #f8fafc;
-            border: 1px solid var(--line);
-            border-top: 0;
+            border-top: 1px solid var(--line);
         }
+
         .status-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: 5px 11px;
             border-radius: 30px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 800;
             letter-spacing: .4px;
             text-transform: uppercase;
         }
-        .status-approved { background: #e7f7ef; color: #0d6c48; }
-        .status-rejected { background: #fdecec; color: #a52a2a; }
-        .status-pending  { background: #fff8e7; color: #76561c; }
 
-        /* NOTIFICATION */
+        .status-approved {
+            color: #0d6c48;
+            background: #e7f7ef;
+        }
+
+        .status-rejected {
+            color: #a52a2a;
+            background: #fdecec;
+        }
+
+        .status-pending {
+            color: #76561c;
+            background: #fff5dc;
+        }
+
+        /* =====================================================
+           NOTIFICATION
+        ===================================================== */
+
         .notification {
             position: fixed;
             right: 22px;
             bottom: 22px;
             z-index: 9999;
-            max-width: 350px;
-            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: min(380px, calc(100% - 30px));
+            padding: 14px 18px;
             color: white;
-            background: var(--navy);
+            background: var(--primary);
             border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
-            font-size: 13px;
+            box-shadow: 0 12px 30px rgba(0,0,0,.2);
+            font-size: 12px;
+            font-weight: 700;
         }
-        .notification.error-message { background: #b83232; }
 
-        /* RESPONSIVE */
+        .notification.error-message {
+            background: #b83232;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
         @media(max-width: 760px) {
-            .page-shell { width: calc(100% - 22px); margin: 15px auto; }
-            .school-header { grid-template-columns: 55px 1fr 55px; gap: 9px; padding: 22px 12px; }
-            .school_logo { width: 52px; height: 52px; border-radius: 11px; }
-            .school-heading h1 { font-size: 15px; }
-            .school-heading > p { font-size: 10px; }
-            .school-heading h2 { font-size: 17px; }
-            main { padding: 14px; }
-            .form-section { padding: 17px; }
-            .subjects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .preview-document { padding: 17px; }
-            .preview-toolbar h3 { width: 100%; }
-            .btn-back { margin-left: 0; }
+            .page-shell {
+                width: calc(100% - 22px);
+                margin: 15px auto;
+            }
+
+            .school-header {
+                grid-template-columns: 55px 1fr 55px;
+                gap: 9px;
+                padding: 21px 12px;
+            }
+
+            .school-logo {
+                width: 51px;
+                height: 51px;
+                border-radius: 10px;
+            }
+
+            .school-heading h1 {
+                font-size: 15px;
+            }
+
+            .school-heading .school-location {
+                font-size: 10px;
+            }
+
+            .school-heading h2 {
+                font-size: 17px;
+            }
+
+            main {
+                padding: 15px;
+            }
+
+            .form-section {
+                padding: 17px;
+            }
+
+            .subjects-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .preview-document {
+                padding: 18px;
+            }
+
+            .preview-toolbar h3 {
+                width: 100%;
+            }
+
+            .btn-dashboard {
+                margin-left: 0;
+            }
         }
 
-        @media(max-width: 480px) {
-            .form-grid, .exam-highlight {
+        @media(max-width: 520px) {
+            .form-grid,
+            .exam-grid {
                 grid-template-columns: 1fr;
-                gap: 13px;
+                gap: 14px;
             }
-            .meta-strip { padding: 12px 8px; gap: 5px; }
-            .meta-strip > div { padding: 6px; }
-            .meta-strip span { font-size: 9px; }
-            .meta-strip strong { font-size: 11px; }
-            .school-heading h1 { font-size: 12px; }
-            .school-heading .exam-session { font-size: 9px; padding: 5px 7px; }
-            .school-heading h2 { font-size: 14px; }
-            .subjects-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-            .subject-option label { min-height: 47px; padding: 9px; font-size: 10px; }
-            .actions { flex-direction: column; align-items: stretch; }
-            .actions .btn { width: 100%; }
-            .preview-signatures { gap: 20px; }
-            .preview-table { font-size: 10px; }
-            .preview-table td, .preview-table th { padding: 7px; }
+
+            .information-strip {
+                gap: 5px;
+                padding: 12px 8px;
+            }
+
+            .information-item {
+                padding: 6px;
+            }
+
+            .information-item span {
+                font-size: 8px;
+            }
+
+            .information-item strong {
+                font-size: 10px;
+            }
+
+            .school-header {
+                grid-template-columns: 42px 1fr 42px;
+                gap: 6px;
+                padding: 17px 8px;
+            }
+
+            .school-logo {
+                width: 40px;
+                height: 40px;
+                padding: 3px;
+            }
+
+            .school-heading h1 {
+                font-size: 11px;
+            }
+
+            .school-heading .school-location {
+                font-size: 9px;
+            }
+
+            .session-badge {
+                margin-top: 6px;
+                padding: 5px 8px;
+                font-size: 8px;
+            }
+
+            .school-heading h2 {
+                margin-top: 8px;
+                font-size: 13px;
+            }
+
+            .header-subtitle {
+                font-size: 9px;
+            }
+
+            .form-progress {
+                gap: 5px;
+            }
+
+            .progress-step {
+                gap: 5px;
+                padding: 8px 5px;
+            }
+
+            .progress-number {
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+            }
+
+            .progress-step span:last-child {
+                font-size: 9px;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .subject-option label {
+                min-height: 48px;
+                padding: 9px;
+                font-size: 10px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+
+            .preview-toolbar {
+                align-items: stretch;
+            }
+
+            .preview-toolbar .btn {
+                flex: 1;
+                padding: 10px 8px;
+                font-size: 10px;
+            }
+
+            .preview-signatures {
+                gap: 20px;
+            }
+
+            .preview-table {
+                font-size: 10px;
+            }
+
+            .preview-table td,
+            .preview-table th {
+                padding: 7px;
+            }
+
+            .submitted-card {
+                padding: 28px 8px;
+            }
+
+            .submitted-card h3 {
+                font-size: 19px;
+            }
+        }
+
+        @media(max-width: 360px) {
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .information-item strong {
+                font-size: 9px;
+            }
+
+            .section-heading h3 {
+                font-size: 12px;
+            }
         }
 
         @media(prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
+            *,
+            *::before,
+            *::after {
                 scroll-behavior: auto !important;
                 animation-duration: .01ms !important;
                 transition-duration: .01ms !important;
             }
         }
 
-        /* PRINT */
+        /* =====================================================
+           PRINT
+        ===================================================== */
+
         @media print {
-            @page { size: A4; margin: 14mm; }
-            body { background: white !important; color: black !important; }
-            .page-shell { width: 100%; margin: 0; }
+            @page {
+                size: A4;
+                margin: 13mm;
+            }
+
+            body {
+                color: black !important;
+                background: white !important;
+            }
+
+            .page-shell {
+                width: 100%;
+                margin: 0;
+            }
+
             .school-header {
+                padding: 14px;
                 color: black !important;
                 background: white !important;
                 border: 2px solid #222;
                 border-radius: 0;
-                padding: 15px;
             }
-            .school-heading h1, .school-heading h2, .school-heading > p { color: black !important; }
-            .school-heading .exam-session {
+
+            .school-heading h1,
+            .school-heading h2,
+            .school-heading .school-location,
+            .school-heading .header-subtitle {
+                color: black !important;
+            }
+
+            .session-badge {
                 color: black !important;
                 background: white !important;
                 border-color: #888;
             }
-            .school_logo { border-color: #888; }
-            .notice, .meta-strip, .actions, .preview-toolbar, .notification,
-            .flash-stack, #examForm { display: none !important; }
-            main { padding: 0; box-shadow: none; }
-            #previewPanel { display: block !important; }
-            .preview-document { padding: 0; border: 0; }
-            .preview-block, .preview-school, .preview-table, .preview-signatures {
+
+            .school-logo {
+                border-color: #888;
+            }
+
+            .information-strip,
+            .instruction-banner,
+            .form-progress,
+            .form-actions,
+            .preview-toolbar,
+            .notification,
+            .flash-stack,
+            #examForm {
+                display: none !important;
+            }
+
+            main {
+                padding: 0;
+                box-shadow: none;
+            }
+
+            #previewPanel {
+                display: block !important;
+            }
+
+            .preview-document {
+                padding: 0;
+                border: 0;
+            }
+
+            .preview-block,
+            .preview-school,
+            .preview-table,
+            .preview-signatures {
                 break-inside: avoid;
             }
+
             .preview-block h4 {
                 color: white !important;
-                background: #102b4e !important;
+                background: #142f50 !important;
                 print-color-adjust: exact;
                 -webkit-print-color-adjust: exact;
             }
+
             .preview-subjects span {
-                border: 1px solid #bbb;
                 background: white !important;
-                print-color-adjust: exact;
+                border: 1px solid #bbb;
             }
         }
     </style>
 </head>
 
 <body>
+
 <div class="page-shell">
 
-    <!-- SCHOOL HEADER -->
+    <!-- =====================================================
+         SCHOOL HEADER
+    ====================================================== -->
+
     <header class="school-header">
-        <img class="school_logo"
-             src="{{ url_for('static', filename='assets/school_logo.png') }}"
-             alt="School Logo">
+
+        <img
+            class="school-logo"
+            src="{{ url_for('static', filename='assets/school_logo.png') }}"
+            alt="School Logo"
+        >
 
         <div class="school-heading">
             <h1>RES. SHANTI NIKETAN SHISHU VIDYA MANDIR</h1>
-            <p>NAVINAGAR (JAMUI)</p>
-            <p class="exam-session">EXAMINATION 2026–2027</p>
-            <h2>ONLINE EXAMINATION FORM</h2>
+
+            <p class="school-location">NAVINAGAR (JAMUI)</p>
+
+            <div class="session-badge">
+                <i class="fa-solid fa-calendar-days"></i>
+                ACADEMIC SESSION 2026–2027
+            </div>
+
+            <h2>EXAMINATION FORM</h2>
+
+            <p class="header-subtitle">
+                STUDENT REGISTRATION & EXAMINATION APPLICATION
+            </p>
         </div>
 
-        <img class="school_logo"
-             src="{{ url_for('static', filename='assets/school_logo.png') }}"
-             alt="School Logo">
+        <img
+            class="school-logo"
+            src="{{ url_for('static', filename='assets/school_logo.png') }}"
+            alt="School Logo"
+        >
+
     </header>
 
-    <!-- FLASH MESSAGES -->
+
+    <!-- =====================================================
+         FLASH MESSAGES
+    ====================================================== -->
+
     {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    <div class="flash-stack no-print">
-        {% for category, msg in messages %}
-        <div class="flash flash-{{ category }}">
-            <i class="fa-solid fa-circle-info"></i> {{ msg }}
-        </div>
-        {% endfor %}
-    </div>
-    {% endif %}
+        {% if messages %}
+            <div class="flash-stack no-print">
+                {% for category, msg in messages %}
+                    <div class="flash flash-{{ category }}">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>{{ msg }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
     {% endwith %}
 
-    <div class="notice">
-        <i class="fa-solid fa-circle-info"></i>
-        <strong>Instructions:</strong>
-        Enter all information carefully. Fields marked with
-        <span class="required">*</span> are mandatory.
-    </div>
 
-    <!-- FORM META -->
-    <div class="meta-strip">
-        <div>
+    <!-- =====================================================
+         FORM INFORMATION
+    ====================================================== -->
+
+    <div class="information-strip">
+
+        <div class="information-item">
             <span>Academic Session</span>
             <strong>2026–2027</strong>
         </div>
-        <div>
+
+        <div class="information-item">
             <span>Examination</span>
-            <strong id="metaExam">Half Yearly</strong>
+            <strong id="metaExam">Not Selected</strong>
         </div>
-        <div>
+
+        <div class="information-item">
             <span>Form Reference</span>
             <strong id="formNumber">SN-2026</strong>
         </div>
+
     </div>
+
 
     <main>
 
         {% if already_submitted %}
-        <!-- ============ ALL SUBMITTED STATE ============ -->
-        <section class="form-section submitted-card">
-            <div class="success-icon">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
 
-            <h3>Examination Forms Submitted</h3>
+            <!-- =================================================
+                 ALREADY SUBMITTED STATE
+            ================================================== -->
 
-            <p>
-                Aapne saare available examination forms pehle hi submit
-                kar diye hain. Dobara submit karne ki zaroorat nahi hai.
-            </p>
+            <section class="form-section submitted-card">
 
-            {% for etype, sub in submitted_map.items() %}
-            <div class="submission-block">
-                <div class="submission-header">{{ etype|upper }} — SUBMITTED</div>
-
-                <table class="preview-table" style="margin-bottom:0;">
-                    <tr><th>Student Name</th><td>{{ sub.student_name }}</td></tr>
-                    <tr>
-                        <th>Class / Section</th>
-                        <td>{{ sub.class_name }} — {{ sub.section }}</td>
-                    </tr>
-                    <tr><th>Exam Type</th><td>{{ sub.exam_type }}</td></tr>
-                    <tr><th>Submitted On</th><td>{{ sub.created_at }}</td></tr>
-                    <tr>
-                        <th>Status</th>
-                        <td>
-                            {% if sub.status == 'approved' %}
-                                <span class="status-badge status-approved">Approved</span>
-                            {% elif sub.status == 'rejected' %}
-                                <span class="status-badge status-rejected">Rejected</span>
-                            {% else %}
-                                <span class="status-badge status-pending">Pending Verification</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                </table>
-
-                {% if sub.selected_subjects %}
-                <div class="preview-subjects">
-                    {% for s in sub.selected_subjects %}
-                        <span>{{ s }}</span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-            </div>
-            {% endfor %}
-
-            <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary" style="margin-top:12px;">
-                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
-            </a>
-        </section>
-
-        {% else %}
-        <!-- ============ ORIGINAL FORM ============ -->
-        <form id="examForm"
-              method="POST"
-              action="{{ url_for('exam_form') }}"
-              novalidate>
-
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-            <!-- STUDENT DETAILS -->
-            <section class="form-section">
-
-                <div class="section-heading">
-                    <div class="section-icon">
-                        <i class="fa-solid fa-user-graduate"></i>
-                    </div>
-                    <div>
-                        <h3>STUDENT DETAILS</h3>
-                        <p>Enter the student's personal information</p>
-                    </div>
+                <div class="submitted-icon">
+                    <i class="fa-solid fa-check"></i>
                 </div>
 
-                <div class="form-grid">
+                <h3>Examination Form Already Submitted</h3>
 
-                    <div class="field">
-                        <label for="studentName">
-                            Student's Full Name <span class="required">*</span>
-                        </label>
-                        <input id="studentName" name="studentName"
-                               type="text" required maxlength="100"
-                               autocomplete="name"
-                               value="{{ prefill.studentName | default('', true) }}">
-                        <small id="studentNameError" class="error"></small>
-                    </div>
+                <p>
+                    Your examination form has already been submitted successfully.
+                    Each student is allowed to submit only one examination form.
+                    Duplicate submissions are not permitted.
+                </p>
 
-                    <div class="field">
-                        <label for="fatherName">
-                            Father's Name <span class="required">*</span>
-                        </label>
-                        <input id="fatherName" name="fatherName"
-                               type="text" required maxlength="100"
-                               value="{{ prefill.fatherName | default('', true) }}">
-                        <small id="fatherNameError" class="error"></small>
-                    </div>
+                {% for etype, sub in submitted_map.items() %}
 
-                    <div class="field">
-                        <label for="motherName">Mother's Name</label>
-                        <input id="motherName" name="motherName"
-                               type="text" maxlength="100"
-                               value="{{ prefill.motherName | default('', true) }}">
-                        <small id="motherNameError" class="error"></small>
-                    </div>
+                    <div class="submission-block">
 
-                    <div class="field">
-                        <label for="dob">
-                            Date of Birth <span class="required">*</span>
-                        </label>
-                        <input id="dob" name="dob" type="date" required
-                               value="{{ prefill.dob | default('', true) }}">
-                        <small id="dobError" class="error"></small>
-                    </div>
-
-                    <div class="field">
-                        <label for="gender">
-                            Gender <span class="required">*</span>
-                        </label>
-                        <select id="gender" name="gender" required>
-                            <option value="">Select Gender</option>
-                            <option value="Male"   {% if prefill.gender == 'Male' %}selected{% endif %}>Male</option>
-                            <option value="Female" {% if prefill.gender == 'Female' %}selected{% endif %}>Female</option>
-                            <option value="Other"  {% if prefill.gender == 'Other' %}selected{% endif %}>Other</option>
-                        </select>
-                        <small id="genderError" class="error"></small>
-                    </div>
-
-                    <div class="field">
-                        <label for="className">
-                            Class <span class="required">*</span>
-                        </label>
-                        <select id="className" name="className" required>
-                            <option value="">Select Class</option>
-                            {% for c in classes %}
-                            <option value="{{ c }}" {% if prefill.className == c %}selected{% endif %}>
-                                {{ c }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                        <small id="classNameError" class="error"></small>
-                    </div>
-
-                    <div class="field">
-                        <label for="section">
-                            Section <span class="required">*</span>
-                        </label>
-                        <input id="section" name="section"
-                               type="text" required maxlength="20"
-                               value="{{ prefill.section | default('', true) }}">
-                        <small id="sectionError" class="error"></small>
-                    </div>
-
-                    <div class="field">
-                        <label for="rollNumber">Roll Number</label>
-                        <input id="rollNumber" name="rollNumber"
-                               type="text" maxlength="30"
-                               value="{{ prefill.rollNumber | default('', true) }}">
-                    </div>
-
-                    <div class="field">
-                        <label for="admissionNumber">Admission Number</label>
-                        <input id="admissionNumber" name="admissionNumber"
-                               type="text" maxlength="50"
-                               value="{{ prefill.admissionNumber | default('', true) }}">
-                    </div>
-
-                    <div class="field">
-                        <label for="studentMobile">Student Mobile</label>
-                        <input id="studentMobile" name="studentMobile"
-                               type="tel" inputmode="numeric" maxlength="10"
-                               value="{{ prefill.studentMobile | default('', true) }}">
-                        <small id="studentMobileError" class="error"></small>
-                    </div>
-
-                    <div class="field">
-                        <label for="parentMobile">
-                            Parent Mobile <span class="required">*</span>
-                        </label>
-                        <input id="parentMobile" name="parentMobile"
-                               type="tel" inputmode="numeric" maxlength="10" required
-                               value="{{ prefill.parentMobile | default('', true) }}">
-                        <small id="parentMobileError" class="error"></small>
-                    </div>
-
-                    <div class="field wide">
-                        <label for="address">
-                            Full Address <span class="required">*</span>
-                        </label>
-                        <textarea id="address" name="address"
-                                  rows="3" required maxlength="500">{{ prefill.address | default('', true) }}</textarea>
-                        <small id="addressError" class="error"></small>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- EXAM DETAILS -->
-            <section class="form-section">
-
-                <div class="section-heading">
-                    <div class="section-icon">
-                        <i class="fa-solid fa-file-circle-check"></i>
-                    </div>
-                    <div>
-                        <h3>EXAMINATION DETAILS</h3>
-                        <p>Select the examination and applicable subjects</p>
-                    </div>
-                </div>
-
-                <div class="exam-highlight">
-                    <div class="exam-info">
-                        <label>Academic Session</label>
-                        <input type="text" value="2026–2027" readonly>
-                    </div>
-
-                    <div class="exam-info">
-                        <label for="examType">
-                            Examination Type <span class="required">*</span>
-                        </label>
-                        <select id="examType" name="examType" required>
-                            <option value="">Select Exam Type</option>
-                            {% for e in available_exams %}
-                                <option value="{{ e }}">{{ e }}</option>
-                            {% endfor %}
-                        </select>
-                        <small id="examTypeError" class="error"></small>
-
-                        {% if submitted_map %}
-                        <small class="submitted-note">
+                        <div class="submission-header">
+                            <span>{{ etype|upper }} — SUBMITTED</span>
                             <i class="fa-solid fa-circle-check"></i>
-                            Already submitted: {{ submitted_map.keys()|list|join(', ') }}
-                        </small>
+                        </div>
+
+                        <table class="preview-table">
+
+                            <tr>
+                                <th>Student Name</th>
+                                <td>{{ sub.student_name }}</td>
+                            </tr>
+
+                            <tr>
+                                <th>Father's Name</th>
+                                <td>{{ sub.father_name }}</td>
+                            </tr>
+
+                            <tr>
+                                <th>Class / Section</th>
+                                <td>{{ sub.class_name }} — {{ sub.section }}</td>
+                            </tr>
+
+                            <tr>
+                                <th>Examination Type</th>
+                                <td>{{ sub.exam_type }}</td>
+                            </tr>
+
+                            <tr>
+                                <th>Submitted On</th>
+                                <td>{{ sub.created_at }}</td>
+                            </tr>
+
+                            <tr>
+                                <th>Application Status</th>
+                                <td>
+                                    {% if sub.status == 'approved' %}
+                                        <span class="status-badge status-approved">
+                                            Approved
+                                        </span>
+                                    {% elif sub.status == 'rejected' %}
+                                        <span class="status-badge status-rejected">
+                                            Rejected
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-pending">
+                                            Pending Verification
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        {% if sub.selected_subjects %}
+                            <div class="preview-subjects">
+                                {% for subject in sub.selected_subjects %}
+                                    <span>{{ subject }}</span>
+                                {% endfor %}
+                            </div>
                         {% endif %}
+
                     </div>
-                </div>
 
-                <div class="subject-heading">
-                    <h4>SUBJECT SELECTION <span class="required">*</span></h4>
-                    <span class="subject-count">
-                        <i class="fa-solid fa-book-open"></i>
-                        <span id="subjectCount">0</span> Selected
-                    </span>
-                </div>
+                {% endfor %}
 
-                <div id="subjects" class="subjects-grid">
-                    <div class="subject-empty">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                        <p>Please select a class to load subjects.</p>
-                    </div>
-                </div>
-
-                <small id="subjectsError" class="error"></small>
-
-            </section>
-
-            <!-- DECLARATION -->
-            <section class="form-section">
-                <div class="section-heading">
-                    <div class="section-icon">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <div>
-                        <h3>PARENT / GUARDIAN DECLARATION</h3>
-                        <p>Confirmation of the submitted information</p>
-                    </div>
-                </div>
-
-                <label class="declaration">
-                    <input type="checkbox" id="declaration" name="declaration" value="yes">
-                    <span>
-                        I hereby confirm that all the information provided
-                        in this examination form is correct to the best
-                        of my knowledge. I accept responsibility for
-                        the accuracy of the information.
-                        <span class="required">*</span>
-                    </span>
-                </label>
-
-                <small id="declarationError" class="error"></small>
-            </section>
-
-            <!-- ACTIONS -->
-            <div class="actions no-print">
-
-                <button type="button" id="previewForm" class="btn btn-primary">
-                    <i class="fa-solid fa-eye"></i> Preview Form
-                </button>
-
-                <button type="submit" id="submitForm" class="btn btn-gold">
-                    <i class="fa-solid fa-paper-plane"></i> Submit Form
-                </button>
-
-                <button type="button" id="printForm" class="btn btn-outline">
-                    <i class="fa-solid fa-print"></i> Print Form
-                </button>
-
-                <a href="{{ url_for('user_dashboard') }}"
-                   class="btn btn-danger btn-back">
-                    <i class="fa-solid fa-arrow-left"></i> Dashboard
+                <a
+                    href="{{ url_for('user_dashboard') }}"
+                    class="btn btn-primary"
+                    style="margin-top: 12px;"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Dashboard
                 </a>
 
+            </section>
+
+
+        {% else %}
+
+            <!-- =================================================
+                 EXAMINATION FORM
+            ================================================== -->
+
+            <div class="instruction-banner no-print">
+                <i class="fa-solid fa-circle-info"></i>
+
+                <div>
+                    <strong>Important Instructions</strong><br>
+                    Please fill in all information carefully. Fields marked
+                    with <span class="required">*</span> are mandatory.
+                    Review your details before submitting the form.
+                </div>
             </div>
-        </form>
 
-        <!-- PREVIEW PANEL -->
-        <section id="previewPanel" hidden>
-            <div class="preview-toolbar no-print">
-                <h3><i class="fa-solid fa-file-lines"></i> FORM PREVIEW</h3>
 
-                <button type="button" id="editForm" class="btn btn-outline">
-                    <i class="fa-solid fa-pen"></i> Edit Form
-                </button>
+            <!-- FORM PROGRESS -->
 
-                <button type="button" id="previewSubmit" class="btn btn-gold">
-                    <i class="fa-solid fa-check"></i> Confirm & Submit
-                </button>
+            <div class="form-progress no-print">
 
-                <button type="button" id="previewPrint" class="btn btn-outline">
-                    <i class="fa-solid fa-print"></i> Print
-                </button>
+                <div class="progress-step">
+                    <span class="progress-number">01</span>
+                    <span>Student Details</span>
+                </div>
+
+                <div class="progress-step">
+                    <span class="progress-number">02</span>
+                    <span>Examination Details</span>
+                </div>
+
+                <div class="progress-step">
+                    <span class="progress-number">03</span>
+                    <span>Declaration</span>
+                </div>
+
             </div>
 
-            <div id="previewContent" class="preview-document"></div>
-        </section>
 
-        <div id="notification" class="notification no-print" hidden
-             role="status" aria-live="polite"></div>
+            <form
+                id="examForm"
+                method="POST"
+                action="{{ url_for('exam_form') }}"
+                novalidate
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+
+                <!-- =============================================
+                     SECTION 01: STUDENT DETAILS
+                ============================================== -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="fa-solid fa-user-graduate"></i>
+                        </div>
+
+                        <div>
+                            <h3>STUDENT INFORMATION</h3>
+                            <p>Personal and academic details of the student</p>
+                        </div>
+
+                        <span class="section-number">01</span>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="field">
+
+                            <label for="studentName">
+                                Student's Full Name
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="studentName"
+                                name="studentName"
+                                maxlength="100"
+                                autocomplete="name"
+                                placeholder="Enter student's full name"
+                                required
+                                value="{{ prefill.studentName | default('', true) }}"
+                            >
+
+                            <small id="studentNameError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="fatherName">
+                                Father's Name
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="fatherName"
+                                name="fatherName"
+                                maxlength="100"
+                                placeholder="Enter father's name"
+                                required
+                                value="{{ prefill.fatherName | default('', true) }}"
+                            >
+
+                            <small id="fatherNameError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="motherName">
+                                Mother's Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="motherName"
+                                name="motherName"
+                                maxlength="100"
+                                placeholder="Enter mother's name"
+                                value="{{ prefill.motherName | default('', true) }}"
+                            >
+
+                            <small id="motherNameError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="dob">
+                                Date of Birth
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="date"
+                                id="dob"
+                                name="dob"
+                                required
+                                value="{{ prefill.dob | default('', true) }}"
+                            >
+
+                            <small id="dobError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="gender">
+                                Gender
+                                <span class="required">*</span>
+                            </label>
+
+                            <select id="gender" name="gender" required>
+
+                                <option value="">Select Gender</option>
+
+                                <option value="Male"
+                                    {% if prefill.gender == 'Male' %}selected{% endif %}>
+                                    Male
+                                </option>
+
+                                <option value="Female"
+                                    {% if prefill.gender == 'Female' %}selected{% endif %}>
+                                    Female
+                                </option>
+
+                                <option value="Other"
+                                    {% if prefill.gender == 'Other' %}selected{% endif %}>
+                                    Other
+                                </option>
+
+                            </select>
+
+                            <small id="genderError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="className">
+                                Class
+                                <span class="required">*</span>
+                            </label>
+
+                            <select id="className" name="className" required>
+
+                                <option value="">Select Class</option>
+
+                                {% for c in classes %}
+                                    <option
+                                        value="{{ c }}"
+                                        {% if prefill.className == c %}selected{% endif %}
+                                    >
+                                        {{ c }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+
+                            <small id="classNameError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="section">
+                                Section
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="section"
+                                name="section"
+                                maxlength="20"
+                                placeholder="Enter section"
+                                required
+                                value="{{ prefill.section | default('', true) }}"
+                            >
+
+                            <small id="sectionError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="rollNumber">
+                                Roll Number
+                            </label>
+
+                            <input
+                                type="text"
+                                id="rollNumber"
+                                name="rollNumber"
+                                maxlength="30"
+                                placeholder="Enter roll number"
+                                value="{{ prefill.rollNumber | default('', true) }}"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="admissionNumber">
+                                Admission Number
+                            </label>
+
+                            <input
+                                type="text"
+                                id="admissionNumber"
+                                name="admissionNumber"
+                                maxlength="50"
+                                placeholder="Enter admission number"
+                                value="{{ prefill.admissionNumber | default('', true) }}"
+                            >
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="studentMobile">
+                                Student Mobile Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="studentMobile"
+                                name="studentMobile"
+                                inputmode="numeric"
+                                maxlength="10"
+                                placeholder="10-digit mobile number"
+                                value="{{ prefill.studentMobile | default('', true) }}"
+                            >
+
+                            <small class="field-hint">
+                                Enter a valid 10-digit mobile number, if available.
+                            </small>
+
+                            <small id="studentMobileError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="parentMobile">
+                                Parent / Guardian Mobile
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="parentMobile"
+                                name="parentMobile"
+                                inputmode="numeric"
+                                maxlength="10"
+                                placeholder="Enter parent mobile number"
+                                required
+                                value="{{ prefill.parentMobile | default('', true) }}"
+                            >
+
+                            <small id="parentMobileError" class="error"></small>
+
+                        </div>
+
+
+                        <div class="field wide">
+
+                            <label for="address">
+                                Complete Residential Address
+                                <span class="required">*</span>
+                            </label>
+
+                            <textarea
+                                id="address"
+                                name="address"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Enter complete residential address"
+                                required
+                            >{{ prefill.address | default('', true) }}</textarea>
+
+                            <small id="addressError" class="error"></small>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- =============================================
+                     SECTION 02: EXAMINATION DETAILS
+                ============================================== -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="fa-solid fa-file-circle-check"></i>
+                        </div>
+
+                        <div>
+                            <h3>EXAMINATION DETAILS</h3>
+                            <p>Select the examination and subjects applicable to the student</p>
+                        </div>
+
+                        <span class="section-number">02</span>
+
+                    </div>
+
+
+                    <div class="exam-grid">
+
+                        <div class="exam-info">
+
+                            <label>Academic Session</label>
+
+                            <input
+                                type="text"
+                                value="2026–2027"
+                                readonly
+                            >
+
+                        </div>
+
+
+                        <div class="exam-info">
+
+                            <label for="examType">
+                                Examination Type
+                                <span class="required">*</span>
+                            </label>
+
+                            <select id="examType" name="examType" required>
+
+                                <option value="">Select Examination</option>
+
+                                {% for e in available_exams %}
+                                    <option value="{{ e }}">{{ e }}</option>
+                                {% endfor %}
+
+                            </select>
+
+                            <small id="examTypeError" class="error"></small>
+
+                            {% if submitted_map %}
+                                <small class="submitted-note">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Previously submitted:
+                                    {{ submitted_map.keys()|list|join(', ') }}
+                                </small>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="subject-header">
+
+                        <h4>
+                            SUBJECT SELECTION
+                            <span class="required">*</span>
+                        </h4>
+
+                        <span class="subject-count">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span id="subjectCount">0</span>
+                            Selected
+                        </span>
+
+                    </div>
+
+
+                    <div id="subjects" class="subjects-grid">
+
+                        <div class="subject-empty">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                            <p>Please select a class to load available subjects.</p>
+                        </div>
+
+                    </div>
+
+                    <small id="subjectsError" class="error"></small>
+
+                </section>
+
+
+                <!-- =============================================
+                     SECTION 03: DECLARATION
+                ============================================== -->
+
+                <section class="form-section">
+
+                    <div class="section-heading">
+
+                        <div class="section-icon">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+
+                        <div>
+                            <h3>PARENT / GUARDIAN DECLARATION</h3>
+                            <p>Confirmation and acceptance of the submitted information</p>
+                        </div>
+
+                        <span class="section-number">03</span>
+
+                    </div>
+
+
+                    <label class="declaration">
+
+                        <input
+                            type="checkbox"
+                            id="declaration"
+                            name="declaration"
+                            value="yes"
+                        >
+
+                        <span>
+                            I hereby declare that all the information provided
+                            in this examination form is true and correct to the
+                            best of my knowledge. I understand that the school
+                            may verify the submitted information, and I accept
+                            responsibility for its accuracy.
+
+                            <span class="required">*</span>
+                        </span>
+
+                    </label>
+
+                    <small id="declarationError" class="error"></small>
+
+                </section>
+
+
+                <!-- =============================================
+                     FORM ACTIONS
+                ============================================== -->
+
+                <div class="form-actions no-print">
+
+                    <button
+                        type="button"
+                        id="previewForm"
+                        class="btn btn-primary"
+                    >
+                        <i class="fa-solid fa-eye"></i>
+                        Preview Form
+                    </button>
+
+
+                    <button
+                        type="submit"
+                        id="submitForm"
+                        class="btn btn-gold"
+                    >
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Submit Examination Form
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="printForm"
+                        class="btn btn-outline"
+                    >
+                        <i class="fa-solid fa-print"></i>
+                        Print Form
+                    </button>
+
+
+                    <a
+                        href="{{ url_for('user_dashboard') }}"
+                        class="btn btn-danger btn-dashboard"
+                    >
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Dashboard
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- =============================================
+                 PREVIEW PANEL
+            ============================================== -->
+
+            <section id="previewPanel" hidden>
+
+                <div class="preview-toolbar no-print">
+
+                    <h3>
+                        <i class="fa-solid fa-file-lines"></i>
+                        EXAMINATION FORM PREVIEW
+                    </h3>
+
+
+                    <button
+                        type="button"
+                        id="editForm"
+                        class="btn btn-outline"
+                    >
+                        <i class="fa-solid fa-pen"></i>
+                        Edit
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="previewSubmit"
+                        class="btn btn-gold"
+                    >
+                        <i class="fa-solid fa-check"></i>
+                        Confirm & Submit
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="previewPrint"
+                        class="btn btn-outline"
+                    >
+                        <i class="fa-solid fa-print"></i>
+                        Print
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="previewContent"
+                    class="preview-document"
+                ></div>
+
+            </section>
+
+
+            <!-- NOTIFICATION -->
+
+            <div
+                id="notification"
+                class="notification no-print"
+                hidden
+                role="status"
+                aria-live="polite"
+            ></div>
 
         {% endif %}
+
     </main>
+
 </div>
 
+
 {% if not already_submitted %}
-<!-- DYNAMIC SUBJECT DATA -->
+
+<!-- =========================================================
+     DYNAMIC SUBJECT DATA
+========================================================== -->
+
 <script>
     const DB_SUBJECTS = {{ subjects_dict | tojson }};
-    const ACADEMIC_YEAR = '2026-2027';
+    const ACADEMIC_YEAR = "2026-2027";
 </script>
+
+
+<!-- =========================================================
+     EXAMINATION FORM JAVASCRIPT
+========================================================== -->
 
 <script>
 (function () {
@@ -1146,6 +2157,7 @@
     const $ = id => document.getElementById(id);
 
     const form = $("examForm");
+
     if (!form) return;
 
     const previewPanel = $("previewPanel");
@@ -1156,372 +2168,808 @@
     const notification = $("notification");
     const examTypeSelect = $("examType");
 
-    let notificationTimer;
+    let notificationTimer = null;
     let isSubmitting = false;
+
+
+    /* =====================================================
+       HTML ESCAPING
+    ====================================================== */
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;", "<": "&lt;", ">": "&gt;",
-            '"': "&quot;", "'": "&#39;"
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
         })[char]);
     }
 
+
+    /* =====================================================
+       NOTIFICATIONS
+    ====================================================== */
+
     function showNotification(message, error = false) {
+
         notification.textContent = message;
-        notification.classList.toggle("error-message", error);
+
+        notification.classList.toggle(
+            "error-message",
+            error
+        );
+
         notification.hidden = false;
 
         clearTimeout(notificationTimer);
+
         notificationTimer = setTimeout(() => {
             notification.hidden = true;
         }, 3500);
     }
 
-    function getSubjects(className) {
-        if (!className || !DB_SUBJECTS) return [];
-        const raw = DB_SUBJECTS[className];
-        if (!raw) return [];
-        const list = Array.isArray(raw) ? raw : [];
 
-        return list.map(item => {
-            if (typeof item === "string" || typeof item === "number") {
-                return { value: String(item), label: String(item) };
+    /* =====================================================
+       SUBJECT DATA
+    ====================================================== */
+
+    function getSubjects(className) {
+
+        if (!className || !DB_SUBJECTS) {
+            return [];
+        }
+
+        const raw = DB_SUBJECTS[className];
+
+        if (!raw || !Array.isArray(raw)) {
+            return [];
+        }
+
+        return raw.map(item => {
+
+            if (
+                typeof item === "string" ||
+                typeof item === "number"
+            ) {
+                return {
+                    value: String(item),
+                    label: String(item)
+                };
             }
+
             if (item && typeof item === "object") {
-                const value = item.value ?? item.name ?? item.subject ?? "";
-                const label = item.label ?? item.name ?? item.subject ?? value;
-                return { value: String(value), label: String(label) };
+
+                const value =
+                    item.value ??
+                    item.name ??
+                    item.subject ??
+                    "";
+
+                const label =
+                    item.label ??
+                    item.name ??
+                    item.subject ??
+                    value;
+
+                return {
+                    value: String(value),
+                    label: String(label)
+                };
             }
+
             return null;
+
         }).filter(item => item && item.value.trim());
     }
 
+
+    /* =====================================================
+       RENDER SUBJECTS
+    ====================================================== */
+
     function renderSubjects() {
+
         const className = classSelect.value;
+
         const selected = new Set(
             Array.from(
-                subjectBox.querySelectorAll('input[name="subjects"]:checked')
+                subjectBox.querySelectorAll(
+                    'input[name="subjects"]:checked'
+                )
             ).map(input => input.value)
         );
 
         subjectBox.innerHTML = "";
 
         if (!className) {
+
             subjectBox.innerHTML = `
                 <div class="subject-empty">
                     <i class="fa-solid fa-graduation-cap"></i>
                     <p>Please select a class first.</p>
-                </div>`;
+                </div>
+            `;
+
             updateSubjectCount();
             return;
         }
 
+
         const subjects = getSubjects(className);
+
         if (!subjects.length) {
+
             subjectBox.innerHTML = `
                 <div class="subject-empty">
                     <i class="fa-solid fa-circle-info"></i>
                     <p>No subjects are available for this class.</p>
-                </div>`;
+                </div>
+            `;
+
             updateSubjectCount();
             return;
         }
 
+
         subjects.forEach((subject, index) => {
+
             const id = "subject_" + index;
+
             const wrapper = document.createElement("div");
             wrapper.className = "subject-option";
 
             const input = document.createElement("input");
+
             input.type = "checkbox";
             input.id = id;
             input.name = "subjects";
             input.value = subject.value;
             input.checked = selected.has(subject.value);
 
+
             const label = document.createElement("label");
+
             label.htmlFor = id;
             label.textContent = subject.label;
+
 
             wrapper.append(input, label);
             subjectBox.appendChild(wrapper);
 
+
             input.addEventListener("change", () => {
+
                 updateSubjectCount();
                 clearError("subjects");
+
             });
+
         });
+
 
         updateSubjectCount();
     }
 
+
+    /* =====================================================
+       SUBJECT COUNTER
+    ====================================================== */
+
     function updateSubjectCount() {
+
         const count = subjectBox.querySelectorAll(
             'input[name="subjects"]:checked'
         ).length;
+
         subjectCount.textContent = count;
     }
 
+
+    /* =====================================================
+       CLASS CHANGE
+    ====================================================== */
+
     classSelect.addEventListener("change", () => {
+
         renderSubjects();
         clearError("className");
+
     });
 
+
+    /* =====================================================
+       EXAM TYPE CHANGE
+    ====================================================== */
+
     if (examTypeSelect) {
+
         examTypeSelect.addEventListener("change", function () {
+
             const metaExam = $("metaExam");
-            if (metaExam) metaExam.textContent = this.value || '—';
+
+            if (metaExam) {
+                metaExam.textContent = this.value || "Not Selected";
+            }
+
             clearError("examType");
+
         });
+
     }
+
+
+    /* =====================================================
+       ERROR HANDLING
+    ====================================================== */
 
     function setError(id, message) {
+
         const input = $(id);
         const error = $(id + "Error");
-        if (input) input.classList.add("invalid");
-        if (error) error.textContent = message;
+
+        if (input) {
+            input.classList.add("invalid");
+        }
+
+        if (error) {
+            error.textContent = message;
+        }
     }
+
 
     function clearError(id) {
+
         const input = $(id);
         const error = $(id + "Error");
-        if (input) input.classList.remove("invalid");
-        if (error) error.textContent = "";
+
+        if (input) {
+            input.classList.remove("invalid");
+        }
+
+        if (error) {
+            error.textContent = "";
+        }
     }
+
 
     function clearAllErrors() {
-        document.querySelectorAll(".error").forEach(el => { el.textContent = ""; });
-        document.querySelectorAll(".invalid").forEach(el => { el.classList.remove("invalid"); });
+
+        document.querySelectorAll(".error").forEach(el => {
+            el.textContent = "";
+        });
+
+        document.querySelectorAll(".invalid").forEach(el => {
+            el.classList.remove("invalid");
+        });
+
     }
 
+
+    /* =====================================================
+       FORM VALIDATION
+    ====================================================== */
+
     function validateForm() {
+
         clearAllErrors();
+
         let valid = true;
         let firstInvalid = null;
 
+
         function fail(id, message) {
+
             setError(id, message);
+
             valid = false;
-            if (!firstInvalid) firstInvalid = $(id);
+
+            if (!firstInvalid) {
+                firstInvalid = $(id);
+            }
         }
+
 
         const requiredFields = [
+
             ["studentName", "Please enter student's full name."],
+
             ["fatherName", "Please enter father's name."],
+
             ["dob", "Please select date of birth."],
+
             ["gender", "Please select gender."],
+
             ["className", "Please select class."],
+
             ["section", "Please enter section."],
+
             ["parentMobile", "Please enter parent mobile number."],
+
             ["address", "Please enter complete address."]
+
         ];
 
+
         requiredFields.forEach(([id, message]) => {
-            const el = $(id);
-            if (!el || !el.value.trim()) fail(id, message);
+
+            const element = $(id);
+
+            if (!element || !element.value.trim()) {
+                fail(id, message);
+            }
+
         });
+
+
+        /* Date of birth validation */
 
         const dob = $("dob").value;
-        if (dob && dob > new Date().toISOString().slice(0, 10)) {
-            fail("dob", "Date of birth cannot be in the future.");
+
+        if (dob) {
+
+            const today = new Date();
+
+            const localToday = [
+                today.getFullYear(),
+                String(today.getMonth() + 1).padStart(2, "0"),
+                String(today.getDate()).padStart(2, "0")
+            ].join("-");
+
+            if (dob > localToday) {
+                fail("dob", "Date of birth cannot be in the future.");
+            }
         }
+
+
+        /* Mobile number validation */
 
         ["studentMobile", "parentMobile"].forEach(id => {
-            const el = $(id);
-            if (!el) return;
-            const value = el.value.trim();
+
+            const element = $(id);
+
+            if (!element) return;
+
+            const value = element.value.trim();
+
             if (value && !/^[6-9]\d{9}$/.test(value)) {
-                fail(id, "Enter a valid 10-digit Indian mobile number.");
+
+                fail(
+                    id,
+                    "Enter a valid 10-digit Indian mobile number."
+                );
+
             }
+
         });
 
+
+        /* Examination type validation */
+
         if (!examTypeSelect.value) {
-            fail("examType", "Please select examination type.");
+
+            fail(
+                "examType",
+                "Please select examination type."
+            );
+
         }
+
+
+        /* Subject validation */
 
         const selectedSubjects = subjectBox.querySelectorAll(
             'input[name="subjects"]:checked'
         );
+
         if (!selectedSubjects.length) {
-            $("subjectsError").textContent = "Please select at least one subject.";
+
+            $("subjectsError").textContent =
+                "Please select at least one subject.";
+
             valid = false;
-            if (!firstInvalid) firstInvalid = subjectBox;
+
+            if (!firstInvalid) {
+                firstInvalid = subjectBox;
+            }
+
         }
+
+
+        /* Declaration validation */
 
         if (!$("declaration").checked) {
+
             $("declarationError").textContent =
                 "Please accept the declaration before continuing.";
+
             valid = false;
-            if (!firstInvalid) firstInvalid = $("declaration");
+
+            if (!firstInvalid) {
+                firstInvalid = $("declaration");
+            }
+
         }
 
+
+        /* Show first invalid field */
+
         if (!valid && firstInvalid) {
-            firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-            if (firstInvalid.focus) firstInvalid.focus({ preventScroll: true });
-            showNotification("Please correct the highlighted fields.", true);
+
+            firstInvalid.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            if (typeof firstInvalid.focus === "function") {
+
+                firstInvalid.focus({
+                    preventScroll: true
+                });
+
+            }
+
+            showNotification(
+                "Please correct the highlighted fields.",
+                true
+            );
+
         }
+
 
         return valid;
     }
 
+
+    /* =====================================================
+       GET FORM DATA
+    ====================================================== */
+
     function getFormData() {
+
         const data = {};
 
         form.querySelectorAll(
             "input:not([type=checkbox]):not([type=hidden]), select, textarea"
         ).forEach(input => {
+
             data[input.name] = input.value.trim();
+
         });
 
+
         data.subjects = Array.from(
-            subjectBox.querySelectorAll('input[name="subjects"]:checked')
+            subjectBox.querySelectorAll(
+                'input[name="subjects"]:checked'
+            )
         ).map(input => input.value);
 
+
         data.declaration = $("declaration").checked;
+
         return data;
     }
 
+
+    /* =====================================================
+       PREVIEW GENERATOR
+    ====================================================== */
+
     function createPreview() {
+
         const d = getFormData();
 
-        const row = (label, value) => `
-            <tr>
-                <th>${escapeHTML(label)}</th>
-                <td>${escapeHTML(value || "—")}</td>
-            </tr>`;
 
-        const subjects = d.subjects.map(subject =>
-            `<span>${escapeHTML(subject)}</span>`
-        ).join("");
+        function row(label, value) {
+
+            return `
+                <tr>
+                    <th>${escapeHTML(label)}</th>
+                    <td>${escapeHTML(value || "—")}</td>
+                </tr>
+            `;
+        }
+
+
+        const subjects = d.subjects.map(subject => {
+
+            return `
+                <span>${escapeHTML(subject)}</span>
+            `;
+
+        }).join("");
+
 
         previewContent.innerHTML = `
+
             <div class="preview-school">
+
                 <h2>RES. SHANTI NIKETAN SHISHU VIDYA MANDIR</h2>
+
                 <p>NAVINAGAR (JAMUI)</p>
-                <p>Academic Session: ${escapeHTML(ACADEMIC_YEAR)}</p>
-                <h3>ONLINE EXAMINATION FORM</h3>
+
+                <p>
+                    Academic Session: ${escapeHTML(ACADEMIC_YEAR)}
+                </p>
+
+                <h3>EXAMINATION FORM</h3>
+
             </div>
 
+
             <div class="preview-block">
-                <h4>STUDENT DETAILS</h4>
+
+                <h4>STUDENT INFORMATION</h4>
+
                 <table class="preview-table">
+
                     ${row("Student Name", d.studentName)}
+
                     ${row("Father's Name", d.fatherName)}
+
                     ${row("Mother's Name", d.motherName)}
+
                     ${row("Date of Birth", d.dob)}
+
                     ${row("Gender", d.gender)}
+
                     ${row("Class", d.className)}
+
                     ${row("Section", d.section)}
+
                     ${row("Roll Number", d.rollNumber)}
+
                     ${row("Admission Number", d.admissionNumber)}
+
                     ${row("Student Mobile", d.studentMobile)}
+
                     ${row("Parent Mobile", d.parentMobile)}
-                    ${row("Full Address", d.address)}
+
+                    ${row("Complete Address", d.address)}
+
                 </table>
+
             </div>
 
+
             <div class="preview-block">
+
                 <h4>EXAMINATION DETAILS</h4>
+
                 <table class="preview-table">
+
                     ${row("Academic Session", ACADEMIC_YEAR)}
+
                     ${row("Examination Type", d.examType)}
-                    ${row("Selected Subjects", d.subjects.length)}
+
+                    ${row("Number of Subjects", d.subjects.length)}
+
                 </table>
+
             </div>
 
+
             <div class="preview-block">
+
                 <h4>SELECTED SUBJECTS</h4>
-                <div class="preview-subjects">${subjects}</div>
+
+                <div class="preview-subjects">
+                    ${subjects}
+                </div>
+
             </div>
+
 
             <div class="preview-declaration">
+
                 <strong>PARENT / GUARDIAN DECLARATION</strong>
+
                 <p>
-                    I confirm that the information provided in this form
-                    is correct to the best of my knowledge.
+                    I confirm that all the information provided in this
+                    examination form is correct to the best of my knowledge.
                 </p>
-                <strong>Status: Accepted</strong>
+
+                <strong>Declaration: Accepted</strong>
+
             </div>
+
 
             <div class="preview-signatures">
+
                 <div>Parent / Guardian Signature</div>
+
                 <div>School Authority Signature</div>
+
             </div>
+
         `;
+
     }
 
+
+    /* =====================================================
+       PREVIEW BUTTON
+    ====================================================== */
+
     $("previewForm").addEventListener("click", () => {
+
         if (!validateForm()) return;
+
         createPreview();
+
         form.hidden = true;
         previewPanel.hidden = false;
-        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
     });
+
+
+    /* =====================================================
+       EDIT BUTTON
+    ====================================================== */
 
     $("editForm").addEventListener("click", () => {
+
         previewPanel.hidden = true;
         form.hidden = false;
-        window.scrollTo({ top: form.offsetTop - 20, behavior: "smooth" });
+
+        window.scrollTo({
+            top: form.offsetTop - 20,
+            behavior: "smooth"
+        });
+
     });
 
+
+    /* =====================================================
+       FINAL SUBMISSION
+    ====================================================== */
+
     function submitExamForm() {
+
         if (isSubmitting) return;
+
+
         if (!validateForm()) {
+
             previewPanel.hidden = true;
             form.hidden = false;
+
             return;
         }
 
-        isSubmitting = true;
-        const submitButton = $("submitForm");
-        submitButton.disabled = true;
-        submitButton.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
 
-        form.submit();
+        isSubmitting = true;
+
+
+        const submitButton = $("submitForm");
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Submitting...
+        `;
+
+
+        /*
+           Native form submission is intentional here.
+           It sends the original POST request and CSRF token
+           without triggering the submit event listener again.
+        */
+
+        HTMLFormElement.prototype.submit.call(form);
+
     }
+
 
     form.addEventListener("submit", event => {
+
         event.preventDefault();
+
         if (!validateForm()) return;
+
         submitExamForm();
+
     });
 
-    $("previewSubmit").addEventListener("click", submitExamForm);
+
+    $("previewSubmit").addEventListener(
+        "click",
+        submitExamForm
+    );
+
+
+    /* =====================================================
+       PRINT FORM
+    ====================================================== */
 
     function printForm() {
+
         if (!validateForm()) return;
+
         createPreview();
+
         form.hidden = true;
         previewPanel.hidden = false;
+
         window.print();
+
     }
 
-    $("printForm").addEventListener("click", printForm);
-    $("previewPrint").addEventListener("click", () => window.print());
 
-    form.querySelectorAll("input, select, textarea").forEach(input => {
+    $("printForm").addEventListener(
+        "click",
+        printForm
+    );
+
+
+    $("previewPrint").addEventListener(
+        "click",
+        () => window.print()
+    );
+
+
+    /* =====================================================
+       INPUT CLEANING AND LIVE ERROR CLEARING
+    ====================================================== */
+
+    form.querySelectorAll(
+        "input, select, textarea"
+    ).forEach(input => {
+
+
         input.addEventListener("input", () => {
+
             clearError(input.id);
-            if (input.id === "studentMobile" || input.id === "parentMobile") {
-                input.value = input.value.replace(/\D/g, "").slice(0, 10);
+
+
+            if (
+                input.id === "studentMobile" ||
+                input.id === "parentMobile"
+            ) {
+
+                input.value = input.value
+                    .replace(/\D/g, "")
+                    .slice(0, 10);
+
             }
+
         });
+
 
         input.addEventListener("change", () => {
+
             clearError(input.id);
+
         });
+
     });
 
-    // Initialize
+
+    /* =====================================================
+       INITIALIZATION
+    ====================================================== */
+
     renderSubjects();
 
+
     const metaExam = $("metaExam");
+
     if (metaExam && examTypeSelect) {
-        metaExam.textContent = examTypeSelect.value || 'Half Yearly';
+
+        metaExam.textContent =
+            examTypeSelect.value || "Not Selected";
+
     }
+
 })();
 </script>
+
 {% endif %}
 
 </body>

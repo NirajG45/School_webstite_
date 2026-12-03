@@ -6442,13 +6442,19 @@ def results_page():
 
 
 # =========================================
-# EXAM FORM — GET (render) + POST (submit)
-# One student can submit only ONE examination form.
+# EXAMINATION FORM — SECURE SUBMISSION + SAVED FORM
+# Supports Student and Parent accounts.
+# One examination registration per student.
 # =========================================
 @app.route('/exam-form', methods=['GET', 'POST'])
 @login_required
 def exam_form():
+
     db = get_db()
+
+    # -----------------------------------------
+    # 1. AUTHENTICATED USER
+    # -----------------------------------------
 
     user = get_user_by_id(session['user_id'])
 
@@ -6456,127 +6462,250 @@ def exam_form():
         session.clear()
         return redirect(url_for('login_page'))
 
+    # -----------------------------------------
+    # 2. RESOLVE STUDENT
+    # Student login  -> logged-in student
+    # Parent login   -> linked child
+    # -----------------------------------------
+
     student, resolve_error = _resolve_exam_student(db, user)
 
     if resolve_error:
         flash(resolve_error, 'error')
         return redirect(url_for('user_dashboard'))
 
-    student_id = student['id']
+    student_data = dict(student)
+    student_id = student_data['id']
 
-    # ==================================================
-    # POST — Form submission
-    # ==================================================
+    # -----------------------------------------
+    # 3. LOAD AVAILABLE CLASSES AND SUBJECTS
+    # -----------------------------------------
+
+    classes = get_all_classes(db)
+    subjects_dict = _get_subjects_dict(db)
+
+    # -----------------------------------------
+    # 4. POST — SUBMIT EXAMINATION FORM
+    # -----------------------------------------
+
     if request.method == 'POST':
 
-        # ---------- Read and sanitize ----------
-        student_name = (request.form.get('studentName') or '').strip()[:100]
-        father_name = (request.form.get('fatherName') or '').strip()[:100]
-        mother_name = (request.form.get('motherName') or '').strip()[:100]
-        dob = (request.form.get('dob') or '').strip()
-        gender = (request.form.get('gender') or '').strip()
-        class_name = (request.form.get('className') or '').strip()
-        section = (request.form.get('section') or '').strip()[:20]
-        roll_no = (request.form.get('rollNumber') or '').strip()[:30]
-        admission_no = (request.form.get('admissionNumber') or '').strip()[:50]
-        student_mobile = (request.form.get('studentMobile') or '').strip()
-        parent_mobile = (request.form.get('parentMobile') or '').strip()
-        address = (request.form.get('address') or '').strip()[:500]
-        exam_type = (request.form.get('examType') or '').strip()
-        declaration = request.form.get('declaration') == 'yes'
-        subjects = request.form.getlist('subjects')
+        # -------------------------------------
+        # Read submitted examination details
+        # -------------------------------------
 
-        # ---------- Validate ----------
+        submitted_name = (
+            request.form.get('studentName') or ''
+        ).strip()[:100]
+
+        submitted_class = (
+            request.form.get('className') or ''
+        ).strip()
+
+        submitted_section = (
+            request.form.get('section') or ''
+        ).strip()[:20]
+
+        submitted_roll = (
+            request.form.get('rollNumber') or ''
+        ).strip()[:30]
+
+        submitted_admission = (
+            request.form.get('admissionNumber') or ''
+        ).strip()[:50]
+
+        exam_type = (
+            request.form.get('examType') or ''
+        ).strip()
+
+        declaration = (
+            request.form.get('declaration') == 'yes'
+        )
+
+        requested_subjects = request.form.getlist('subjects')
+
+        # -------------------------------------
+        # Use registered student profile data
+        # rather than trusting hidden fields
+        # -------------------------------------
+
+        student_name = (
+            student_data.get('name') or submitted_name
+        ).strip()[:100]
+
+        father_name = (
+            student_data.get('father_name') or ''
+        ).strip()[:100]
+
+        mother_name = (
+            student_data.get('mother_name') or ''
+        ).strip()[:100]
+
+        dob = (
+            student_data.get('dob') or ''
+        ).strip()
+
+        gender = (
+            student_data.get('gender') or ''
+        ).strip()
+
+        class_name = (
+            student_data.get('class_name')
+            or student_data.get('child_class')
+            or submitted_class
+        )
+
+        section = (
+            student_data.get('section') or submitted_section
+        )
+
+        roll_no = (
+            student_data.get('roll_no') or submitted_roll
+        )
+
+        admission_no = (
+            student_data.get('admission_no') or submitted_admission
+        )
+
+        student_mobile = (
+            student_data.get('phone') or ''
+        ).strip()
+
+        parent_mobile = (
+            student_data.get('father_mobile')
+            or student_data.get('guardian_mobile')
+            or student_data.get('emergency_contact')
+            or ''
+        ).strip()
+
+        address = (
+            student_data.get('address') or ''
+        ).strip()[:500]
+
+        # -------------------------------------
+        # 5. VALIDATION
+        # -------------------------------------
+
         errors = []
 
+        # Student details
         if not student_name:
-            errors.append('Student full name required hai.')
-
-        if not father_name:
-            errors.append('Father name required hai.')
-
-        if not dob:
-            errors.append('Date of birth required hai.')
-        else:
-            try:
-                parsed_dob = datetime.strptime(dob, '%Y-%m-%d').date()
-                if parsed_dob > date.today():
-                    errors.append('Date of birth future me nahi ho sakti.')
-            except ValueError:
-                errors.append('Valid date of birth enter karein.')
-
-        if gender not in ('Male', 'Female', 'Other'):
-            errors.append('Valid gender select karein.')
+            errors.append('Student name is required.')
 
         if not class_name:
-            errors.append('Class select karein.')
+            errors.append('Please select a class.')
 
         if not section:
-            errors.append('Section required hai.')
+            errors.append('Section is required.')
 
-        if not parent_mobile:
-            errors.append('Parent mobile required hai.')
-        elif not re.fullmatch(r'[6-9]\d{9}', parent_mobile):
-            errors.append('Parent mobile valid 10-digit hona chahiye.')
+        # Class must exist in the school's class list.
+        if classes and class_name not in classes:
+            errors.append('Invalid class selected.')
 
-        if student_mobile and not re.fullmatch(r'[6-9]\d{9}', student_mobile):
-            errors.append('Student mobile valid 10-digit hona chahiye.')
-
-        if not address:
-            errors.append('Complete address required hai.')
-
+        # Examination type
         if exam_type not in EXAM_TYPES:
             errors.append(
-                f'Exam type {", ".join(EXAM_TYPES)} me se hona chahiye.'
+                'Please select a valid examination type.'
             )
 
-        if not subjects:
-            errors.append('Kam se kam ek subject select karein.')
-
+        # Declaration
         if not declaration:
-            errors.append('Declaration accept karna zaroori hai.')
+            errors.append(
+                'Please accept the examination declaration.'
+            )
+
+        # -------------------------------------
+        # 6. VALIDATE SUBJECTS AGAINST CLASS
+        # -------------------------------------
+
+        allowed_subjects = subjects_dict.get(class_name, [])
+
+        # Remove empty values and duplicate subject selections.
+        selected_subjects = list(dict.fromkeys(
+            subject.strip()
+            for subject in requested_subjects
+            if isinstance(subject, str) and subject.strip()
+        ))
+
+        if not allowed_subjects:
+            errors.append(
+                'No subjects are configured for the selected class. '
+                'Please contact the school office.'
+            )
+
+        elif not selected_subjects:
+            errors.append(
+                'Please select at least one examination subject.'
+            )
+
+        elif any(
+            subject not in allowed_subjects
+            for subject in selected_subjects
+        ):
+            errors.append(
+                'Invalid subject selection. '
+                'Please select subjects available for your class.'
+            )
+
+        # -------------------------------------
+        # 7. STOP IF VALIDATION FAILS
+        # -------------------------------------
 
         if errors:
+
             for error in errors:
                 flash(error, 'error')
 
             return redirect(url_for('exam_form'))
 
-        # ==================================================
-        # IMPORTANT: ATOMIC DUPLICATE SUBMISSION PROTECTION
-        # ==================================================
+        # -------------------------------------
+        # 8. ATOMIC DUPLICATE CHECK + INSERT
+        #
+        # BEGIN IMMEDIATE locks the SQLite
+        # write transaction before checking.
+        #
+        # A student can submit only ONE form,
+        # irrespective of Half Yearly or Annual.
+        # -------------------------------------
+
         try:
-            # Lock SQLite for writing before checking.
-            # This prevents two simultaneous POST requests from
-            # passing the duplicate check together.
+
             begin_write_transaction(db)
 
-            # Check ALL examination types for this student.
             existing = db.execute(
-                """
+                '''
                 SELECT id, exam_type, created_at
                 FROM exam_registrations
                 WHERE student_id = ?
+                ORDER BY id DESC
                 LIMIT 1
-                """,
+                ''',
                 (student_id,)
             ).fetchone()
 
+            # ---------------------------------
+            # Already submitted
+            # ---------------------------------
+
             if existing:
+
                 db.rollback()
 
                 flash(
-                    'Aap apna examination form pehle hi submit kar chuke hain. '
-                    'Ek student sirf ek baar examination form submit kar sakta hai. '
-                    'Dobara submit karne ki zaroorat nahi hai.',
-                    'warning'
+                    'Your examination form has already been submitted. '
+                    'Only one examination form is allowed per student. '
+                    'You can print your previously submitted form.',
+                    'info'
                 )
 
                 return redirect(url_for('exam_form'))
 
-            # ---------- Insert new registration ----------
+            # ---------------------------------
+            # Insert registration
+            # ---------------------------------
+
             db.execute(
-                """
+                '''
                 INSERT INTO exam_registrations (
                     student_id,
                     student_name,
@@ -6597,131 +6726,206 @@ def exam_form():
                     declaration_accepted
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
+                ''',
                 (
                     student_id,
                     student_name,
-                    father_name,
+                    father_name or 'Not provided',
                     mother_name or None,
-                    dob,
-                    gender,
+                    dob or None,
+                    gender or None,
                     class_name,
                     section,
                     roll_no or None,
                     admission_no or None,
                     student_mobile or None,
-                    parent_mobile,
-                    address,
+                    parent_mobile or '',
+                    address or None,
                     exam_type,
-                    json.dumps(subjects),
+                    json.dumps(selected_subjects),
                     'pending',
                     1
                 )
             )
 
+            # Commit registration
             db.commit()
 
-        except sqlite3.IntegrityError:
-            db.rollback()
+            app.logger.info(
+                'Examination form submitted successfully: '
+                'student_id=%s, exam_type=%s',
+                student_id,
+                exam_type
+            )
 
             flash(
-                'Aapka examination form pehle hi submit ho chuka hai.',
-                'warning'
+                'Your examination form has been submitted successfully. '
+                'You can now print your submitted examination form.',
+                'success'
+            )
+
+            # Post/Redirect/Get prevents browser refresh
+            # from submitting the same form again.
+            return redirect(url_for('exam_form'))
+
+        except sqlite3.IntegrityError:
+
+            db.rollback()
+
+            app.logger.warning(
+                'Duplicate examination registration prevented: '
+                'student_id=%s',
+                student_id
+            )
+
+            flash(
+                'Your examination form has already been submitted. '
+                'Duplicate submissions are not allowed.',
+                'info'
             )
 
             return redirect(url_for('exam_form'))
 
         except Exception:
+
             db.rollback()
 
             app.logger.exception(
-                'Exam form submission failed for student_id=%s',
+                'Examination form submission failed for student_id=%s',
                 student_id
             )
 
             flash(
-                'Form submit nahi ho paaya. Thodi der baad try karein.',
+                'Unable to submit your examination form. '
+                'Please try again later.',
                 'error'
             )
 
             return redirect(url_for('exam_form'))
 
-        # ---------- Successful submission ----------
-        flash(
-            f'Aapka "{exam_type}" examination form successfully submit ho gaya!',
-            'success'
-        )
+    # -----------------------------------------
+    # 9. GET — FETCH SAVED REGISTRATIONS
+    # -----------------------------------------
 
-        # Post / Redirect / Get protection
-        return redirect(url_for('exam_form'))
-
-    # ==================================================
-    # GET — Check previous submissions
-    # ==================================================
     submitted_rows = db.execute(
-        """
+        '''
         SELECT *
         FROM exam_registrations
         WHERE student_id = ?
         ORDER BY id DESC
-        """,
+        ''',
         (student_id,)
     ).fetchall()
 
-    # Preserve the latest record for each exam type.
+    # -----------------------------------------
+    # 10. PREPARE SAVED FORMS FOR PRINTING
+    #
+    # Keep the latest record for each exam type.
+    # This also allows old registrations from
+    # before the one-submission restriction
+    # to remain visible and printable.
+    # -----------------------------------------
+
     submitted_map = {}
 
     for row in submitted_rows:
-        exam_name = row['exam_type']
 
-        if exam_name not in submitted_map:
-            submitted_map[exam_name] = _decode_subjects(dict(row))
+        row_data = _decode_subjects(dict(row))
 
-    # IMPORTANT:
-    # Even one previous submission blocks the entire form.
+        exam_name = row_data.get('exam_type')
+
+        if exam_name and exam_name not in submitted_map:
+            submitted_map[exam_name] = row_data
+
+    # -----------------------------------------
+    # 11. ONE FORM PER STUDENT
+    # -----------------------------------------
+
     already_submitted = bool(submitted_rows)
 
-    available_exams = (
-        [] if already_submitted
-        else list(EXAM_TYPES)
-    )
+    if already_submitted:
+        available_exams = []
+    else:
+        available_exams = list(EXAM_TYPES)
 
-    # ---------- Prefill from student record ----------
+    # -----------------------------------------
+    # 12. PREFILL STUDENT INFORMATION
+    # -----------------------------------------
+
     prefill = {
-        'studentName': student['name'] or '',
-        'fatherName': student['father_name'] or '',
-        'motherName': student['mother_name'] or '',
-        'dob': student['dob'] or '',
-        'gender': student['gender'] or '',
+
+        'studentName': (
+            student_data.get('name') or ''
+        ),
+
+        'fatherName': (
+            student_data.get('father_name') or ''
+        ),
+
+        'motherName': (
+            student_data.get('mother_name') or ''
+        ),
+
+        'dob': (
+            student_data.get('dob') or ''
+        ),
+
+        'gender': (
+            student_data.get('gender') or ''
+        ),
+
         'className': (
-            student['class_name']
-            or student['child_class']
+            student_data.get('class_name')
+            or student_data.get('child_class')
             or ''
         ),
-        'section': student['section'] or '',
-        'rollNumber': student['roll_no'] or '',
-        'admissionNumber': student['admission_no'] or '',
-        'studentMobile': student['phone'] or '',
+
+        'section': (
+            student_data.get('section') or ''
+        ),
+
+        'rollNumber': (
+            student_data.get('roll_no') or ''
+        ),
+
+        'admissionNumber': (
+            student_data.get('admission_no') or ''
+        ),
+
+        'studentMobile': (
+            student_data.get('phone') or ''
+        ),
+
         'parentMobile': (
-            student['father_mobile']
-            or student['guardian_mobile']
-            or student['emergency_contact']
+            student_data.get('father_mobile')
+            or student_data.get('guardian_mobile')
+            or student_data.get('emergency_contact')
             or ''
         ),
-        'address': student['address'] or '',
+
+        'address': (
+            student_data.get('address') or ''
+        )
     }
 
-    classes = get_all_classes(db)
-    subjects_dict = _get_subjects_dict(db)
+    # -----------------------------------------
+    # 13. RENDER EXAMINATION FORM
+    # -----------------------------------------
 
     return render_template(
         'exam_form.html',
+
         already_submitted=already_submitted,
+
         submitted_map=submitted_map,
+
         available_exams=available_exams,
+
         classes=classes,
+
         subjects_dict=subjects_dict,
-        prefill=prefill,
+
+        prefill=prefill
     )
 
 

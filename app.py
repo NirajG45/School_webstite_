@@ -20,6 +20,8 @@ import logging
 from datetime import date
 from urllib.parse import urlparse
 from collections import defaultdict
+from html.parser import HTMLParser
+from html import escape as _html_escape
 
 # =========================================
 # 1. APP CONFIGURATION
@@ -655,6 +657,27 @@ def init_db():
             db.execute(
                 "ALTER TABLE exam_questions ADD COLUMN created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP"
             )
+        if 'print_html' not in _question_cols:
+            db.execute("ALTER TABLE exam_questions ADD COLUMN print_html TEXT")
+
+        # Rich question-paper preview: save formatted question content and
+        # the paper-specific footer selection without rebuilding existing data.
+        _paper_cols = {
+            row[1] for row in db.execute("PRAGMA table_info(exam_papers)").fetchall()
+        }
+        if 'print_footer_message' not in _paper_cols:
+            db.execute("ALTER TABLE exam_papers ADD COLUMN print_footer_message TEXT")
+
+        db.execute('''CREATE TABLE IF NOT EXISTS question_paper_footer_messages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            message TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE(user_id, message),
+            FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+        )''')
+        db.execute('''CREATE INDEX IF NOT EXISTS idx_qp_footer_user_created
+            ON question_paper_footer_messages(user_id, created_at DESC, id DESC)''')
 
         # Default school settings (required — not dummy data)
         db.execute("INSERT OR IGNORE INTO school_settings (key, value) VALUES ('fee_qr_url', '')")
@@ -5907,7 +5930,8 @@ def print_question_paper(paper_id):
             options,
             marks,
             lines,
-            question_type
+            question_type,
+            print_html
         FROM exam_questions
         WHERE paper_id = ?
         ORDER BY id
@@ -5957,7 +5981,17 @@ def print_question_paper(paper_id):
             get_setting('school_logo_url')
             or get_setting('school_logo')
         ),
-        watermark_logo_url=url_for('static', filename='images/school_logo.png')
+        watermark_logo_url=url_for('static', filename='images/school_logo.png'),
+        footer_messages=db.execute(
+            '''SELECT id, message, created_at
+               FROM question_paper_footer_messages
+               WHERE user_id = ?
+               ORDER BY created_at DESC, id DESC
+               LIMIT 3''',
+            (user['id'],)
+        ).fetchall(),
+        selected_footer_message=paper['print_footer_message'] or '',
+        csrf_value=generate_csrf_token()
     )
 
 
@@ -7670,7 +7704,8 @@ def api_update_question(q_id):
                 options = ?,
                 marks = ?,
                 lines = ?,
-                question_type = ?
+                question_type = ?,
+                print_html = CASE WHEN ? = 1 THEN NULL ELSE print_html END
             WHERE id = ?
               AND paper_id = ?
         """, (
@@ -7680,6 +7715,13 @@ def api_update_question(q_id):
             marks,
             lines,
             question_type,
+            int(
+                (question['question_text'] or '') != question_text
+                or (question['options'] or '') != (options or '')
+                or _normalize_question_type(question['question_type']) != question_type
+                or int(question['marks'] or 0) != marks
+                or int(question['lines'] or 0) != lines
+            ),
             q_id,
             question['paper_id']
         ))
@@ -7709,6 +7751,427 @@ def api_update_question(q_id):
             'success': False,
             'error': 'Unable to update question.'
         }), 500
+
+
+# ------------------------------------------------------------
+# Question Paper Print Studio: safe rich-content persistence.
+# Only simple formatting and locally uploaded question-paper images
+# are retained. Scripts, event handlers, remote images and CSS are removed.
+# ------------------------------------------------------------
+class _QuestionPrintHTMLSanitizer(HTMLParser):
+    ALLOWED_TAGS = {
+        'div', 'p', 'span', 'strong', 'b', 'em', 'i', 'u', 'br',
+        'ul', 'ol', 'li', 'img', 'figure', 'sub', 'sup'
+    }
+    VOID_TAGS = {'br', 'img'}
+    BLOCKED_TAGS = {'script', 'style', 'iframe', 'object', 'embed', 'svg', 'math'}
+    ALLOWED_CLASSES = {
+        'qp-q-top', 'qp-q-text', 'qp-q-marks', 'qp-question-extra',
+        'qp-extra-block', 'qp-extra-label', 'qp-stimulus', 'qp-assertion',
+        'qp-answer-choices', 'qp-answer-choice', 'qp-choice-box',
+        'qp-choice-mark', 'qp-match-columns', 'qp-match-column',
+        'qp-match-title', 'qp-match-list', 'qp-tf-response-box',
+        'qp-sequence-list', 'qp-or-choice', 'qp-diagram-space',
+        'qp-map-space', 'qp-answer-line', 'qp-image-block', 'qp-inserted-image'
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.output = []
+        self.blocked_depth = 0
+        self.open_tags = []
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        attrs = dict(attrs)
+        if tag in self.BLOCKED_TAGS:
+            self.blocked_depth += 1
+            return
+        if self.blocked_depth or tag not in self.ALLOWED_TAGS:
+            return
+
+        safe_attrs = []
+        if tag in {'div', 'p', 'span', 'figure', 'li'}:
+            classes = [
+                item for item in str(attrs.get('class', '')).split()
+                if item in self.ALLOWED_CLASSES
+            ]
+            if classes:
+                safe_attrs.append(('class', ' '.join(classes)))
+        if tag == 'ol' and attrs.get('type') in {'1', 'A', 'a', 'I', 'i'}:
+            safe_attrs.append(('type', attrs['type']))
+        if tag == 'img':
+            src = str(attrs.get('src', '')).strip()
+            if not re.fullmatch(r'/static/uploads/question_paper/[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp)', src, re.I):
+                return
+            safe_attrs.append(('src', src))
+            alt = str(attrs.get('alt', ''))[:200]
+            safe_attrs.append(('alt', alt))
+            for dim in ('width', 'height'):
+                try:
+                    value = int(attrs.get(dim, 0))
+                except (TypeError, ValueError):
+                    value = 0
+                if 20 <= value <= 1600:
+                    safe_attrs.append((dim, str(value)))
+            image_id = str(attrs.get('data-image-id', ''))
+            if re.fullmatch(r'[A-Za-z0-9_-]{8,64}', image_id):
+                safe_attrs.append(('data-image-id', image_id))
+        rendered_attrs = ''.join(
+            f' {name}="{_html_escape(value, quote=True)}"'
+            for name, value in safe_attrs
+        )
+        self.output.append(f'<{tag}{rendered_attrs}>')
+        if tag not in self.VOID_TAGS:
+            self.open_tags.append(tag)
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in self.BLOCKED_TAGS and self.blocked_depth:
+            self.blocked_depth -= 1
+            return
+        if self.blocked_depth or tag not in self.ALLOWED_TAGS or tag in self.VOID_TAGS:
+            return
+        if tag in self.open_tags:
+            # Close nested tags safely up to the requested tag.
+            while self.open_tags:
+                current = self.open_tags.pop()
+                self.output.append(f'</{current}>')
+                if current == tag:
+                    break
+
+    def handle_data(self, data):
+        if not self.blocked_depth:
+            self.output.append(_html_escape(data, quote=False))
+
+    def handle_entityref(self, name):
+        if not self.blocked_depth:
+            self.output.append(f'&amp;{_html_escape(name)};')
+
+    def close(self):
+        super().close()
+        while self.open_tags:
+            self.output.append(f'</{self.open_tags.pop()}>')
+
+    def clean(self, raw):
+        self.feed(raw or '')
+        self.close()
+        return ''.join(self.output)
+
+
+class _QuestionPrintTextExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self.question_parts = []
+        self.question_tags = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if self.question_tags and tag in {'br', 'div', 'p', 'li'}:
+            self.question_parts.append('\n')
+        if 'qp-q-text' in str(attrs.get('class', '')).split():
+            self.question_tags.append(tag)
+
+    def handle_endtag(self, tag):
+        if self.question_tags and tag in {'div', 'p', 'li'}:
+            self.question_parts.append('\n')
+        if tag in self.question_tags:
+            index = len(self.question_tags) - 1 - self.question_tags[::-1].index(tag)
+            self.question_tags.pop(index)
+
+    def handle_data(self, data):
+        self.parts.append(data)
+        if self.question_tags:
+            self.question_parts.append(data)
+
+    def text(self):
+        source = self.question_parts or self.parts
+        value = ''.join(source)
+        value = re.sub(r'[ \t\f\v]*\n[ \t\f\v]*', '\n', value)
+        value = re.sub(r'\n{3,}', '\n\n', value)
+        value = re.sub(r'[ \t]+', ' ', value)
+        return value.strip()
+
+
+
+def _sanitize_question_print_html(raw_html):
+    sanitizer = _QuestionPrintHTMLSanitizer()
+    cleaned = sanitizer.clean(str(raw_html or ''))
+    if len(cleaned) > 120000:
+        raise ValueError('Formatted question content is too large (maximum 120 KB per question).')
+    extractor = _QuestionPrintTextExtractor()
+    extractor.feed(cleaned)
+    extractor.close()
+    plain_text = extractor.text()
+    if len(plain_text) > 6000:
+        raise ValueError('Question text is too long after editing.')
+    if not plain_text and '<img ' not in cleaned:
+        raise ValueError('A question must contain text or an inserted image.')
+    return cleaned, plain_text
+
+
+@app.route('/question-papers/<int:paper_id>/api/save-print-content', methods=['POST'])
+@login_required
+def api_save_question_print_content(paper_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    payload = request.get_json(silent=True)
+    contents = payload.get('questions') if isinstance(payload, dict) else None
+    if not isinstance(contents, list) or not contents or len(contents) > 500:
+        return jsonify({'success': False, 'error': 'No editable question content was received.'}), 400
+
+    sanitized = []
+    total_size = 0
+    seen_ids = set()
+    try:
+        for item in contents:
+            if not isinstance(item, dict):
+                raise ValueError('Invalid question update payload.')
+            q_id = int(item.get('id'))
+            if q_id in seen_ids:
+                continue
+            seen_ids.add(q_id)
+            clean_html, plain_text = _sanitize_question_print_html(item.get('html', ''))
+            total_size += len(clean_html)
+            if total_size > 1500000:
+                raise ValueError('The combined print edits are too large. Save in smaller batches.')
+            sanitized.append((q_id, clean_html, plain_text))
+
+        valid_ids = {
+            row['id'] for row in db.execute(
+                'SELECT id FROM exam_questions WHERE paper_id = ?', (paper_id,)
+            ).fetchall()
+        }
+        if not seen_ids.issubset(valid_ids):
+            return jsonify({'success': False, 'error': 'One or more questions do not belong to this paper.'}), 403
+
+        for q_id, clean_html, plain_text in sanitized:
+            db.execute('''
+                UPDATE exam_questions
+                SET print_html = ?, question_text = ?
+                WHERE id = ? AND paper_id = ?
+            ''', (clean_html, plain_text[:6000], q_id, paper_id))
+        db.commit()
+        return jsonify({
+            'success': True,
+            'message': f'{len(sanitized)} question(s) saved successfully.',
+            'questions': [{'id': q_id, 'html': clean_html} for q_id, clean_html, _ in sanitized]
+        })
+    except (TypeError, ValueError) as error:
+        db.rollback()
+        return jsonify({'success': False, 'error': str(error)}), 400
+    except Exception:
+        db.rollback()
+        app.logger.exception('Print preview content save failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to save print-preview edits.'}), 500
+
+
+
+@app.route('/question-papers/<int:paper_id>/api/question/<int:q_id>', methods=['DELETE'])
+@login_required
+def api_delete_print_preview_question(paper_id, q_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+    try:
+        cursor = db.execute(
+            'DELETE FROM exam_questions WHERE id = ? AND paper_id = ?',
+            (q_id, paper_id)
+        )
+        if not cursor.rowcount:
+            db.rollback()
+            return jsonify({'success': False, 'error': 'Question not found.'}), 404
+        db.commit()
+        return jsonify({'success': True, 'message': 'Question deleted successfully.'})
+    except Exception:
+        db.rollback()
+        app.logger.exception('Preview question deletion failed for question_id=%s', q_id)
+        return jsonify({'success': False, 'error': 'Unable to delete this question.'}), 500
+
+
+@app.route('/question-papers/<int:paper_id>/api/upload-image', methods=['POST'])
+@login_required
+def api_upload_question_paper_image(paper_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    upload = request.files.get('image')
+    if not upload or not upload.filename:
+        return jsonify({'success': False, 'error': 'Choose an image first.'}), 400
+    raw = upload.stream.read(8 * 1024 * 1024 + 1)
+    if len(raw) > 8 * 1024 * 1024:
+        return jsonify({'success': False, 'error': 'Image must be 8 MB or smaller.'}), 400
+
+    try:
+        Image.MAX_IMAGE_PIXELS = 25_000_000
+        image = Image.open(io.BytesIO(raw))
+        image.verify()
+        image = Image.open(io.BytesIO(raw))
+        if image.format not in {'PNG', 'JPEG', 'WEBP'}:
+            raise ValueError('Only PNG, JPG and WEBP images are supported.')
+        image = ImageOps.exif_transpose(image)
+        image.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
+        has_alpha = image.mode in {'RGBA', 'LA'} or (image.mode == 'P' and 'transparency' in image.info)
+        folder = Path(app.config['UPLOAD_FOLDER']) / 'question_paper'
+        folder.mkdir(parents=True, exist_ok=True)
+        filename = secrets.token_hex(16) + ('.png' if has_alpha else '.jpg')
+        target = folder / filename
+        if has_alpha:
+            image.convert('RGBA').save(target, format='PNG', optimize=True)
+        else:
+            image.convert('RGB').save(target, format='JPEG', quality=90, optimize=True)
+        public_url = url_for('static', filename='uploads/question_paper/' + filename)
+        return jsonify({'success': True, 'url': public_url, 'width': image.width, 'height': image.height})
+    except (OSError, ValueError, Image.DecompressionBombError, Image.DecompressionBombWarning) as error:
+        return jsonify({'success': False, 'error': str(error) or 'The selected file is not a valid image.'}), 400
+    except Exception:
+        app.logger.exception('Question-paper image upload failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Image upload failed.'}), 500
+
+
+@app.route('/question-papers/<int:paper_id>/api/footer-messages', methods=['POST'])
+@login_required
+def api_add_question_paper_footer_message(paper_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    payload = request.get_json(silent=True)
+    message = str(payload.get('message', '') if isinstance(payload, dict) else '').strip()
+    if not message or len(message) > 240:
+        return jsonify({'success': False, 'error': 'Footer message must contain 1–240 characters.'}), 400
+
+    try:
+        existing = db.execute('''
+            SELECT id FROM question_paper_footer_messages
+            WHERE user_id = ? AND message = ?
+        ''', (user['id'], message)).fetchone()
+        auto_removed = False
+        if not existing:
+            count = db.execute('''
+                SELECT COUNT(*) AS total FROM question_paper_footer_messages WHERE user_id = ?
+            ''', (user['id'],)).fetchone()['total']
+            if count >= 3:
+                oldest = db.execute('''
+                    SELECT id FROM question_paper_footer_messages
+                    WHERE user_id = ? ORDER BY created_at ASC, id ASC LIMIT 1
+                ''', (user['id'],)).fetchone()
+                if oldest:
+                    db.execute(
+                        'DELETE FROM question_paper_footer_messages WHERE id = ? AND user_id = ?',
+                        (oldest['id'], user['id'])
+                    )
+                    auto_removed = True
+            db.execute('''
+                INSERT INTO question_paper_footer_messages (user_id, message)
+                VALUES (?, ?)
+            ''', (user['id'], message))
+        db.execute(
+            'UPDATE exam_papers SET print_footer_message = ? WHERE id = ?',
+            (message, paper_id)
+        )
+        db.commit()
+        messages = db.execute('''
+            SELECT id, message FROM question_paper_footer_messages
+            WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 3
+        ''', (user['id'],)).fetchall()
+        return jsonify({
+            'success': True,
+            'messages': [{'id': row['id'], 'message': row['message']} for row in messages],
+            'selected': message,
+            'auto_removed_oldest': auto_removed
+        })
+    except Exception:
+        db.rollback()
+        app.logger.exception('Footer message save failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to save footer message.'}), 500
+
+
+@app.route('/question-papers/<int:paper_id>/api/footer-messages/<int:message_id>', methods=['DELETE'])
+@login_required
+def api_delete_question_paper_footer_message(paper_id, message_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    row = db.execute('''
+        SELECT message FROM question_paper_footer_messages
+        WHERE id = ? AND user_id = ?
+    ''', (message_id, user['id'])).fetchone()
+    if not row:
+        return jsonify({'success': False, 'error': 'Footer message not found.'}), 404
+    try:
+        db.execute(
+            'DELETE FROM question_paper_footer_messages WHERE id = ? AND user_id = ?',
+            (message_id, user['id'])
+        )
+        if (paper['print_footer_message'] or '') == row['message']:
+            db.execute('UPDATE exam_papers SET print_footer_message = NULL WHERE id = ?', (paper_id,))
+        db.commit()
+        messages = db.execute('''
+            SELECT id, message FROM question_paper_footer_messages
+            WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT 3
+        ''', (user['id'],)).fetchall()
+        refreshed = db.execute('SELECT print_footer_message FROM exam_papers WHERE id = ?', (paper_id,)).fetchone()
+        return jsonify({
+            'success': True,
+            'messages': [{'id': item['id'], 'message': item['message']} for item in messages],
+            'selected': (refreshed['print_footer_message'] or '') if refreshed else ''
+        })
+    except Exception:
+        db.rollback()
+        app.logger.exception('Footer message delete failed for id=%s', message_id)
+        return jsonify({'success': False, 'error': 'Unable to delete footer message.'}), 500
+
+
+@app.route('/question-papers/<int:paper_id>/api/select-footer', methods=['POST'])
+@login_required
+def api_select_question_paper_footer(paper_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+    payload = request.get_json(silent=True)
+    message_id = payload.get('message_id') if isinstance(payload, dict) else None
+    selected = ''
+    if message_id not in (None, '', 0, '0'):
+        try:
+            message_id = int(message_id)
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid footer message selection.'}), 400
+        row = db.execute('''
+            SELECT message FROM question_paper_footer_messages
+            WHERE id = ? AND user_id = ?
+        ''', (message_id, user['id'])).fetchone()
+        if not row:
+            return jsonify({'success': False, 'error': 'Selected footer message was not found.'}), 404
+        selected = row['message']
+    try:
+        db.execute('UPDATE exam_papers SET print_footer_message = ? WHERE id = ?', (selected or None, paper_id))
+        db.commit()
+        return jsonify({'success': True, 'selected': selected})
+    except Exception:
+        db.rollback()
+        app.logger.exception('Footer message selection failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to update the paper footer.'}), 500
+
+
+
 
 
 # ---------- REPORTS DASHBOARD ----------

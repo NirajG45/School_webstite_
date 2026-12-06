@@ -206,6 +206,35 @@ def migrate_users_table(db):
         if col not in existing:
             db.execute(f'ALTER TABLE users ADD COLUMN {col} {coltype}')
 
+
+def make_initial_password(full_name):
+    """Build the standard first-login password from a user's first/last name.
+
+    Examples:
+      "Amit Kumar Singh" -> "amit_singh@4506"
+      "Rahul Kumar"      -> "rahul_kumar@4506"
+      "Rahul"            -> "rahul@4506"
+    """
+    parts = re.findall(r"[^\W_]+", str(full_name or "").strip().casefold(), flags=re.UNICODE)
+    if not parts:
+        raise ValueError("A valid user name is required to create the initial password.")
+    name_part = f"{parts[0]}_{parts[-1]}" if len(parts) > 1 else parts[0]
+    return f"{name_part}@4506"
+
+
+
+def migrate_initial_name_passwords(db):
+    """
+    Automatic bulk password migration disabled.
+
+    Existing users can receive the new name-based initial password
+    through the Admin Reset Password feature.
+
+    This prevents expensive password hashing during every app startup.
+    """
+    return
+
+
 def migrate_attendance_table(db):
     """Add subject column to attendance if it doesn't exist."""
     existing = {row[1] for row in db.execute("PRAGMA table_info(attendance)").fetchall()}
@@ -2132,8 +2161,8 @@ def admin_create_user():
             fields['photo_url'] = photo_url
 
         unique_id = generate_unique_id(role)
-        temporary_password = secrets.token_urlsafe(12)
-        hashed    = generate_password_hash(temporary_password)
+        temporary_password = make_initial_password(name)
+        hashed = generate_password_hash(temporary_password)
 
         if role == 'student' and not fields.get('admission_no'):
             fields['admission_no'] = unique_id
@@ -2289,20 +2318,55 @@ def admin_change_role(user_id):
     flash('User role updated successfully.', 'success')
     return redirect(url_for('admin_users'))
 
+
 @app.route('/admin/users/reset-password/<int:user_id>', methods=['POST'])
 @admin_required
 def admin_reset_password(user_id):
     db = get_db()
-    user = db.execute('SELECT id FROM users WHERE id = ?', (user_id,)).fetchone()
+
+    user = db.execute(
+        'SELECT id, name FROM users WHERE id = ?',
+        (user_id,)
+    ).fetchone()
+
     if not user:
         flash('User not found.', 'error')
         return redirect(url_for('admin_users'))
-    temporary_password = secrets.token_urlsafe(12)
-    db.execute('UPDATE users SET password_hash = ?, force_password_change = 1 WHERE id = ?',
-               (generate_password_hash(temporary_password), user_id))
-    db.commit()
-    flash(f'Password reset. One-time temporary password: {temporary_password}. Share it securely.', 'success')
+
+    try:
+        temporary_password = make_initial_password(user['name'])
+        hashed_password = generate_password_hash(temporary_password)
+
+        db.execute(
+            '''
+            UPDATE users
+            SET password_hash = ?,
+                force_password_change = 1
+            WHERE id = ?
+            ''',
+            (hashed_password, user_id)
+        )
+
+        db.commit()
+
+        flash(
+            f'Password reset successfully. '
+            f'Initial password: {temporary_password}. '
+            f'User must change it after login.',
+            'success'
+        )
+
+    except Exception:
+        db.rollback()
+        app.logger.exception('Password reset failed')
+
+        flash(
+            'Unable to reset password. Please try again.',
+            'error'
+        )
+
     return redirect(url_for('admin_users'))
+
 
 @app.route('/admin/users/toggle/<int:user_id>', methods=['POST'])
 @admin_required

@@ -48,46 +48,6 @@
 .qp-sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 4px 24px #00000012;padding:10mm 12mm;box-sizing:border-box;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;overflow:hidden}
 .qp-sheet.qp-landscape-preview{width:297mm;min-height:210mm;padding:7mm 8mm}
 
-
-/* Optional print watermark and question-only typography controls. */
-.qp-rendered-sheet,.qp-half-sheet{position:relative;isolation:isolate}
-.qp-rendered-sheet::before,.qp-half-sheet::before{
- content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
- background-image:url("{{ watermark_logo_url or url_for('static', filename='images/school_logo.png') }}");background-repeat:no-repeat;
- background-position:center center;background-size:44% auto;opacity:.075;
-}
-.qp-rendered-sheet.qp-watermark-off::before,.qp-half-sheet.qp-watermark-off::before{display:none}
-.qp-rendered-sheet>*,.qp-half-sheet>*{position:relative;z-index:1}
-.qp-rendered-sheet .qp-q-text,.qp-half-sheet .qp-q-text,
-.qp-rendered-sheet .qp-answer-choices,.qp-half-sheet .qp-answer-choices,
-.qp-rendered-sheet .qp-match-list,.qp-half-sheet .qp-match-list,
-.qp-rendered-sheet .qp-assertion,.qp-half-sheet .qp-assertion,
-.qp-rendered-sheet .qp-stimulus,.qp-half-sheet .qp-stimulus,
-.qp-rendered-sheet .qp-section-heading,.qp-half-sheet .qp-section-heading,
-.qp-rendered-sheet .qp-extra-label,.qp-half-sheet .qp-extra-label,
-.qp-rendered-sheet .qp-match-title,.qp-half-sheet .qp-match-title{
- /* Keep the selected Latin font while providing dependable Devanagari fallbacks. */
- font-family:var(--qp-question-font-family,inherit),"Nirmala UI","Mangal","Noto Sans Devanagari",sans-serif!important;
-}
-.qp-rendered-sheet.qp-custom-question-size .qp-q-text,
-.qp-half-sheet.qp-custom-question-size .qp-q-text,
-.qp-rendered-sheet.qp-custom-question-size .qp-answer-choices,
-.qp-half-sheet.qp-custom-question-size .qp-answer-choices,
-.qp-rendered-sheet.qp-custom-question-size .qp-answer-choice,
-.qp-half-sheet.qp-custom-question-size .qp-answer-choice{
- font-size:var(--qp-question-font-size)!important;
-}
-.qp-rendered-sheet .qp-q-text,.qp-half-sheet .qp-q-text,
-.qp-rendered-sheet .qp-answer-choices,.qp-half-sheet .qp-answer-choices{
- line-height:1.3;
-}
-.qp-page-footer{white-space:pre-wrap;text-align:center;font-size:8pt;line-height:1.25;color:#333;overflow-wrap:anywhere}
-.qp-control textarea{display:block;width:100%;min-height:56px;resize:vertical;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033;font-family:inherit;font-size:12px;font-weight:500;line-height:1.4;box-sizing:border-box}
-.qp-control input[type="range"]{width:100%;accent-color:#0f766e}
-.qp-inline-setting{display:flex;align-items:center;gap:9px;color:#334155;font-size:12px;font-weight:700}
-.qp-inline-setting input{width:16px;height:16px;accent-color:#0f766e}
-.qp-setting-value{font-size:12px;font-weight:850;color:#0f766e}
-
 /* Two complete copies on one landscape sheet */
 .qp-print-stage.qp-two-up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:3mm;width:min(100%,297mm);margin:0 auto}
 .qp-print-stage.qp-two-up .qp-sheet{width:100%;min-width:0;min-height:196mm;padding:4mm 4mm;font-size:9.4pt;line-height:1.22;box-shadow:0 3px 16px #00000012;overflow:visible}
@@ -458,6 +418,45 @@
     .qp-rendered-sheet[data-class-band="primary-upper"] .qp-q-num{font-size:11.3pt!important;line-height:1.32!important}
 }
 
+
+/* ============================================================
+   WORD-LIKE PREVIEW EDITOR + REUSABLE FOOTER LIBRARY
+   ============================================================ */
+.qp-editor-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.qp-editor-toolbar .qp-tool-group{display:flex;align-items:center;gap:5px;padding-right:9px;margin-right:2px;border-right:1px solid #e2e8f0}
+.qp-editor-toolbar .qp-tool-group:last-of-type{border-right:0}
+.qp-edit-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid #dbe3ed;border-radius:8px;background:#fff;color:#263449;font:700 12px/1 system-ui,sans-serif;cursor:pointer}
+.qp-edit-btn:hover{background:#eff6ff;border-color:#93c5fd;color:#174ea6}
+.qp-edit-btn.qp-edit-primary{background:#0f766e;color:#fff;border-color:#0f766e}
+.qp-edit-btn.qp-edit-primary:hover{background:#115e59}
+.qp-edit-btn:disabled{opacity:.5;cursor:not-allowed}
+.qp-edit-status{margin-left:auto;color:#64748b;font:600 11px/1.4 system-ui,sans-serif}
+.qp-footer-panel{margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.qp-footer-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.qp-footer-panel-head strong{font-size:13px;color:#172033}
+.qp-footer-add-row{display:flex;gap:8px;align-items:center}
+.qp-footer-add-row input{flex:1;min-width:0;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;font:13px system-ui,sans-serif}
+.qp-footer-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qp-footer-message{display:flex;align-items:center;gap:7px;max-width:100%;padding:7px 9px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc}
+.qp-footer-message.active{border-color:#0f9f6e;background:#effcf6}
+.qp-footer-message-text{max-width:340px;overflow-wrap:anywhere;color:#334155;font:12px/1.4 system-ui,sans-serif}
+.qp-footer-warning{display:none;margin:9px 0 0;padding:8px 10px;border:1px solid #fca5a5;border-radius:8px;background:#fff1f2;color:#b91c1c;font:700 11px/1.5 system-ui,sans-serif}
+.qp-footer-warning.visible{display:block}
+.qp-footer-status{margin:8px 0 0;color:#64748b;font:11px/1.45 system-ui,sans-serif}
+.qp-q-content[contenteditable="true"]{outline:none;cursor:text}
+.qp-rendered-pages .qp-q-content[contenteditable="true"]:focus{outline:1px dashed #60a5fa;outline-offset:2px}
+.qp-rendered-pages .qp-q-content img{max-width:100%;height:auto;vertical-align:middle;object-fit:contain}
+.qp-rendered-pages .qp-q-content img.qp-image-active{outline:2px solid #0ea5e9;outline-offset:2px;cursor:pointer}
+.qp-image-size-control{display:flex;align-items:center;gap:7px;color:#475569;font:11px system-ui,sans-serif}
+.qp-image-size-control input{width:110px}
+.qp-page-footer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center!important;font-size:8pt!important;line-height:1.2!important;padding:2mm 0 0!important;margin-top:2mm!important}
+.qp-rendered-sheet .qp-page-body{min-height:0}
+@media print{
+  .qp-editor-toolbar,.qp-footer-panel{display:none!important}
+  .qp-rendered-pages .qp-q-content[contenteditable="true"]{outline:0!important}
+  .qp-rendered-pages .qp-q-content img.qp-image-active{outline:0!important}
+}
+
 </style>
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
@@ -507,53 +506,60 @@
                 </span>
                 <span class="qp-control-hint" id="qp-pages-hint">Available in Landscape mode. Prints two identical copies side by side on one sheet.</span>
             </label>
-
-            <label class="qp-control" for="qp-question-font">
-                <span class="qp-control-label"><i class="fa-solid fa-font" aria-hidden="true"></i> Question font</span>
-                <span class="qp-select-wrap"><select id="qp-question-font">
-                    <option value="Cambria, Georgia, serif">Cambria</option>
-                    <option value="Calibri, Arial, sans-serif">Calibri</option>
-                    <option value="'Times New Roman', Times, serif" selected>Times New Roman</option>
-                    <option value="Arial, Helvetica, sans-serif">Arial</option>
-                    <option value="Georgia, serif">Georgia</option>
-                    <option value="Verdana, Geneva, sans-serif">Verdana</option>
-                    <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
-                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
-                    <option value="Garamond, serif">Garamond</option>
-                    <option value="'Book Antiqua', Palatino, serif">Book Antiqua</option>
-                    <option value="'Palatino Linotype', Palatino, serif">Palatino Linotype</option>
-                    <option value="Constantia, Georgia, serif">Constantia</option>
-                    <option value="Candara, Calibri, sans-serif">Candara</option>
-                    <option value="Corbel, Arial, sans-serif">Corbel</option>
-                    <option value="'Century Gothic', sans-serif">Century Gothic</option>
-                    <option value="'Lucida Sans', 'Lucida Grande', sans-serif">Lucida Sans</option>
-                    <option value="'Courier New', Courier, monospace">Courier New</option>
-                    <option value="Consolas, 'Courier New', monospace">Consolas</option>
-                </select></span>
-                <span class="qp-control-hint">Font applies only to question text; school header remains unchanged.</span>
-            </label>
-            <div class="qp-control">
-                <label class="qp-control-label" for="qp-question-size"><i class="fa-solid fa-text-height" aria-hidden="true"></i> Question text size</label>
-                <input id="qp-question-size" type="range" min="8" max="20" step="0.1" value="11">
-                <span class="qp-control-hint">Size: <strong class="qp-setting-value" id="qp-question-size-value">11 pt</strong> · MCQ options resize with question text. Hindi / हिन्दी supported.</span>
-            </div>
-            <div class="qp-control">
-                <span class="qp-control-label"><i class="fa-solid fa-stamp" aria-hidden="true"></i> School logo watermark</span>
-                <label class="qp-inline-setting" for="qp-watermark-toggle"><input id="qp-watermark-toggle" type="checkbox" checked> Show watermark (default ON)</label>
-                <span class="qp-control-hint">Light watermark stays behind questions without reducing text visibility.</span>
-            </div>
-            <div class="qp-control">
-                <span class="qp-control-label"><i class="fa-solid fa-align-left" aria-hidden="true"></i> Optional footer</span>
-                <label class="qp-inline-setting" for="qp-footer-toggle"><input id="qp-footer-toggle" type="checkbox"> Add footer to printed pages</label>
-                <textarea id="qp-footer-text" placeholder="Enter footer text (optional)" disabled></textarea>
-                <span class="qp-control-hint">If disabled or blank, the question paper remains unchanged.</span>
-            </div>
         </div>
 
         <div class="qp-toolbar-footer">
-            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Layout tip:</strong> Preview aur PDF ka page layout same rahega. School header sirf first page par aayega; next pages questions continue karenge.</span></p>
+            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Editing:</strong> Preview ke question text par click karke directly type, cut, copy, paste ya delete karein. Changes save karke PDF print karein.</span></p>
             <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save as PDF</button>
         </div>
+    </section>
+
+    <section class="qp-editor-toolbar no-print" aria-label="Edit question paper preview">
+        <div class="qp-tool-group">
+            <button type="button" class="qp-edit-btn" data-command="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" class="qp-edit-btn" data-command="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+            <button type="button" class="qp-edit-btn" data-command="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+        </div>
+        <div class="qp-tool-group">
+            <button type="button" class="qp-edit-btn" data-command="cut" title="Cut selected text"><i class="fa-solid fa-scissors"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="copy" title="Copy selected text"><i class="fa-regular fa-copy"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-paste-hint" title="Paste using Ctrl+V"><i class="fa-regular fa-paste"></i> Paste</button>
+            <button type="button" class="qp-edit-btn" data-command="undo" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="redo" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+        <div class="qp-tool-group">
+            <button type="button" class="qp-edit-btn" id="qp-insert-image"><i class="fa-regular fa-image"></i> Insert image</button>
+            <label class="qp-image-size-control">Image width
+                <input type="range" id="qp-image-width" min="50" max="600" step="10" value="220" disabled>
+            </label>
+            <button type="button" class="qp-edit-btn" id="qp-remove-image" disabled title="Remove selected image"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <input type="file" id="qp-image-file" accept="image/png,image/jpeg,image/webp" hidden>
+        <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
+        <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
+        <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
+    </section>
+
+    <section class="qp-footer-panel no-print" aria-label="Reusable printed page footer messages">
+        <div class="qp-footer-panel-head">
+            <strong><i class="fa-solid fa-message"></i> Add footer to printed pages</strong>
+            <span class="qp-qpe-count" id="qp-footer-count">{{ footer_messages|length }}/3 saved</span>
+        </div>
+        <div class="qp-footer-add-row">
+            <input type="text" id="qp-footer-input" maxlength="240" placeholder="Enter a footer message to reuse on other question papers" value="">
+            <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-footer-save"><i class="fa-solid fa-plus"></i> Save message</button>
+        </div>
+        <div class="qp-footer-list" id="qp-footer-list">
+            {% for item in footer_messages %}
+                <div class="qp-footer-message{% if item['message'] == selected_footer_message %} active{% endif %}" data-message-id="{{ item['id'] }}">
+                    <button type="button" class="qp-edit-btn qp-footer-use" data-id="{{ item['id'] }}">{% if item['message'] == selected_footer_message %}Selected{% else %}Use{% endif %}</button>
+                    <span class="qp-footer-message-text">{{ item['message'] }}</span>
+                    <button type="button" class="qp-edit-btn qp-footer-delete" data-id="{{ item['id'] }}" title="Delete saved message"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="qp-footer-warning" id="qp-footer-warning" role="alert">You can save a maximum of 3 footer messages. Please select one message to delete manually; otherwise, the oldest saved message will be deleted automatically when you save another.</div>
+        <p class="qp-footer-status" id="qp-footer-status">The selected message is saved with this paper and appears at the bottom of each printed page. Your saved messages remain available on other papers.</p>
     </section>
 
     <div class="qp-preview-label no-print">
@@ -597,23 +603,27 @@
                         {% if section and section|string|lower not in ['general','none',''] %}
                             <div class="qp-section-heading">
                                 <span>{{ section }}</span>
-                                <span>{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}</span>
+                                <span>{% if '(' not in (section|string) %}{% if qs|map(attribute='marks')|unique|list|length == 1 %}({{ qs|length }} × {{ qs[0]['marks'] }} = {{ section_marks.total }}){% else %}({{ qs|length }} Qs = {{ section_marks.total }} Marks){% endif %}{% endif %}</span>
                             </div>
                         {% endif %}
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
-                            <div class="qp-question" data-question-type="{{ q['question_type'] or 'normal' }}">
+                            <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}">
                                 <div class="qp-q-num">{{ numbering.value }}.</div>
-                                <div class="qp-q-content">
-                                    <div class="qp-q-top">
-                                        <div class="qp-q-text">{{ q['question_text'] }}</div>
-                                        <span class="qp-q-marks">{{ q['marks'] }}</span>
-                                    </div>
-                                    <div class="qp-question-extra"
-                                         data-type="{{ q['question_type'] or 'normal' }}"
-                                         data-options="{{ (q['options'] or '')|e }}"></div>
-                                    {% if q['lines']|int > 0 and q['question_type'] not in ['matching','mcq','multi_select','true_false','sequencing','odd_one_out'] %}
-                                        {% for _ in range(q['lines']|int) %}<div class="qp-answer-line"></div>{% endfor %}
+                                <div class="qp-q-content" data-question-id="{{ q['id'] }}"{% if q['print_html'] %} data-print-saved="1"{% endif %}>
+                                    {% if q['print_html'] %}
+                                        {{ q['print_html']|safe }}
+                                    {% else %}
+                                        <div class="qp-q-top">
+                                            <div class="qp-q-text">{{ q['question_text'] }}</div>
+                                            <span class="qp-q-marks">{{ q['marks'] }}</span>
+                                        </div>
+                                        <div class="qp-question-extra"
+                                             data-type="{{ q['question_type'] or 'normal' }}"
+                                             data-options="{{ (q['options'] or '')|e }}"></div>
+                                        {% if q['lines']|int > 0 and q['question_type'] not in ['matching','mcq','multi_select','true_false','sequencing','odd_one_out'] %}
+                                            {% for _ in range(q['lines']|int) %}<div class="qp-answer-line"></div>{% endfor %}
+                                        {% endif %}
                                     {% endif %}
                                 </div>
                             </div>
@@ -787,7 +797,353 @@
         }
     }
 
-    document.querySelectorAll('.qp-question-extra').forEach(renderQuestionExtra);
+    document.querySelectorAll('.qp-question-extra').forEach(node=>{
+        if(node.closest('.qp-q-content[data-print-saved=\"1\"]')) return;
+        renderQuestionExtra(node);
+    });
+})();
+</script>
+
+
+<script>
+(function(){
+    'use strict';
+    const PAPER_ID = {{ paper['id']|int|tojson }};
+    const CSRF_TOKEN = {{ csrf_value|tojson }};
+    const SAVE_CONTENT_URL = {{ url_for('api_save_question_print_content', paper_id=paper['id'])|tojson }};
+    const DELETE_QUESTION_BASE = {{ url_for('api_delete_print_preview_question', paper_id=paper['id'], q_id=0)|tojson }}.replace(/0$/, '');
+    const UPLOAD_IMAGE_URL = {{ url_for('api_upload_question_paper_image', paper_id=paper['id'])|tojson }};
+    const FOOTER_URL = {{ url_for('api_add_question_paper_footer_message', paper_id=paper['id'])|tojson }};
+    const SELECT_FOOTER_URL = {{ url_for('api_select_question_paper_footer', paper_id=paper['id'])|tojson }};
+    const FOOTER_DELETE_BASE = {{ url_for('api_delete_question_paper_footer_message', paper_id=paper['id'], message_id=0)|tojson }}.replace(/0$/, '');
+    const rendered = document.getElementById('qp-rendered-pages');
+    const source = document.getElementById('qp-sheet');
+    const status = document.getElementById('qp-edit-status');
+    const saveButton = document.getElementById('qp-save-edits');
+    const deleteQuestionButton = document.getElementById('qp-delete-question');
+    const pasteHintButton = document.getElementById('qp-paste-hint');
+    const imageInput = document.getElementById('qp-image-file');
+    const imageButton = document.getElementById('qp-insert-image');
+    const widthSlider = document.getElementById('qp-image-width');
+    const removeImageButton = document.getElementById('qp-remove-image');
+    const footerInput = document.getElementById('qp-footer-input');
+    const footerSave = document.getElementById('qp-footer-save');
+    const footerList = document.getElementById('qp-footer-list');
+    const footerWarning = document.getElementById('qp-footer-warning');
+    const footerCount = document.getElementById('qp-footer-count');
+    const footerStatus = document.getElementById('qp-footer-status');
+    const FOOTER_INITIAL = {{ selected_footer_message|default('')|tojson }};
+    window.qpCurrentFooterMessage = FOOTER_INITIAL;
+    let dirty = false;
+    let activeEditor = null;
+    let savedRange = null;
+    let selectedImage = null;
+    let selectedFooter = FOOTER_INITIAL;
+    let pendingSave = null;
+
+    function setStatus(message, kind){
+        if(!status) return;
+        status.textContent = message;
+        status.style.color = kind === 'error' ? '#b91c1c' : kind === 'success' ? '#047857' : '#64748b';
+    }
+    function markDirty(){
+        dirty = true;
+        if(saveButton) saveButton.disabled = false;
+        setStatus('Unsaved preview changes. Save before printing or leaving this page.');
+    }
+    function editorFor(node){ return node && node.closest('.qp-q-content[data-question-id]'); }
+    function rememberSelection(){
+        const selection = window.getSelection();
+        if(!selection || !selection.rangeCount) return;
+        const range = selection.getRangeAt(0);
+        const editor = editorFor(range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement);
+        if(editor){
+            activeEditor = editor;
+            savedRange = range.cloneRange();
+        }
+    }
+    document.addEventListener('selectionchange', rememberSelection);
+    rendered.addEventListener('focusin', event=>{
+        const editor = editorFor(event.target);
+        if(editor){ activeEditor = editor; deleteQuestionButton.disabled = false; }
+    });
+    rendered.addEventListener('input', event=>{
+        const editor = editorFor(event.target);
+        if(!editor) return;
+        activeEditor = editor;
+        const qid = editor.dataset.questionId;
+        // Keep duplicated two-up copies identical while editing either copy.
+        rendered.querySelectorAll('.qp-q-content[data-question-id="'+CSS.escape(qid)+'"]').forEach(other=>{
+            if(other !== editor) other.innerHTML = editor.innerHTML;
+        });
+        const original = source.querySelector('.qp-q-content[data-question-id="'+CSS.escape(qid)+'"]');
+        if(original){ original.innerHTML = editor.innerHTML; original.dataset.printSaved = '1'; }
+        markDirty();
+    });
+    rendered.addEventListener('click', event=>{
+        const image = event.target.closest('img');
+        rendered.querySelectorAll('img.qp-image-active').forEach(item=>item.classList.remove('qp-image-active'));
+        if(image){
+            selectedImage = image;
+            image.classList.add('qp-image-active');
+            const width = Math.round(image.getBoundingClientRect().width || Number(image.getAttribute('width')) || 220);
+            widthSlider.value = Math.max(50, Math.min(600, width));
+            widthSlider.disabled = false;
+            removeImageButton.disabled = false;
+            activeEditor = editorFor(image);
+        }else{
+            selectedImage = null;
+            widthSlider.disabled = true;
+            removeImageButton.disabled = true;
+        }
+    });
+
+    document.querySelectorAll('[data-command]').forEach(button=>{
+        button.addEventListener('mousedown', event=>event.preventDefault());
+        button.addEventListener('click', ()=>{
+            const command = button.dataset.command;
+            if(!activeEditor){ setStatus('First click inside question text, then use the editing tools.', 'error'); return; }
+            activeEditor.focus();
+            const commands = {bold:'bold',italic:'italic',underline:'underline',cut:'cut',copy:'copy',undo:'undo',redo:'redo'};
+            document.execCommand(commands[command], false, null);
+            if(command !== 'copy') markDirty();
+        });
+    });
+    pasteHintButton.addEventListener('mousedown', event=>event.preventDefault());
+    pasteHintButton.addEventListener('click', ()=>{
+        if(!activeEditor){ setStatus('Click inside question text first, then press Ctrl+V to paste.', 'error'); return; }
+        activeEditor.focus();
+        if(savedRange){
+            const selection=window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(savedRange);
+        }
+        setStatus('Press Ctrl+V (or Cmd+V on Mac) to paste at the selected position.');
+    });
+
+    deleteQuestionButton.addEventListener('mousedown', event=>event.preventDefault());
+    deleteQuestionButton.addEventListener('click', async ()=>{
+        if(!activeEditor) return;
+        const question = activeEditor.closest('.qp-question');
+        const qid = question && question.dataset.questionId;
+        if(!qid) return;
+        if(!confirm('Delete this complete question from the paper? This cannot be undone.')) return;
+        deleteQuestionButton.disabled = true;
+        try{
+            const response = await fetch(DELETE_QUESTION_BASE + encodeURIComponent(qid), {
+                method:'DELETE', headers:{'X-CSRFToken':CSRF_TOKEN}
+            });
+            const result = await response.json();
+            if(!response.ok || !result.success) throw new Error(result.error || 'Unable to delete question.');
+            const sourceQuestion = source.querySelector('.qp-question[data-question-id="'+CSS.escape(String(qid))+'"]');
+            if(sourceQuestion){
+                const section = sourceQuestion.closest('.qp-section');
+                sourceQuestion.remove();
+                if(section && !section.querySelector('.qp-question')) section.remove();
+            }
+            activeEditor = null; selectedImage = null; widthSlider.disabled = true; removeImageButton.disabled = true;
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+            setStatus('Question deleted successfully.', 'success');
+        }catch(error){
+            deleteQuestionButton.disabled = false;
+            setStatus(error.message, 'error');
+        }
+    });
+
+    imageButton.addEventListener('mousedown', event=>event.preventDefault());
+    imageButton.addEventListener('click', ()=>{
+        if(!activeEditor){ setStatus('Click the position inside a question where the image should be inserted.', 'error'); return; }
+        rememberSelection();
+        imageInput.click();
+    });
+    imageInput.addEventListener('change', async ()=>{
+        const file = imageInput.files && imageInput.files[0];
+        if(!file) return;
+        if(!/^image\/(png|jpeg|webp)$/.test(file.type)){
+            setStatus('Choose a PNG, JPG or WEBP image.', 'error'); imageInput.value=''; return;
+        }
+        const formData = new FormData();
+        formData.append('image', file);
+        imageButton.disabled = true;
+        setStatus('Uploading image…');
+        try{
+            const response = await fetch(UPLOAD_IMAGE_URL, {
+                method:'POST', headers:{'X-CSRFToken':CSRF_TOKEN}, body:formData
+            });
+            const result = await response.json();
+            if(!response.ok || !result.success) throw new Error(result.error || 'Image upload failed.');
+            const image = document.createElement('img');
+            image.src = result.url;
+            image.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Inserted question image';
+            image.width = Math.max(80, Math.min(600, result.width > 0 ? Math.round(Math.min(result.width, 300)) : 220));
+            image.dataset.imageId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') : ('img'+Date.now()+Math.random().toString(36).slice(2,8));
+            image.className = 'qp-inserted-image';
+            const selection = window.getSelection();
+            if(savedRange){
+                selection.removeAllRanges(); selection.addRange(savedRange);
+            }else{
+                activeEditor.focus();
+                const range = document.createRange(); range.selectNodeContents(activeEditor); range.collapse(false);
+                selection.removeAllRanges(); selection.addRange(range);
+            }
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            range.insertNode(image);
+            range.setStartAfter(image); range.collapse(true);
+            selection.removeAllRanges(); selection.addRange(range);
+            selectedImage = image;
+            activeEditor = editorFor(image);
+            widthSlider.value = image.width; widthSlider.disabled = false; removeImageButton.disabled = false;
+            image.classList.add('qp-image-active');
+            activeEditor.dispatchEvent(new Event('input', {bubbles:true}));
+            setStatus('Image inserted. Adjust its width, then save preview edits.', 'success');
+        }catch(error){ setStatus(error.message, 'error'); }
+        finally{ imageButton.disabled=false; imageInput.value=''; }
+    });
+
+    widthSlider.addEventListener('input', ()=>{
+        if(!selectedImage || !selectedImage.isConnected) return;
+        const width = Number(widthSlider.value);
+        selectedImage.setAttribute('width', String(width));
+        selectedImage.removeAttribute('height');
+        const owner = editorFor(selectedImage);
+        if(owner) owner.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    widthSlider.addEventListener('change', ()=>{
+        if(!selectedImage || !selectedImage.isConnected) return;
+        const imageId=selectedImage.dataset.imageId;
+        if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        const escapedId=CSS.escape(String(imageId||''));
+        selectedImage=rendered.querySelector('img[data-image-id=\"'+escapedId+'\"]');
+        if(selectedImage){
+            selectedImage.classList.add('qp-image-active');
+            activeEditor=editorFor(selectedImage);
+        }
+    });
+    removeImageButton.addEventListener('click', ()=>{
+        if(!selectedImage) return;
+        const owner = editorFor(selectedImage);
+        selectedImage.remove(); selectedImage=null;
+        widthSlider.disabled=true; removeImageButton.disabled=true;
+        if(owner) owner.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+
+    function collectQuestionContents(){
+        const map = new Map();
+        rendered.querySelectorAll('.qp-q-content[data-question-id]').forEach(editor=>{
+            const id = editor.dataset.questionId;
+            if(!map.has(id)){
+                const clone = editor.cloneNode(true);
+                clone.querySelectorAll('.qp-image-active').forEach(img=>img.classList.remove('qp-image-active'));
+                map.set(id, clone.innerHTML);
+            }
+        });
+        return [...map.entries()].map(([id, html])=>({id:Number(id), html}));
+    }
+    async function saveEdits(){
+        if(!dirty) return true;
+        if(pendingSave) return pendingSave;
+        saveButton.disabled=true;
+        setStatus('Saving question edits…');
+        pendingSave = (async ()=>{
+            try{
+                const response = await fetch(SAVE_CONTENT_URL, {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},
+                    body:JSON.stringify({questions:collectQuestionContents()})
+                });
+                const result = await response.json();
+                if(!response.ok || !result.success) throw new Error(result.error || 'Unable to save edits.');
+                (result.questions||[]).forEach(item=>{
+                    const original = source.querySelector('.qp-q-content[data-question-id="'+CSS.escape(String(item.id))+'"]');
+                    if(original){ original.innerHTML = item.html; original.dataset.printSaved = '1'; }
+                });
+                dirty=false;
+                if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+                setStatus(result.message || 'Preview edits saved successfully.', 'success');
+                return true;
+            }catch(error){
+                setStatus(error.message, 'error');
+                return false;
+            }finally{
+                pendingSave=null;
+                saveButton.disabled=!dirty;
+            }
+        })();
+        return pendingSave;
+    }
+    saveButton.addEventListener('click', ()=>{ void saveEdits(); });
+
+
+    function refreshFooterList(messages, selected){
+        selectedFooter = selected || '';
+        footerList.innerHTML='';
+        messages.forEach(item=>{
+            const wrapper=document.createElement('div'); wrapper.className='qp-footer-message'+(item.message===selectedFooter?' active':''); wrapper.dataset.messageId=item.id;
+            const use=document.createElement('button'); use.type='button'; use.className='qp-edit-btn qp-footer-use'; use.dataset.id=item.id; use.textContent=item.message===selectedFooter?'Selected':'Use';
+            const text=document.createElement('span'); text.className='qp-footer-message-text'; text.textContent=item.message;
+            const del=document.createElement('button'); del.type='button'; del.className='qp-edit-btn qp-footer-delete'; del.dataset.id=item.id; del.title='Delete saved message'; del.innerHTML='<i class="fa-solid fa-trash"></i>';
+            wrapper.append(use,text,del); footerList.appendChild(wrapper);
+        });
+        footerCount.textContent=messages.length+'/3 saved';
+        footerWarning.classList.toggle('visible',messages.length>=3);
+    }
+    async function readJson(response){
+        const data=await response.json();
+        if(!response.ok || !data.success) throw new Error(data.error || 'Request failed.');
+        return data;
+    }
+    footerSave.addEventListener('click', async ()=>{
+        const message=footerInput.value.trim();
+        if(!message){ footerStatus.textContent='Write a footer message first.'; return; }
+        footerSave.disabled=true;
+        try{
+            const response=await fetch(FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message})});
+            const data=await readJson(response);
+            refreshFooterList(data.messages,data.selected);
+            window.qpCurrentFooterMessage = data.selected || '';
+            footerInput.value='';
+            footerStatus.textContent=data.auto_removed_oldest
+                ? 'The oldest saved message was automatically removed because the 3-message limit was reached. The new message is now selected for this paper.'
+                : 'Footer message saved and selected for this paper.';
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        }catch(error){ footerStatus.textContent=error.message; footerStatus.style.color='#b91c1c'; }
+        finally{ footerSave.disabled=false; }
+    });
+    footerList.addEventListener('click', async event=>{
+        const use=event.target.closest('.qp-footer-use');
+        const del=event.target.closest('.qp-footer-delete');
+        try{
+            if(use){
+                const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id:Number(use.dataset.id)})});
+                const data=await readJson(response);
+                refreshFooterList([...footerList.querySelectorAll('.qp-footer-message')].map(item=>({id:Number(item.dataset.messageId),message:item.querySelector('.qp-footer-message-text').textContent})),data.selected);
+                window.qpCurrentFooterMessage = data.selected || '';
+                footerStatus.textContent='Selected footer message saved for this paper.'; footerStatus.style.color='#047857';
+                if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+            }else if(del){
+                if(!confirm('Delete this saved footer message from your reusable message list?')) return;
+                const response=await fetch(FOOTER_DELETE_BASE+encodeURIComponent(del.dataset.id),{method:'DELETE',headers:{'X-CSRFToken':CSRF_TOKEN}});
+                const data=await readJson(response);
+                refreshFooterList(data.messages,data.selected);
+                window.qpCurrentFooterMessage = data.selected || '';
+                footerStatus.textContent='Saved footer message deleted.'; footerStatus.style.color='#047857';
+                if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+            }
+        }catch(error){ footerStatus.textContent=error.message; footerStatus.style.color='#b91c1c'; }
+    });
+    refreshFooterList(
+        [...footerList.querySelectorAll('.qp-footer-message')].map(item=>({id:Number(item.dataset.messageId),message:item.querySelector('.qp-footer-message-text').textContent})),
+        FOOTER_INITIAL
+    );
+    window.addEventListener('beforeunload', event=>{
+        if(dirty){ event.preventDefault(); event.returnValue=''; }
+    });
+    // Before the browser print dialog, save any pending rich-content edits.
+    window.qpSavePendingBeforePrint = async function(){
+        return dirty ? await saveEdits() : true;
+    };
+    saveButton.disabled=true;
 })();
 </script>
 
@@ -805,12 +1161,7 @@
     const renderedPages = document.getElementById('qp-rendered-pages');
     const pageStyle = document.getElementById('qp-dynamic-page-style');
     const previewStatus = document.getElementById('qp-preview-status');
-    const questionFont = document.getElementById('qp-question-font');
-    const questionSize = document.getElementById('qp-question-size');
-    const questionSizeValue = document.getElementById('qp-question-size-value');
-    const watermarkToggle = document.getElementById('qp-watermark-toggle');
-    const footerToggle = document.getElementById('qp-footer-toggle');
-    const footerText = document.getElementById('qp-footer-text');
+    const selectedFooterMessage = () => window.qpCurrentFooterMessage || '';
     const HEADER_SELECTORS = [
         '.qp-header', '.qp-meta-row', '.qp-rule', '.qp-student-row',
         '.qp-instruction', '.qp-subinstruction'
@@ -870,13 +1221,6 @@
             : 'qp-rendered-sheet' + (settings.orientation === 'landscape' ? ' qp-landscape' : '');
         // Keep class-specific student-friendly typography on every cloned page/copy.
         paper.dataset.classBand = sourceSheet.dataset.classBand || 'standard';
-        const selectedFont = questionFont ? questionFont.value : "'Times New Roman', Times, serif";
-        paper.style.setProperty('--qp-question-font-family', selectedFont);
-        if (questionSize && questionSize.dataset.userAdjusted === 'true') {
-            paper.classList.add('qp-custom-question-size');
-            paper.style.setProperty('--qp-question-font-size', Number(questionSize.value) + 'pt');
-        }
-        if (watermarkToggle && !watermarkToggle.checked) paper.classList.add('qp-watermark-off');
         if (includeHeader) clonePageHeader(paper);
 
         const body = document.createElement('div');
@@ -893,11 +1237,10 @@
             columns.push(column);
         }
         paper.appendChild(body);
-        const footerValue = footerText ? footerText.value.trim() : '';
-        if (footerToggle && footerToggle.checked && footerValue) {
+        if (selectedFooterMessage()) {
             const footer = document.createElement('div');
             footer.className = 'qp-page-footer';
-            footer.textContent = footerValue;
+            footer.textContent = selectedFooterMessage();
             paper.appendChild(footer);
         }
         return { paper, body, columns };
@@ -1020,6 +1363,13 @@
                 }
 
                 const questionCopy = question.cloneNode(true);
+                const editableContent = questionCopy.querySelector('.qp-q-content[data-question-id]');
+                if (editableContent) {
+                    editableContent.setAttribute('contenteditable', 'true');
+                    editableContent.setAttribute('spellcheck', 'true');
+                    editableContent.setAttribute('role', 'textbox');
+                    editableContent.setAttribute('aria-label', 'Editable question content');
+                }
                 currentSectionFragment.appendChild(questionCopy);
                 void currentColumn().offsetHeight;
 
@@ -1077,6 +1427,10 @@
         }
     }
 
+    window.rebuildQuestionPaperPages = function(){
+        buildPages();
+    };
+
     function scheduleRebuild() {
         if (rebuildQueued) return;
         rebuildQueued = true;
@@ -1086,9 +1440,15 @@
         });
     }
 
-    window.printQuestionPaper = function () {
+    window.printQuestionPaper = async function () {
+        if (window.qpSavePendingBeforePrint) {
+            const saved = await window.qpSavePendingBeforePrint();
+            if (!saved) {
+                alert('Preview edits could not be saved. Please retry Save preview edits before printing.');
+                return;
+            }
+        }
         buildPages();
-        // Ensure all cloned pages have final dimensions before opening print.
         void document.documentElement.offsetHeight;
         window.print();
     };
@@ -1109,25 +1469,6 @@
         pagesSelect.value = currentSettings().orientation === 'landscape' && value === '2' ? '2' : '1';
         scheduleRebuild();
     };
-
-    if (questionFont) questionFont.addEventListener('change', scheduleRebuild);
-    if (questionSize) {
-        const classBand = sourceSheet ? sourceSheet.dataset.classBand : 'standard';
-        const initialSizes = {'early':13,'primary-lower':11.8,'primary-upper':11.3,'standard':11};
-        questionSize.value = String(initialSizes[classBand] || 11);
-        if (questionSizeValue) questionSizeValue.textContent = questionSize.value + ' pt';
-        questionSize.addEventListener('input', () => {
-            questionSize.dataset.userAdjusted = 'true';
-            if (questionSizeValue) questionSizeValue.textContent = questionSize.value + ' pt';
-            scheduleRebuild();
-        });
-    }
-    if (watermarkToggle) watermarkToggle.addEventListener('change', scheduleRebuild);
-    if (footerToggle) footerToggle.addEventListener('change', () => {
-        if (footerText) footerText.disabled = !footerToggle.checked;
-        scheduleRebuild();
-    });
-    if (footerText) footerText.addEventListener('input', scheduleRebuild);
 
     document.addEventListener('DOMContentLoaded', buildPages);
     window.addEventListener('beforeprint', buildPages);

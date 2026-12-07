@@ -667,6 +667,11 @@ def init_db():
         }
         if 'print_footer_message' not in _paper_cols:
             db.execute("ALTER TABLE exam_papers ADD COLUMN print_footer_message TEXT")
+        if 'print_footer_alignment' not in _paper_cols:
+            db.execute("ALTER TABLE exam_papers ADD COLUMN print_footer_alignment TEXT NOT NULL DEFAULT 'center'")
+        if 'print_footer_enabled' not in _paper_cols:
+            db.execute("ALTER TABLE exam_papers ADD COLUMN print_footer_enabled INTEGER NOT NULL DEFAULT 0")
+            db.execute("UPDATE exam_papers SET print_footer_enabled = 1 WHERE print_footer_message IS NOT NULL AND TRIM(print_footer_message) != ''")
         if 'print_watermark_settings' not in _paper_cols:
             db.execute("ALTER TABLE exam_papers ADD COLUMN print_watermark_settings TEXT")
 
@@ -5969,6 +5974,11 @@ def print_question_paper(paper_id):
         watermark_settings = json.loads(paper['print_watermark_settings'] or '{}')
         if not isinstance(watermark_settings, dict):
             watermark_settings = {}
+        # The previous UI used -32 degrees as its untouched default. Normalize
+        # that legacy default to 0 degrees while preserving other saved angles.
+        if watermark_settings.get('rotation') == -32:
+            watermark_settings['rotation'] = 0
+        watermark_settings.setdefault('logo_size', 42)
     except (KeyError, TypeError, ValueError):
         watermark_settings = {}
 
@@ -6005,6 +6015,8 @@ def print_question_paper(paper_id):
             (user['id'],)
         ).fetchall(),
         selected_footer_message=paper['print_footer_message'] or '',
+        selected_footer_alignment=(paper['print_footer_alignment'] or 'center'),
+        selected_footer_enabled=bool(paper['print_footer_enabled']),
         csrf_value=generate_csrf_token()
     )
 
@@ -8141,15 +8153,18 @@ def api_save_question_paper_watermark(paper_id):
     try:
         opacity = float(payload.get('opacity', 0.14))
         font_size = int(payload.get('font_size', 48))
-        rotation = int(payload.get('rotation', -32))
+        rotation = int(payload.get('rotation', 0))
+        logo_size = int(payload.get('logo_size', 42))
     except (TypeError, ValueError, OverflowError):
         return jsonify({'success': False, 'error': 'Invalid watermark size, opacity or rotation.'}), 400
     if not 0.04 <= opacity <= 0.40:
         return jsonify({'success': False, 'error': 'Watermark opacity must be between 4% and 40%.'}), 400
     if not 14 <= font_size <= 120:
         return jsonify({'success': False, 'error': 'Watermark font size must be between 14 and 120 pt.'}), 400
-    if not -90 <= rotation <= 90:
-        return jsonify({'success': False, 'error': 'Watermark rotation must be between -90 and 90 degrees.'}), 400
+    if not -180 <= rotation <= 180:
+        return jsonify({'success': False, 'error': 'Watermark rotation must be between -180 and 180 degrees.'}), 400
+    if not 10 <= logo_size <= 120:
+        return jsonify({'success': False, 'error': 'Watermark image size must be between 10 and 120 mm.'}), 400
 
     color = str(payload.get('color', '#64748b')).strip()
     if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
@@ -8162,6 +8177,7 @@ def api_save_question_paper_watermark(paper_id):
         'opacity': round(opacity, 3),
         'font_size': font_size,
         'rotation': rotation,
+        'logo_size': logo_size,
         'color': color.lower(),
     }
     if settings['enabled'] and not settings['text'] and not settings['show_logo']:
@@ -8221,7 +8237,7 @@ def api_add_question_paper_footer_message(paper_id):
                 VALUES (?, ?)
             ''', (user['id'], message))
         db.execute(
-            'UPDATE exam_papers SET print_footer_message = ? WHERE id = ?',
+            'UPDATE exam_papers SET print_footer_message = ?, print_footer_enabled = 1 WHERE id = ?',
             (message, paper_id)
         )
         db.commit()
@@ -8262,7 +8278,7 @@ def api_delete_question_paper_footer_message(paper_id, message_id):
             (message_id, user['id'])
         )
         if (paper['print_footer_message'] or '') == row['message']:
-            db.execute('UPDATE exam_papers SET print_footer_message = NULL WHERE id = ?', (paper_id,))
+            db.execute('UPDATE exam_papers SET print_footer_message = NULL, print_footer_enabled = 0 WHERE id = ?', (paper_id,))
         db.commit()
         messages = db.execute('''
             SELECT id, message FROM question_paper_footer_messages
@@ -8290,6 +8306,9 @@ def api_select_question_paper_footer(paper_id):
         return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
     payload = request.get_json(silent=True)
     message_id = payload.get('message_id') if isinstance(payload, dict) else None
+    alignment = str(payload.get('alignment', 'center') if isinstance(payload, dict) else 'center').lower()
+    if alignment not in ('left', 'center', 'right'):
+        return jsonify({'success': False, 'error': 'Footer alignment must be left, center or right.'}), 400
     selected = ''
     if message_id not in (None, '', 0, '0'):
         try:
@@ -8304,9 +8323,10 @@ def api_select_question_paper_footer(paper_id):
             return jsonify({'success': False, 'error': 'Selected footer message was not found.'}), 404
         selected = row['message']
     try:
-        db.execute('UPDATE exam_papers SET print_footer_message = ? WHERE id = ?', (selected or None, paper_id))
+        enabled = 1 if (isinstance(payload, dict) and bool(payload.get('enabled', bool(selected)))) else 0
+        db.execute('UPDATE exam_papers SET print_footer_message = ?, print_footer_alignment = ?, print_footer_enabled = ? WHERE id = ?', (selected or None, alignment, enabled, paper_id))
         db.commit()
-        return jsonify({'success': True, 'selected': selected})
+        return jsonify({'success': True, 'selected': selected, 'alignment': alignment, 'enabled': bool(enabled)})
     except Exception:
         db.rollback()
         app.logger.exception('Footer message selection failed for paper_id=%s', paper_id)

@@ -450,18 +450,18 @@
 .qp-image-size-control{display:flex;align-items:center;gap:7px;color:#475569;font:11px system-ui,sans-serif;white-space:nowrap}
 .qp-image-size-control input[type=range]{width:90px}
 .qp-image-size-control input[type=number]{width:58px;height:28px;border:1px solid #cbd5e1;border-radius:6px;padding:3px 5px;font:11px system-ui,sans-serif}
-.qp-page-footer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center!important;font-size:8pt!important;line-height:1.2!important;padding:2mm 0 0!important;margin-top:2mm!important}
+.qp-page-footer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:var(--qp-footer-align,center)!important;font-size:8pt!important;line-height:1.2!important;padding:2mm 0 0!important;margin-top:2mm!important}
 .qp-rendered-sheet .qp-page-body{min-height:0}
 .qp-rendered-sheet,.qp-half-sheet{position:relative;isolation:isolate}
 .qp-page-watermark{position:absolute;left:50%;top:50%;z-index:0;pointer-events:none;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;white-space:pre-wrap;text-align:center;max-width:90%;line-height:1.08;font-weight:900;letter-spacing:.06em;overflow:visible}
-.qp-page-watermark img{display:block;width:42mm;max-width:35vw;height:auto;object-fit:contain}
+.qp-page-watermark img{display:block;width:var(--qp-watermark-logo-size,42mm);max-width:70vw;max-height:70vh;height:auto;object-fit:contain}
 .qp-page-header,.qp-page-body,.qp-page-footer{position:relative;z-index:1}
 .qp-watermark-panel{margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
 .qp-watermark-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .qp-watermark-head strong{font:800 13px system-ui,sans-serif;color:#172033}
 .qp-watermark-head p{font:11px/1.5 system-ui,sans-serif;color:#64748b;margin:5px 0 0}
 .qp-watermark-enable,.qp-watermark-check{display:flex;align-items:center;gap:7px;font:700 12px system-ui,sans-serif;color:#334155}
-.qp-watermark-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(4,minmax(130px,1fr));gap:12px;align-items:end}
+.qp-watermark-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.qp-watermark-group{padding:12px;border:1px solid #e5eaf1;border-radius:10px;background:#f8fafc;min-width:0}.qp-watermark-group-title{font:800 11px system-ui,sans-serif;color:#334155;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}.qp-watermark-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.qp-watermark-field input[type=number],.qp-footer-align-select{height:35px;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;font:12px system-ui,sans-serif;background:#fff}.qp-footer-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}.qp-footer-align-select{min-width:140px}.qp-footer-enable{display:flex;align-items:center;gap:7px;font:700 12px system-ui,sans-serif;color:#334155}
 .qp-watermark-field{display:flex;flex-direction:column;gap:6px;font:700 11px system-ui,sans-serif;color:#475569}
 .qp-watermark-field input[type=text]{height:35px;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:7px 9px;font:12px system-ui,sans-serif}
 .qp-watermark-field input[type=color]{width:100%;height:35px;border:1px solid #cbd5e1;border-radius:7px;padding:3px;background:#fff}
@@ -469,8 +469,8 @@
 .qp-watermark-check{align-self:center;padding-top:17px}
 .qp-watermark-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #edf1f6}
 #qp-watermark-status{font:11px/1.45 system-ui,sans-serif;color:#64748b}
-@media(max-width:900px){.qp-watermark-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.qp-watermark-grid{grid-template-columns:1fr}.qp-watermark-check{padding-top:0}.qp-image-tools{align-items:flex-start}.qp-image-size-control{flex-wrap:wrap}}
+@media(max-width:900px){.qp-watermark-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.qp-watermark-grid,.qp-watermark-controls{grid-template-columns:1fr}.qp-watermark-check{padding-top:0}.qp-image-tools{align-items:flex-start}.qp-image-size-control{flex-wrap:wrap}}
 @media print{
   .qp-editor-toolbar,.qp-footer-panel,.qp-watermark-panel{display:none!important}
   .qp-rendered-pages .qp-q-content[contenteditable="true"]{outline:0!important}
@@ -572,56 +572,46 @@
 
     <section class="qp-watermark-panel no-print" aria-label="Watermark settings">
         <div class="qp-watermark-head">
-            <div>
-                <strong><i class="fa-solid fa-stamp"></i> Page watermark</strong>
-                <p>Logo, custom text, opacity, size and rotation. The watermark repeats on every printed page.</p>
-            </div>
+            <div><strong><i class="fa-solid fa-stamp"></i> Watermark settings</strong><p>Configure text and school-logo watermarks independently. Changes preview live and are saved with this paper.</p></div>
             <label class="qp-watermark-enable"><input type="checkbox" id="qp-watermark-enabled"> Enable watermark</label>
         </div>
         <div class="qp-watermark-grid">
-            <label class="qp-watermark-field qp-watermark-text-field">Text watermark
-                <input type="text" id="qp-watermark-text" maxlength="80" placeholder="e.g. SHANTI NIKETAN / CONFIDENTIAL">
-            </label>
-            <label class="qp-watermark-check"><input type="checkbox" id="qp-watermark-logo"> Also show school logo</label>
-            <label class="qp-watermark-field">Text color
-                <input type="color" id="qp-watermark-color" value="#64748b">
-            </label>
-            <label class="qp-watermark-field">Opacity <span id="qp-watermark-opacity-value">14%</span>
-                <input type="range" id="qp-watermark-opacity" min="4" max="40" step="1" value="14">
-            </label>
-            <label class="qp-watermark-field">Font size <span id="qp-watermark-size-value">48 pt</span>
-                <input type="range" id="qp-watermark-size" min="14" max="120" step="1" value="48">
-            </label>
-            <label class="qp-watermark-field">Rotation <span id="qp-watermark-rotation-value">-32°</span>
-                <input type="range" id="qp-watermark-rotation" min="-90" max="90" step="1" value="-32">
-            </label>
+            <div class="qp-watermark-group">
+                <div class="qp-watermark-group-title">Text watermark</div>
+                <div class="qp-watermark-controls">
+                    <label class="qp-watermark-field" style="grid-column:1/-1">Watermark text<input type="text" id="qp-watermark-text" maxlength="80" placeholder="e.g. SHANTI NIKETAN / CONFIDENTIAL"></label>
+                    <label class="qp-watermark-field">Text color<input type="color" id="qp-watermark-color" value="#64748b"></label>
+                    <label class="qp-watermark-field">Text size <span id="qp-watermark-size-value">48 pt</span><input type="range" id="qp-watermark-size" min="14" max="120" step="1" value="48"></label>
+                </div>
+            </div>
+            <div class="qp-watermark-group">
+                <div class="qp-watermark-group-title">Image / logo watermark</div>
+                <div class="qp-watermark-controls">
+                    <label class="qp-watermark-check" style="padding:0"><input type="checkbox" id="qp-watermark-logo"> Show school logo</label>
+                    <label class="qp-watermark-field">Image size <span id="qp-watermark-logo-size-value">42 mm</span><input type="range" id="qp-watermark-logo-size" min="10" max="120" step="1" value="42"></label>
+                </div>
+            </div>
+            <div class="qp-watermark-group">
+                <div class="qp-watermark-group-title">Appearance</div>
+                <div class="qp-watermark-controls">
+                    <label class="qp-watermark-field">Opacity <span id="qp-watermark-opacity-value">14%</span><input type="range" id="qp-watermark-opacity" min="4" max="40" step="1" value="14"></label>
+                    <label class="qp-watermark-field">Rotation <span id="qp-watermark-rotation-value">0°</span><input type="range" id="qp-watermark-rotation" min="-180" max="180" step="1" value="0"></label>
+                </div>
+            </div>
         </div>
-        <div class="qp-watermark-actions">
-            <span id="qp-watermark-status" role="status">Watermark is off until enabled. Settings are saved with this question paper.</span>
-            <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-watermark-save"><i class="fa-solid fa-floppy-disk"></i> Save watermark</button>
-        </div>
+        <div class="qp-watermark-actions"><span id="qp-watermark-status" role="status">Watermark is off until enabled.</span><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-watermark-save"><i class="fa-solid fa-floppy-disk"></i> Save watermark</button></div>
     </section>
 
-    <section class="qp-footer-panel no-print" aria-label="Reusable printed page footer messages">
-        <div class="qp-footer-panel-head">
-            <strong><i class="fa-solid fa-message"></i> Add footer to printed pages</strong>
-            <span class="qp-qpe-count" id="qp-footer-count">{{ footer_messages|length }}/3 saved</span>
+    <section class="qp-footer-panel no-print" aria-label="Printed page footer settings">
+        <div class="qp-footer-panel-head"><strong><i class="fa-solid fa-message"></i> Footer settings</strong><span class="qp-qpe-count" id="qp-footer-count">{{ footer_messages|length }}/3 saved</span></div>
+        <div class="qp-footer-options">
+            <label class="qp-footer-enable"><input type="checkbox" id="qp-footer-enabled" {% if selected_footer_enabled %}checked{% endif %}> Enable footer on printed pages</label>
+            <label class="qp-watermark-field" style="min-width:160px">Footer alignment<select id="qp-footer-alignment" class="qp-footer-align-select"><option value="left" {% if selected_footer_alignment == 'left' %}selected{% endif %}>Left</option><option value="center" {% if selected_footer_alignment != 'left' and selected_footer_alignment != 'right' %}selected{% endif %}>Center</option><option value="right" {% if selected_footer_alignment == 'right' %}selected{% endif %}>Right</option></select></label>
         </div>
-        <div class="qp-footer-add-row">
-            <input type="text" id="qp-footer-input" maxlength="240" placeholder="Enter a footer message to reuse on other question papers" value="">
-            <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-footer-save"><i class="fa-solid fa-plus"></i> Save message</button>
-        </div>
-        <div class="qp-footer-list" id="qp-footer-list">
-            {% for item in footer_messages %}
-                <div class="qp-footer-message{% if item['message'] == selected_footer_message %} active{% endif %}" data-message-id="{{ item['id'] }}">
-                    <button type="button" class="qp-edit-btn qp-footer-use" data-id="{{ item['id'] }}">{% if item['message'] == selected_footer_message %}Selected{% else %}Use{% endif %}</button>
-                    <span class="qp-footer-message-text">{{ item['message'] }}</span>
-                    <button type="button" class="qp-edit-btn qp-footer-delete" data-id="{{ item['id'] }}" title="Delete saved message"><i class="fa-solid fa-trash"></i></button>
-                </div>
-            {% endfor %}
-        </div>
-        <div class="qp-footer-warning" id="qp-footer-warning" role="alert">You can save a maximum of 3 footer messages. Please select one message to delete manually; otherwise, the oldest saved message will be deleted automatically when you save another.</div>
-        <p class="qp-footer-status" id="qp-footer-status">The selected message is saved with this paper and appears at the bottom of each printed page. Your saved messages remain available on other papers.</p>
+        <div class="qp-footer-add-row"><input type="text" id="qp-footer-input" maxlength="240" placeholder="Enter a footer message" value=""><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-footer-save"><i class="fa-solid fa-plus"></i> Save message</button></div>
+        <div class="qp-footer-list" id="qp-footer-list">{% for item in footer_messages %}<div class="qp-footer-message{% if item['message'] == selected_footer_message %} active{% endif %}" data-message-id="{{ item['id'] }}"><button type="button" class="qp-edit-btn qp-footer-use" data-id="{{ item['id'] }}">{% if item['message'] == selected_footer_message %}Selected{% else %}Use{% endif %}</button><span class="qp-footer-message-text">{{ item['message'] }}</span><button type="button" class="qp-edit-btn qp-footer-delete" data-id="{{ item['id'] }}" title="Delete saved message"><i class="fa-solid fa-trash"></i></button></div>{% endfor %}</div>
+        <div class="qp-footer-warning" id="qp-footer-warning" role="alert">Maximum 3 reusable footer messages. Saving another message replaces the oldest one.</div>
+        <p class="qp-footer-status" id="qp-footer-status">Default footer: Developer By: Niraj Kumar and this is a developing phase: - 101.</p>
     </section>
 
     <div class="qp-preview-label no-print">
@@ -911,21 +901,29 @@
     const watermarkOpacity = document.getElementById('qp-watermark-opacity');
     const watermarkSize = document.getElementById('qp-watermark-size');
     const watermarkRotation = document.getElementById('qp-watermark-rotation');
+    const watermarkLogoSize = document.getElementById('qp-watermark-logo-size');
     const watermarkSaveButton = document.getElementById('qp-watermark-save');
     const watermarkStatus = document.getElementById('qp-watermark-status');
     const FOOTER_INITIAL = {{ selected_footer_message|default('')|tojson }};
+    const FOOTER_ALIGNMENT_INITIAL = {{ selected_footer_alignment|default('center')|tojson }};
+    const DEFAULT_FOOTER_TEXT = 'Developer By: Niraj Kumar and this is a developing phase: - 101.';
     window.qpCurrentFooterMessage = FOOTER_INITIAL;
+    window.qpFooterEnabled = {{ selected_footer_enabled|default(false)|tojson }};
+    window.qpFooterAlignment = FOOTER_ALIGNMENT_INITIAL || 'center';
     let dirty = false;
     let activeEditor = null;
     let savedRange = null;
     let selectedImage = null;
     let selectedFooter = FOOTER_INITIAL;
+    const footerEnabled = document.getElementById('qp-footer-enabled');
+    const footerAlignment = document.getElementById('qp-footer-alignment');
+    let footerAlignmentValue = FOOTER_ALIGNMENT_INITIAL || 'center';
     let pendingSave = null;
     let watermarkDirty = false;
     let watermarkPendingSave = null;
     let watermarkSettings = {
         enabled:false, text:'', show_logo:false, opacity:0.14,
-        font_size:48, rotation:-32, color:'#64748b',
+        font_size:48, logo_size:42, rotation:0, color:'#64748b',
         ...(WATERMARK_INITIAL && typeof WATERMARK_INITIAL === 'object' ? WATERMARK_INITIAL : {})
     };
 
@@ -1190,10 +1188,12 @@
         watermarkColor.value=/^#[0-9a-f]{6}$/i.test(watermarkSettings.color||'')?watermarkSettings.color:'#64748b';
         watermarkOpacity.value=String(Math.round((Number(watermarkSettings.opacity)||0.14)*100));
         watermarkSize.value=String(Number(watermarkSettings.font_size)||48);
-        watermarkRotation.value=String(Number(watermarkSettings.rotation)||0);
+        watermarkRotation.value=String(Number(watermarkSettings.rotation ?? 0));
+        watermarkLogoSize.value=String(Number(watermarkSettings.logo_size)||42);
         document.getElementById('qp-watermark-opacity-value').textContent=watermarkOpacity.value+'%';
         document.getElementById('qp-watermark-size-value').textContent=watermarkSize.value+' pt';
         document.getElementById('qp-watermark-rotation-value').textContent=watermarkRotation.value+'°';
+        document.getElementById('qp-watermark-logo-size-value').textContent=watermarkLogoSize.value+' mm';
     }
     function readWatermarkControls(){
         return {
@@ -1203,7 +1203,8 @@
             color:watermarkColor.value,
             opacity:Math.max(4,Math.min(40,Number(watermarkOpacity.value)||14))/100,
             font_size:Math.max(14,Math.min(120,Number(watermarkSize.value)||48)),
-            rotation:Math.max(-90,Math.min(90,Number(watermarkRotation.value)||0))
+            rotation:Math.max(-180,Math.min(180,Number(watermarkRotation.value)||0)),
+            logo_size:Math.max(10,Math.min(120,Number(watermarkLogoSize.value)||42))
         };
     }
     function markWatermarkDirty(){
@@ -1247,12 +1248,12 @@
         })();
         return watermarkPendingSave;
     }
-    [watermarkEnabled,watermarkText,watermarkLogo,watermarkColor,watermarkOpacity,watermarkSize,watermarkRotation]
+    [watermarkEnabled,watermarkText,watermarkLogo,watermarkColor,watermarkOpacity,watermarkSize,watermarkRotation,watermarkLogoSize]
         .forEach(control=>control.addEventListener('input',()=>{
             document.getElementById('qp-watermark-opacity-value').textContent=watermarkOpacity.value+'%';
             document.getElementById('qp-watermark-size-value').textContent=watermarkSize.value+' pt';
             document.getElementById('qp-watermark-rotation-value').textContent=watermarkRotation.value+'°';
-            markWatermarkDirty();
+                markWatermarkDirty();
         }));
     watermarkSaveButton.addEventListener('click',()=>{void saveWatermark();});
     renderWatermarkValues();
@@ -1287,6 +1288,7 @@
             const data=await readJson(response);
             refreshFooterList(data.messages,data.selected);
             window.qpCurrentFooterMessage = data.selected || '';
+            window.qpFooterEnabled = true; footerEnabled.checked = true;
             footerInput.value='';
             footerStatus.textContent=data.auto_removed_oldest
                 ? 'The oldest saved message was automatically removed because the 3-message limit was reached. The new message is now selected for this paper.'
@@ -1300,10 +1302,11 @@
         const del=event.target.closest('.qp-footer-delete');
         try{
             if(use){
-                const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id:Number(use.dataset.id)})});
+                const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id:Number(use.dataset.id), alignment:footerAlignment.value})});
                 const data=await readJson(response);
                 refreshFooterList([...footerList.querySelectorAll('.qp-footer-message')].map(item=>({id:Number(item.dataset.messageId),message:item.querySelector('.qp-footer-message-text').textContent})),data.selected);
                 window.qpCurrentFooterMessage = data.selected || '';
+                window.qpFooterEnabled = true; footerEnabled.checked = true;
                 footerStatus.textContent='Selected footer message saved for this paper.'; footerStatus.style.color='#047857';
                 if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
             }else if(del){
@@ -1315,6 +1318,31 @@
                 footerStatus.textContent='Saved footer message deleted.'; footerStatus.style.color='#047857';
                 if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
             }
+        }catch(error){ footerStatus.textContent=error.message; footerStatus.style.color='#b91c1c'; }
+    });
+    footerEnabled.checked={{ selected_footer_enabled|default(false)|tojson }};
+    footerAlignment.value=FOOTER_ALIGNMENT_INITIAL || 'center';
+    window.qpFooterEnabled=footerEnabled.checked;
+    window.qpFooterAlignment=footerAlignment.value;
+    footerEnabled.addEventListener('change', async ()=>{
+        if(footerEnabled.checked){
+            window.qpFooterEnabled=true;
+            if(!window.qpCurrentFooterMessage){ footerInput.value=DEFAULT_FOOTER_TEXT; footerSave.click(); }
+            else if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        }else{
+            window.qpFooterEnabled=false;
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+            footerAlignment.dispatchEvent(new Event('change'));
+        }
+        if(footerEnabled.checked && window.qpCurrentFooterMessage){ footerAlignment.dispatchEvent(new Event('change')); }
+    });
+    footerAlignment.addEventListener('change', async ()=>{
+        const next=footerAlignment.value;
+        try{
+            const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id: selectedFooter ? Number([...footerList.querySelectorAll('.qp-footer-message')].find(x=>x.querySelector('.qp-footer-message-text').textContent===selectedFooter)?.dataset.messageId || 0) : 0, alignment:next, enabled:footerEnabled.checked})});
+            const data=await readJson(response); window.qpFooterAlignment=data.alignment||next;
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+            footerStatus.textContent='Footer alignment saved.'; footerStatus.style.color='#047857';
         }catch(error){ footerStatus.textContent=error.message; footerStatus.style.color='#b91c1c'; }
     });
     refreshFooterList(
@@ -1346,7 +1374,7 @@
     const renderedPages = document.getElementById('qp-rendered-pages');
     const pageStyle = document.getElementById('qp-dynamic-page-style');
     const previewStatus = document.getElementById('qp-preview-status');
-    const selectedFooterMessage = () => window.qpCurrentFooterMessage || '';
+    const selectedFooterMessage = () => (window.qpFooterEnabled ? (window.qpCurrentFooterMessage || '') : '');
     const HEADER_SELECTORS = [
         '.qp-header', '.qp-meta-row', '.qp-rule', '.qp-student-row',
         '.qp-instruction', '.qp-subinstruction'
@@ -1406,7 +1434,7 @@
         layer.className='qp-page-watermark';
         const opacity=Math.max(0.04,Math.min(0.40,Number(settings.opacity)||0.14));
         const fontSize=Math.max(14,Math.min(120,Number(settings.font_size)||48));
-        const rotation=Math.max(-90,Math.min(90,Number(settings.rotation)||0));
+        const rotation=Math.max(-180,Math.min(180,Number(settings.rotation)||0));
         const color=/^#[0-9a-f]{6}$/i.test(settings.color||'')?settings.color:'#64748b';
         layer.style.opacity=String(opacity);
         layer.style.color=color;
@@ -1416,6 +1444,7 @@
             const logo=document.createElement('img');
             logo.src=window.qpWatermarkLogoUrl;
             logo.alt='School watermark';
+            logo.style.width=Math.max(10,Math.min(120,Number(settings.logo_size)||42))+'mm';
             layer.appendChild(logo);
         }
         if(String(settings.text||'').trim()){
@@ -1434,6 +1463,7 @@
         // Keep class-specific student-friendly typography on every cloned page/copy.
         paper.dataset.classBand = sourceSheet.dataset.classBand || 'standard';
         appendPageWatermark(paper);
+        paper.style.setProperty('--qp-footer-align', window.qpFooterAlignment || 'center');
         if (includeHeader) clonePageHeader(paper);
 
         const body = document.createElement('div');

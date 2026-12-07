@@ -447,12 +447,32 @@
 .qp-rendered-pages .qp-q-content[contenteditable="true"]:focus{outline:1px dashed #60a5fa;outline-offset:2px}
 .qp-rendered-pages .qp-q-content img{max-width:100%;height:auto;vertical-align:middle;object-fit:contain}
 .qp-rendered-pages .qp-q-content img.qp-image-active{outline:2px solid #0ea5e9;outline-offset:2px;cursor:pointer}
-.qp-image-size-control{display:flex;align-items:center;gap:7px;color:#475569;font:11px system-ui,sans-serif}
-.qp-image-size-control input{width:110px}
+.qp-image-size-control{display:flex;align-items:center;gap:7px;color:#475569;font:11px system-ui,sans-serif;white-space:nowrap}
+.qp-image-size-control input[type=range]{width:90px}
+.qp-image-size-control input[type=number]{width:58px;height:28px;border:1px solid #cbd5e1;border-radius:6px;padding:3px 5px;font:11px system-ui,sans-serif}
 .qp-page-footer{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center!important;font-size:8pt!important;line-height:1.2!important;padding:2mm 0 0!important;margin-top:2mm!important}
 .qp-rendered-sheet .qp-page-body{min-height:0}
+.qp-rendered-sheet,.qp-half-sheet{position:relative;isolation:isolate}
+.qp-page-watermark{position:absolute;left:50%;top:50%;z-index:0;pointer-events:none;user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3mm;white-space:pre-wrap;text-align:center;max-width:90%;line-height:1.08;font-weight:900;letter-spacing:.06em;overflow:visible}
+.qp-page-watermark img{display:block;width:42mm;max-width:35vw;height:auto;object-fit:contain}
+.qp-page-header,.qp-page-body,.qp-page-footer{position:relative;z-index:1}
+.qp-watermark-panel{margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
+.qp-watermark-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.qp-watermark-head strong{font:800 13px system-ui,sans-serif;color:#172033}
+.qp-watermark-head p{font:11px/1.5 system-ui,sans-serif;color:#64748b;margin:5px 0 0}
+.qp-watermark-enable,.qp-watermark-check{display:flex;align-items:center;gap:7px;font:700 12px system-ui,sans-serif;color:#334155}
+.qp-watermark-grid{display:grid;grid-template-columns:minmax(220px,2fr) repeat(4,minmax(130px,1fr));gap:12px;align-items:end}
+.qp-watermark-field{display:flex;flex-direction:column;gap:6px;font:700 11px system-ui,sans-serif;color:#475569}
+.qp-watermark-field input[type=text]{height:35px;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:7px 9px;font:12px system-ui,sans-serif}
+.qp-watermark-field input[type=color]{width:100%;height:35px;border:1px solid #cbd5e1;border-radius:7px;padding:3px;background:#fff}
+.qp-watermark-field input[type=range]{width:100%;min-width:0}
+.qp-watermark-check{align-self:center;padding-top:17px}
+.qp-watermark-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #edf1f6}
+#qp-watermark-status{font:11px/1.45 system-ui,sans-serif;color:#64748b}
+@media(max-width:900px){.qp-watermark-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.qp-watermark-grid{grid-template-columns:1fr}.qp-watermark-check{padding-top:0}.qp-image-tools{align-items:flex-start}.qp-image-size-control{flex-wrap:wrap}}
 @media print{
-  .qp-editor-toolbar,.qp-footer-panel{display:none!important}
+  .qp-editor-toolbar,.qp-footer-panel,.qp-watermark-panel{display:none!important}
   .qp-rendered-pages .qp-q-content[contenteditable="true"]{outline:0!important}
   .qp-rendered-pages .qp-q-content img.qp-image-active{outline:0!important}
 }
@@ -527,17 +547,59 @@
             <button type="button" class="qp-edit-btn" data-command="undo" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
             <button type="button" class="qp-edit-btn" data-command="redo" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
         </div>
-        <div class="qp-tool-group">
-            <button type="button" class="qp-edit-btn" id="qp-insert-image"><i class="fa-regular fa-image"></i> Insert image</button>
-            <label class="qp-image-size-control">Image width
-                <input type="range" id="qp-image-width" min="50" max="600" step="10" value="220" disabled>
+        <div class="qp-tool-group qp-image-tools">
+            <button type="button" class="qp-edit-btn" id="qp-insert-image"><i class="fa-regular fa-image"></i> Add image</button>
+            <label class="qp-image-size-control">Width
+                <input type="range" id="qp-image-width" min="40" max="700" step="5" value="220" disabled>
+                <input type="number" id="qp-image-width-number" min="40" max="700" step="1" value="220" disabled aria-label="Image width in pixels">
+                <span>px</span>
             </label>
+            <label class="qp-image-size-control">Rotate
+                <input type="range" id="qp-image-rotation" min="-180" max="180" step="1" value="0" disabled>
+                <input type="number" id="qp-image-rotation-number" min="-180" max="180" step="1" value="0" disabled aria-label="Image rotation in degrees">
+                <span>°</span>
+            </label>
+            <button type="button" class="qp-edit-btn" id="qp-image-rotate-left" disabled title="Rotate 90 degrees left"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-image-rotate-right" disabled title="Rotate 90 degrees right"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-image-reset-rotation" disabled title="Reset image rotation">Reset</button>
             <button type="button" class="qp-edit-btn" id="qp-remove-image" disabled title="Remove selected image"><i class="fa-solid fa-trash"></i></button>
         </div>
         <input type="file" id="qp-image-file" accept="image/png,image/jpeg,image/webp" hidden>
         <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
         <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
         <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
+    </section>
+
+    <section class="qp-watermark-panel no-print" aria-label="Watermark settings">
+        <div class="qp-watermark-head">
+            <div>
+                <strong><i class="fa-solid fa-stamp"></i> Page watermark</strong>
+                <p>Logo, custom text, opacity, size and rotation. The watermark repeats on every printed page.</p>
+            </div>
+            <label class="qp-watermark-enable"><input type="checkbox" id="qp-watermark-enabled"> Enable watermark</label>
+        </div>
+        <div class="qp-watermark-grid">
+            <label class="qp-watermark-field qp-watermark-text-field">Text watermark
+                <input type="text" id="qp-watermark-text" maxlength="80" placeholder="e.g. SHANTI NIKETAN / CONFIDENTIAL">
+            </label>
+            <label class="qp-watermark-check"><input type="checkbox" id="qp-watermark-logo"> Also show school logo</label>
+            <label class="qp-watermark-field">Text color
+                <input type="color" id="qp-watermark-color" value="#64748b">
+            </label>
+            <label class="qp-watermark-field">Opacity <span id="qp-watermark-opacity-value">14%</span>
+                <input type="range" id="qp-watermark-opacity" min="4" max="40" step="1" value="14">
+            </label>
+            <label class="qp-watermark-field">Font size <span id="qp-watermark-size-value">48 pt</span>
+                <input type="range" id="qp-watermark-size" min="14" max="120" step="1" value="48">
+            </label>
+            <label class="qp-watermark-field">Rotation <span id="qp-watermark-rotation-value">-32°</span>
+                <input type="range" id="qp-watermark-rotation" min="-90" max="90" step="1" value="-32">
+            </label>
+        </div>
+        <div class="qp-watermark-actions">
+            <span id="qp-watermark-status" role="status">Watermark is off until enabled. Settings are saved with this question paper.</span>
+            <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-watermark-save"><i class="fa-solid fa-floppy-disk"></i> Save watermark</button>
+        </div>
     </section>
 
     <section class="qp-footer-panel no-print" aria-label="Reusable printed page footer messages">
@@ -813,6 +875,10 @@
     const SAVE_CONTENT_URL = {{ url_for('api_save_question_print_content', paper_id=paper['id'])|tojson }};
     const DELETE_QUESTION_BASE = {{ url_for('api_delete_print_preview_question', paper_id=paper['id'], q_id=0)|tojson }}.replace(/0$/, '');
     const UPLOAD_IMAGE_URL = {{ url_for('api_upload_question_paper_image', paper_id=paper['id'])|tojson }};
+    const WATERMARK_URL = {{ url_for('api_save_question_paper_watermark', paper_id=paper['id'])|tojson }};
+    const WATERMARK_LOGO_URL = {{ watermark_logo_url|tojson }};
+    const WATERMARK_INITIAL = {{ watermark_settings|default({})|tojson }};
+    window.qpWatermarkLogoUrl = WATERMARK_LOGO_URL;
     const FOOTER_URL = {{ url_for('api_add_question_paper_footer_message', paper_id=paper['id'])|tojson }};
     const SELECT_FOOTER_URL = {{ url_for('api_select_question_paper_footer', paper_id=paper['id'])|tojson }};
     const FOOTER_DELETE_BASE = {{ url_for('api_delete_question_paper_footer_message', paper_id=paper['id'], message_id=0)|tojson }}.replace(/0$/, '');
@@ -825,6 +891,12 @@
     const imageInput = document.getElementById('qp-image-file');
     const imageButton = document.getElementById('qp-insert-image');
     const widthSlider = document.getElementById('qp-image-width');
+    const widthNumber = document.getElementById('qp-image-width-number');
+    const rotationSlider = document.getElementById('qp-image-rotation');
+    const rotationNumber = document.getElementById('qp-image-rotation-number');
+    const rotateLeftButton = document.getElementById('qp-image-rotate-left');
+    const rotateRightButton = document.getElementById('qp-image-rotate-right');
+    const resetRotationButton = document.getElementById('qp-image-reset-rotation');
     const removeImageButton = document.getElementById('qp-remove-image');
     const footerInput = document.getElementById('qp-footer-input');
     const footerSave = document.getElementById('qp-footer-save');
@@ -832,6 +904,15 @@
     const footerWarning = document.getElementById('qp-footer-warning');
     const footerCount = document.getElementById('qp-footer-count');
     const footerStatus = document.getElementById('qp-footer-status');
+    const watermarkEnabled = document.getElementById('qp-watermark-enabled');
+    const watermarkText = document.getElementById('qp-watermark-text');
+    const watermarkLogo = document.getElementById('qp-watermark-logo');
+    const watermarkColor = document.getElementById('qp-watermark-color');
+    const watermarkOpacity = document.getElementById('qp-watermark-opacity');
+    const watermarkSize = document.getElementById('qp-watermark-size');
+    const watermarkRotation = document.getElementById('qp-watermark-rotation');
+    const watermarkSaveButton = document.getElementById('qp-watermark-save');
+    const watermarkStatus = document.getElementById('qp-watermark-status');
     const FOOTER_INITIAL = {{ selected_footer_message|default('')|tojson }};
     window.qpCurrentFooterMessage = FOOTER_INITIAL;
     let dirty = false;
@@ -840,6 +921,13 @@
     let selectedImage = null;
     let selectedFooter = FOOTER_INITIAL;
     let pendingSave = null;
+    let watermarkDirty = false;
+    let watermarkPendingSave = null;
+    let watermarkSettings = {
+        enabled:false, text:'', show_logo:false, opacity:0.14,
+        font_size:48, rotation:-32, color:'#64748b',
+        ...(WATERMARK_INITIAL && typeof WATERMARK_INITIAL === 'object' ? WATERMARK_INITIAL : {})
+    };
 
     function setStatus(message, kind){
         if(!status) return;
@@ -880,21 +968,52 @@
         if(original){ original.innerHTML = editor.innerHTML; original.dataset.printSaved = '1'; }
         markDirty();
     });
+    function setImageControlsEnabled(enabled){
+        [widthSlider,widthNumber,rotationSlider,rotationNumber,rotateLeftButton,rotateRightButton,resetRotationButton,removeImageButton]
+            .forEach(control=>{ if(control) control.disabled=!enabled; });
+    }
+    function updateImageControls(image){
+        if(!image){ setImageControlsEnabled(false); return; }
+        const width = Math.round(image.getBoundingClientRect().width || Number(image.getAttribute('width')) || 220);
+        const rotation = Math.max(-180,Math.min(180,Number(image.dataset.rotate)||0));
+        const boundedWidth = Math.max(40,Math.min(700,width));
+        widthSlider.value=String(boundedWidth); widthNumber.value=String(boundedWidth);
+        rotationSlider.value=String(rotation); rotationNumber.value=String(rotation);
+        setImageControlsEnabled(true);
+    }
+    function syncSelectedImageMarkup(){
+        if(!selectedImage || !selectedImage.isConnected) return;
+        const owner=editorFor(selectedImage);
+        if(owner) owner.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    function setImageWidth(value){
+        if(!selectedImage || !selectedImage.isConnected) return;
+        const width=Math.max(40,Math.min(700,Math.round(Number(value)||40)));
+        selectedImage.setAttribute('width',String(width));
+        selectedImage.removeAttribute('height');
+        widthSlider.value=String(width); widthNumber.value=String(width);
+        syncSelectedImageMarkup();
+    }
+    function setImageRotation(value){
+        if(!selectedImage || !selectedImage.isConnected) return;
+        const rotation=Math.max(-180,Math.min(180,Math.round(Number(value)||0)));
+        selectedImage.dataset.rotate=String(rotation);
+        selectedImage.style.transform=rotation ? `rotate(${rotation}deg)` : '';
+        selectedImage.style.transformOrigin='center center';
+        rotationSlider.value=String(rotation); rotationNumber.value=String(rotation);
+        syncSelectedImageMarkup();
+    }
     rendered.addEventListener('click', event=>{
         const image = event.target.closest('img');
         rendered.querySelectorAll('img.qp-image-active').forEach(item=>item.classList.remove('qp-image-active'));
         if(image){
             selectedImage = image;
             image.classList.add('qp-image-active');
-            const width = Math.round(image.getBoundingClientRect().width || Number(image.getAttribute('width')) || 220);
-            widthSlider.value = Math.max(50, Math.min(600, width));
-            widthSlider.disabled = false;
-            removeImageButton.disabled = false;
             activeEditor = editorFor(image);
+            updateImageControls(image);
         }else{
             selectedImage = null;
-            widthSlider.disabled = true;
-            removeImageButton.disabled = true;
+            setImageControlsEnabled(false);
         }
     });
 
@@ -941,7 +1060,7 @@
                 sourceQuestion.remove();
                 if(section && !section.querySelector('.qp-question')) section.remove();
             }
-            activeEditor = null; selectedImage = null; widthSlider.disabled = true; removeImageButton.disabled = true;
+            activeEditor = null; selectedImage = null; setImageControlsEnabled(false);
             if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
             setStatus('Question deleted successfully.', 'success');
         }catch(error){
@@ -977,6 +1096,7 @@
             image.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Inserted question image';
             image.width = Math.max(80, Math.min(600, result.width > 0 ? Math.round(Math.min(result.width, 300)) : 220));
             image.dataset.imageId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') : ('img'+Date.now()+Math.random().toString(36).slice(2,8));
+            image.dataset.rotate = '0';
             image.className = 'qp-inserted-image';
             const selection = window.getSelection();
             if(savedRange){
@@ -993,38 +1113,26 @@
             selection.removeAllRanges(); selection.addRange(range);
             selectedImage = image;
             activeEditor = editorFor(image);
-            widthSlider.value = image.width; widthSlider.disabled = false; removeImageButton.disabled = false;
             image.classList.add('qp-image-active');
+            updateImageControls(image);
             activeEditor.dispatchEvent(new Event('input', {bubbles:true}));
             setStatus('Image inserted. Adjust its width, then save preview edits.', 'success');
         }catch(error){ setStatus(error.message, 'error'); }
         finally{ imageButton.disabled=false; imageInput.value=''; }
     });
 
-    widthSlider.addEventListener('input', ()=>{
-        if(!selectedImage || !selectedImage.isConnected) return;
-        const width = Number(widthSlider.value);
-        selectedImage.setAttribute('width', String(width));
-        selectedImage.removeAttribute('height');
-        const owner = editorFor(selectedImage);
-        if(owner) owner.dispatchEvent(new Event('input', {bubbles:true}));
-    });
-    widthSlider.addEventListener('change', ()=>{
-        if(!selectedImage || !selectedImage.isConnected) return;
-        const imageId=selectedImage.dataset.imageId;
-        if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
-        const escapedId=CSS.escape(String(imageId||''));
-        selectedImage=rendered.querySelector('img[data-image-id=\"'+escapedId+'\"]');
-        if(selectedImage){
-            selectedImage.classList.add('qp-image-active');
-            activeEditor=editorFor(selectedImage);
-        }
-    });
+    widthSlider.addEventListener('input', ()=>setImageWidth(widthSlider.value));
+    widthNumber.addEventListener('change', ()=>setImageWidth(widthNumber.value));
+    rotationSlider.addEventListener('input', ()=>setImageRotation(rotationSlider.value));
+    rotationNumber.addEventListener('change', ()=>setImageRotation(rotationNumber.value));
+    rotateLeftButton.addEventListener('click', ()=>setImageRotation((Number(rotationSlider.value)||0)-90));
+    rotateRightButton.addEventListener('click', ()=>setImageRotation((Number(rotationSlider.value)||0)+90));
+    resetRotationButton.addEventListener('click', ()=>setImageRotation(0));
     removeImageButton.addEventListener('click', ()=>{
         if(!selectedImage) return;
         const owner = editorFor(selectedImage);
         selectedImage.remove(); selectedImage=null;
-        widthSlider.disabled=true; removeImageButton.disabled=true;
+        setImageControlsEnabled(false);
         if(owner) owner.dispatchEvent(new Event('input', {bubbles:true}));
     });
 
@@ -1074,6 +1182,83 @@
     }
     saveButton.addEventListener('click', ()=>{ void saveEdits(); });
 
+
+    function renderWatermarkValues(){
+        watermarkEnabled.checked=!!watermarkSettings.enabled;
+        watermarkText.value=watermarkSettings.text||'';
+        watermarkLogo.checked=!!watermarkSettings.show_logo;
+        watermarkColor.value=/^#[0-9a-f]{6}$/i.test(watermarkSettings.color||'')?watermarkSettings.color:'#64748b';
+        watermarkOpacity.value=String(Math.round((Number(watermarkSettings.opacity)||0.14)*100));
+        watermarkSize.value=String(Number(watermarkSettings.font_size)||48);
+        watermarkRotation.value=String(Number(watermarkSettings.rotation)||0);
+        document.getElementById('qp-watermark-opacity-value').textContent=watermarkOpacity.value+'%';
+        document.getElementById('qp-watermark-size-value').textContent=watermarkSize.value+' pt';
+        document.getElementById('qp-watermark-rotation-value').textContent=watermarkRotation.value+'°';
+    }
+    function readWatermarkControls(){
+        return {
+            enabled:watermarkEnabled.checked,
+            text:watermarkText.value.trim().slice(0,80),
+            show_logo:watermarkLogo.checked,
+            color:watermarkColor.value,
+            opacity:Math.max(4,Math.min(40,Number(watermarkOpacity.value)||14))/100,
+            font_size:Math.max(14,Math.min(120,Number(watermarkSize.value)||48)),
+            rotation:Math.max(-90,Math.min(90,Number(watermarkRotation.value)||0))
+        };
+    }
+    function markWatermarkDirty(){
+        watermarkSettings=readWatermarkControls();
+        watermarkDirty=true;
+        watermarkSaveButton.disabled=false;
+        watermarkStatus.textContent='Unsaved watermark settings. Save before printing.';
+        watermarkStatus.style.color='#b45309';
+        window.qpWatermarkCurrentSettings=watermarkSettings;
+        if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+    }
+    async function saveWatermark(){
+        if(!watermarkDirty) return true;
+        if(watermarkPendingSave) return watermarkPendingSave;
+        watermarkSaveButton.disabled=true;
+        watermarkStatus.textContent='Saving watermark settings…';
+        watermarkPendingSave=(async()=>{
+            try{
+                const settings=readWatermarkControls();
+                const response=await fetch(WATERMARK_URL,{
+                    method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},
+                    body:JSON.stringify(settings)
+                });
+                const result=await response.json();
+                if(!response.ok||!result.success) throw new Error(result.error||'Unable to save watermark settings.');
+                watermarkSettings=result.settings||settings;
+                window.qpWatermarkCurrentSettings=watermarkSettings;
+                watermarkDirty=false;
+                watermarkStatus.textContent=result.message||'Watermark settings saved.';
+                watermarkStatus.style.color='#047857';
+                if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+                return true;
+            }catch(error){
+                watermarkStatus.textContent=error.message;
+                watermarkStatus.style.color='#b91c1c';
+                return false;
+            }finally{
+                watermarkPendingSave=null;
+                watermarkSaveButton.disabled=!watermarkDirty;
+            }
+        })();
+        return watermarkPendingSave;
+    }
+    [watermarkEnabled,watermarkText,watermarkLogo,watermarkColor,watermarkOpacity,watermarkSize,watermarkRotation]
+        .forEach(control=>control.addEventListener('input',()=>{
+            document.getElementById('qp-watermark-opacity-value').textContent=watermarkOpacity.value+'%';
+            document.getElementById('qp-watermark-size-value').textContent=watermarkSize.value+' pt';
+            document.getElementById('qp-watermark-rotation-value').textContent=watermarkRotation.value+'°';
+            markWatermarkDirty();
+        }));
+    watermarkSaveButton.addEventListener('click',()=>{void saveWatermark();});
+    renderWatermarkValues();
+    window.qpWatermarkCurrentSettings=watermarkSettings;
+    watermarkSaveButton.disabled=true;
+    window.qpSavePendingWatermarkBeforePrint=saveWatermark;
 
     function refreshFooterList(messages, selected){
         selectedFooter = selected || '';
@@ -1137,7 +1322,7 @@
         FOOTER_INITIAL
     );
     window.addEventListener('beforeunload', event=>{
-        if(dirty){ event.preventDefault(); event.returnValue=''; }
+        if(dirty || watermarkDirty){ event.preventDefault(); event.returnValue=''; }
     });
     // Before the browser print dialog, save any pending rich-content edits.
     window.qpSavePendingBeforePrint = async function(){
@@ -1214,6 +1399,33 @@
         return header;
     }
 
+    function appendPageWatermark(paper){
+        const settings=window.qpWatermarkCurrentSettings||{};
+        if(!settings.enabled || (!String(settings.text||'').trim() && !settings.show_logo)) return;
+        const layer=document.createElement('div');
+        layer.className='qp-page-watermark';
+        const opacity=Math.max(0.04,Math.min(0.40,Number(settings.opacity)||0.14));
+        const fontSize=Math.max(14,Math.min(120,Number(settings.font_size)||48));
+        const rotation=Math.max(-90,Math.min(90,Number(settings.rotation)||0));
+        const color=/^#[0-9a-f]{6}$/i.test(settings.color||'')?settings.color:'#64748b';
+        layer.style.opacity=String(opacity);
+        layer.style.color=color;
+        layer.style.fontSize=fontSize+'pt';
+        layer.style.transform='translate(-50%,-50%) rotate('+rotation+'deg)';
+        if(settings.show_logo && window.qpWatermarkLogoUrl){
+            const logo=document.createElement('img');
+            logo.src=window.qpWatermarkLogoUrl;
+            logo.alt='School watermark';
+            layer.appendChild(logo);
+        }
+        if(String(settings.text||'').trim()){
+            const text=document.createElement('span');
+            text.textContent=String(settings.text).slice(0,80);
+            layer.appendChild(text);
+        }
+        paper.appendChild(layer);
+    }
+
     function createLogicalPaper(settings, includeHeader) {
         const paper = document.createElement('main');
         paper.className = settings.twoUp
@@ -1221,6 +1433,7 @@
             : 'qp-rendered-sheet' + (settings.orientation === 'landscape' ? ' qp-landscape' : '');
         // Keep class-specific student-friendly typography on every cloned page/copy.
         paper.dataset.classBand = sourceSheet.dataset.classBand || 'standard';
+        appendPageWatermark(paper);
         if (includeHeader) clonePageHeader(paper);
 
         const body = document.createElement('div');
@@ -1445,6 +1658,13 @@
             const saved = await window.qpSavePendingBeforePrint();
             if (!saved) {
                 alert('Preview edits could not be saved. Please retry Save preview edits before printing.');
+                return;
+            }
+        }
+        if (window.qpSavePendingWatermarkBeforePrint) {
+            const watermarkSaved = await window.qpSavePendingWatermarkBeforePrint();
+            if (!watermarkSaved) {
+                alert('Watermark settings could not be saved. Please save them before printing.');
                 return;
             }
         }

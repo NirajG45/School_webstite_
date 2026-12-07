@@ -667,6 +667,8 @@ def init_db():
         }
         if 'print_footer_message' not in _paper_cols:
             db.execute("ALTER TABLE exam_papers ADD COLUMN print_footer_message TEXT")
+        if 'print_watermark_settings' not in _paper_cols:
+            db.execute("ALTER TABLE exam_papers ADD COLUMN print_watermark_settings TEXT")
 
         db.execute('''CREATE TABLE IF NOT EXISTS question_paper_footer_messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -5963,9 +5965,17 @@ def print_question_paper(paper_id):
 
         total_marks += int(question['marks'] or 0)
 
+    try:
+        watermark_settings = json.loads(paper['print_watermark_settings'] or '{}')
+        if not isinstance(watermark_settings, dict):
+            watermark_settings = {}
+    except (KeyError, TypeError, ValueError):
+        watermark_settings = {}
+
     return render_template(
         'print_question_paper.html',
         paper=paper,
+        watermark_settings=watermark_settings,
         grouped_questions=grouped_questions,
         total_marks=total_marks,
         question_count=len(questions),
@@ -5981,7 +5991,11 @@ def print_question_paper(paper_id):
             get_setting('school_logo_url')
             or get_setting('school_logo')
         ),
-        watermark_logo_url=url_for('static', filename='images/school_logo.png'),
+        watermark_logo_url=(
+            get_setting('school_logo_url')
+            or get_setting('school_logo')
+            or url_for('static', filename='images/school_logo.png')
+        ),
         footer_messages=db.execute(
             '''SELECT id, message, created_at
                FROM question_paper_footer_messages
@@ -7753,6 +7767,67 @@ def api_update_question(q_id):
         }), 500
 
 
+@app.route('/question-papers/<int:paper_id>/api/sections', methods=['POST'])
+@login_required
+def api_manage_question_paper_section(paper_id):
+    """Rename a section or remove its label without deleting its questions."""
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({'success': False, 'error': 'Invalid request data.'}), 400
+
+    action = str(payload.get('action', '')).strip().lower()
+    raw_ids = payload.get('question_ids')
+    if action not in {'rename', 'remove'}:
+        return jsonify({'success': False, 'error': 'Unsupported section action.'}), 400
+    if not isinstance(raw_ids, list) or not raw_ids or len(raw_ids) > 500:
+        return jsonify({'success': False, 'error': 'Select a valid section with its questions.'}), 400
+
+    try:
+        question_ids = list(dict.fromkeys(int(value) for value in raw_ids))
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Invalid question identifier.'}), 400
+
+    if not question_ids or any(value <= 0 for value in question_ids):
+        return jsonify({'success': False, 'error': 'Invalid question identifier.'}), 400
+
+    if action == 'rename':
+        section_name = str(payload.get('section_name', '')).strip()
+        if not section_name or len(section_name) > 150:
+            return jsonify({'success': False, 'error': 'Section name must contain 1–150 characters.'}), 400
+    else:
+        # Removing a section only removes its label. Questions stay in the paper.
+        section_name = 'General'
+
+    placeholders = ','.join('?' for _ in question_ids)
+    try:
+        rows = db.execute(
+            f'SELECT id FROM exam_questions WHERE paper_id = ? AND id IN ({placeholders})',
+            [paper_id, *question_ids]
+        ).fetchall()
+        if len(rows) != len(question_ids):
+            return jsonify({'success': False, 'error': 'One or more questions do not belong to this paper.'}), 403
+
+        db.execute(
+            f'UPDATE exam_questions SET section_name = ? WHERE paper_id = ? AND id IN ({placeholders})',
+            [section_name, paper_id, *question_ids]
+        )
+        db.commit()
+        message = ('Section renamed successfully.' if action == 'rename'
+                   else 'Section label removed. Its questions were moved to General.')
+        return jsonify({'success': True, 'message': message, 'section_name': section_name,
+                        'updated_count': len(question_ids)})
+    except Exception:
+        db.rollback()
+        app.logger.exception('Question paper section update failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to update this section.'}), 500
+
+
 # ------------------------------------------------------------
 # Question Paper Print Studio: safe rich-content persistence.
 # Only simple formatting and locally uploaded question-paper images
@@ -7817,6 +7892,14 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
             image_id = str(attrs.get('data-image-id', ''))
             if re.fullmatch(r'[A-Za-z0-9_-]{8,64}', image_id):
                 safe_attrs.append(('data-image-id', image_id))
+            try:
+                rotation = int(round(float(attrs.get('data-rotate', 0))))
+            except (TypeError, ValueError, OverflowError):
+                rotation = 0
+            rotation = max(-180, min(180, rotation))
+            safe_attrs.append(('data-rotate', str(rotation)))
+            if rotation:
+                safe_attrs.append(('style', f'transform:rotate({rotation}deg);transform-origin:center center;'))
         rendered_attrs = ''.join(
             f' {name}="{_html_escape(value, quote=True)}"'
             for name, value in safe_attrs
@@ -8037,6 +8120,65 @@ def api_upload_question_paper_image(paper_id):
     except Exception:
         app.logger.exception('Question-paper image upload failed for paper_id=%s', paper_id)
         return jsonify({'success': False, 'error': 'Image upload failed.'}), 500
+
+
+@app.route('/question-papers/<int:paper_id>/api/watermark', methods=['POST'])
+@login_required
+def api_save_question_paper_watermark(paper_id):
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({'success': False, 'error': 'Invalid watermark settings.'}), 400
+
+    text = str(payload.get('text', '')).strip()
+    if len(text) > 80:
+        return jsonify({'success': False, 'error': 'Watermark text cannot exceed 80 characters.'}), 400
+    try:
+        opacity = float(payload.get('opacity', 0.14))
+        font_size = int(payload.get('font_size', 48))
+        rotation = int(payload.get('rotation', -32))
+    except (TypeError, ValueError, OverflowError):
+        return jsonify({'success': False, 'error': 'Invalid watermark size, opacity or rotation.'}), 400
+    if not 0.04 <= opacity <= 0.40:
+        return jsonify({'success': False, 'error': 'Watermark opacity must be between 4% and 40%.'}), 400
+    if not 14 <= font_size <= 120:
+        return jsonify({'success': False, 'error': 'Watermark font size must be between 14 and 120 pt.'}), 400
+    if not -90 <= rotation <= 90:
+        return jsonify({'success': False, 'error': 'Watermark rotation must be between -90 and 90 degrees.'}), 400
+
+    color = str(payload.get('color', '#64748b')).strip()
+    if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
+        return jsonify({'success': False, 'error': 'Choose a valid watermark color.'}), 400
+
+    settings = {
+        'enabled': bool(payload.get('enabled', False)),
+        'text': text,
+        'show_logo': bool(payload.get('show_logo', False)),
+        'opacity': round(opacity, 3),
+        'font_size': font_size,
+        'rotation': rotation,
+        'color': color.lower(),
+    }
+    if settings['enabled'] and not settings['text'] and not settings['show_logo']:
+        settings['enabled'] = False
+
+    try:
+        db.execute(
+            'UPDATE exam_papers SET print_watermark_settings = ? WHERE id = ?',
+            (json.dumps(settings, ensure_ascii=False), paper_id)
+        )
+        db.commit()
+        return jsonify({'success': True, 'settings': settings,
+                        'message': 'Watermark settings saved successfully.'})
+    except Exception:
+        db.rollback()
+        app.logger.exception('Question-paper watermark save failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to save watermark settings.'}), 500
 
 
 @app.route('/question-papers/<int:paper_id>/api/footer-messages', methods=['POST'])

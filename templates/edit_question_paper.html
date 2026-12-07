@@ -108,6 +108,12 @@
 .saved-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--q-border);padding-bottom:13px;margin-bottom:15px;font-size:13px;font-weight:800}
 .section-group{margin:0 0 22px}
 .section-heading{display:inline-flex;gap:12px;align-items:center;background:#eff5ff;color:#1d4ed8;padding:7px 12px;border-radius:7px;font-size:12px;font-weight:900;margin:0 0 12px}
+.section-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 10px;background:#eff5ff;border:1px solid #dbeafe;border-radius:10px}
+.section-heading-row .section-heading{margin:0;cursor:pointer;outline-offset:3px}
+.section-management-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.section-management-actions .qpe-btn{padding:6px 9px;font-size:11px}
+.section-management-actions .section-remove{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.section-management-actions .section-remove:hover{background:#be123c;color:#fff}
 .saved-q-card{display:flex;gap:12px;align-items:flex-start;padding:15px;margin-bottom:10px;transition:.2s}
 .saved-q-card:hover{border-color:#b9c9e6}
 .saved-q-checkbox{width:18px;height:18px;margin-top:4px;accent-color:var(--q-primary);flex:none}
@@ -316,9 +322,19 @@
             {% if grouped_questions %}
                 {% set numbering = namespace(value=0) %}
                 {% for section, qs in grouped_questions.items() %}
-                    <div class="section-group">
+                    <div class="section-group" data-section-name="{{ section|e }}">
                         {% if section and section|string|lower not in ['general','none',''] %}
-                            <h4 class="section-heading">{{ section }}</h4>
+                            <div class="section-heading-row">
+                                <h4 class="section-heading" tabindex="0" role="button" data-section-action="rename" title="Click to edit this section name">{{ section }}</h4>
+                                <div class="section-management-actions">
+                                    <button type="button" class="qpe-btn qpe-outline" data-section-action="rename" title="Rename section">
+                                        <i class="fa-solid fa-pen-to-square"></i> Rename
+                                    </button>
+                                    <button type="button" class="qpe-btn section-remove" data-section-action="remove" title="Remove section label; questions will be kept">
+                                        <i class="fa-solid fa-folder-minus"></i> Remove section
+                                    </button>
+                                </div>
+                            </div>
                         {% endif %}
 
                         {% for q in qs %}
@@ -1172,6 +1188,55 @@
 
         updateDeleteState();
     }
+
+    // Rename/remove whole sections. Removing a section label preserves every question.
+    const sectionApiUrl = {{ url_for('api_manage_question_paper_section', paper_id=paper['id'])|tojson }};
+    document.querySelector('.qpe-wrapper').addEventListener('click', async event=>{
+        const trigger = event.target.closest('[data-section-action]');
+        if(!trigger) return;
+        const group = trigger.closest('.section-group');
+        if(!group) return;
+        const questionIds = [...group.querySelectorAll('.saved-q-checkbox')].map(box=>Number(box.value)).filter(Number.isInteger);
+        if(!questionIds.length) return;
+
+        const action = trigger.dataset.sectionAction;
+        const currentName = group.dataset.sectionName || '';
+        let nextName = '';
+        if(action === 'rename'){
+            const entered = window.prompt('Enter the new section name:', currentName);
+            if(entered === null) return;
+            nextName = entered.trim();
+            if(!nextName){ alert('Section name cannot be empty. Use “Remove section” to move questions into General.'); return; }
+            if(nextName.length > 150){ alert('Section name cannot exceed 150 characters.'); return; }
+            if(nextName === currentName) return;
+        }else if(action === 'remove'){
+            if(!window.confirm('Remove the section label “'+currentName+'”? All '+questionIds.length+' question(s) will be kept and moved to General.')) return;
+        }else{
+            return;
+        }
+
+        trigger.disabled = true;
+        try{
+            const response = await fetch(sectionApiUrl,{
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},
+                body:JSON.stringify({action,question_ids:questionIds,section_name:nextName})
+            });
+            const result = await response.json();
+            if(!response.ok || !result.success) throw new Error(result.error || 'Unable to update section.');
+            window.location.reload();
+        }catch(error){
+            alert(error.message);
+            trigger.disabled = false;
+        }
+    });
+    document.querySelector('.qpe-wrapper').addEventListener('keydown',event=>{
+        const heading = event.target.closest('.section-heading[data-section-action="rename"]');
+        if(heading && (event.key === 'Enter' || event.key === ' ')){
+            event.preventDefault();
+            heading.click();
+        }
+    });
 
     document.querySelectorAll('.btn-delete-single').forEach(btn=>{
         btn.addEventListener('click',async()=>{

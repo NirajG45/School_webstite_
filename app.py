@@ -7845,6 +7845,9 @@ def api_manage_question_paper_section(paper_id):
 # Only simple formatting and locally uploaded question-paper images
 # are retained. Scripts, event handlers, remote images and CSS are removed.
 # ------------------------------------------------------------
+QUESTION_PAPER_ALLOWED_FONTS = ('Arial', 'Calibri', 'Cambria', 'Times New Roman', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Garamond', 'Palatino Linotype', 'Book Antiqua', 'Century Gothic', 'Segoe UI', 'Constantia', 'Corbel', 'Candara', 'Courier New', 'Comic Sans MS', 'Arial Black', 'Impact', 'Lucida Console', 'Lucida Sans Unicode', 'Franklin Gothic Medium', 'Gill Sans', 'Rockwell', 'Baskerville', 'Bodoni MT', 'Copperplate', 'Didot', 'Optima', 'Futura', 'Monaco', 'Consolas', 'Bahnschrift', 'Aptos', 'Aptos Display', 'Nirmala UI', 'Mangal', 'Noto Sans Devanagari', 'Sanskrit Text', 'Utsaah', 'Kokila', 'Aparajita', 'Kalinga', 'Devanagari MT')
+
+
 class _QuestionPrintHTMLSanitizer(HTMLParser):
     ALLOWED_TAGS = {
         'div', 'p', 'span', 'strong', 'b', 'em', 'i', 'u', 'br',
@@ -7859,7 +7862,8 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
         'qp-choice-mark', 'qp-match-columns', 'qp-match-column',
         'qp-match-title', 'qp-match-list', 'qp-tf-response-box',
         'qp-sequence-list', 'qp-or-choice', 'qp-diagram-space',
-        'qp-map-space', 'qp-answer-line', 'qp-image-block', 'qp-inserted-image'
+        'qp-map-space', 'qp-answer-line', 'qp-image-block', 'qp-inserted-image',
+        'qp-force-font'
     }
 
     def __init__(self):
@@ -7887,6 +7891,25 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
                 safe_attrs.append(('class', ' '.join(classes)))
         if tag == 'ol' and attrs.get('type') in {'1', 'A', 'a', 'I', 'i'}:
             safe_attrs.append(('type', attrs['type']))
+        style_value = str(attrs.get('style', '') or '')
+        if tag in {'span', 'p', 'div'} and style_value:
+            safe_style_parts = []
+            family_match = re.search(r'(?:^|;)\s*font-family\s*:\s*[\"\']?([^;\"\']+)', style_value, re.I)
+            if family_match:
+                family = family_match.group(1).strip()
+                if family in QUESTION_PAPER_ALLOWED_FONTS:
+                    safe_style_parts.append('font-family:\"' + family + '\"!important;')
+            size_match = re.search(r'(?:^|;)\s*font-size\s*:\s*(\d+(?:\.\d{1,2})?)\s*pt\b', style_value, re.I)
+            if size_match:
+                try:
+                    font_size = float(size_match.group(1))
+                except (TypeError, ValueError):
+                    font_size = 0
+                if 6 <= font_size <= 36:
+                    size_text = str(int(font_size)) if font_size.is_integer() else f'{font_size:g}'
+                    safe_style_parts.append('font-size:' + size_text + 'pt!important;')
+            if safe_style_parts:
+                safe_attrs.append(('style', ''.join(safe_style_parts)))
         if tag == 'img':
             src = str(attrs.get('src', '')).strip()
             if not re.fullmatch(r'/static/uploads/question_paper/[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp)', src, re.I):
@@ -8169,6 +8192,9 @@ def api_save_question_paper_watermark(paper_id):
     color = str(payload.get('color', '#64748b')).strip()
     if not re.fullmatch(r'#[0-9a-fA-F]{6}', color):
         return jsonify({'success': False, 'error': 'Choose a valid watermark color.'}), 400
+    font_family = str(payload.get('font_family', 'Times New Roman')).strip()
+    if font_family not in QUESTION_PAPER_ALLOWED_FONTS:
+        return jsonify({'success': False, 'error': 'Choose a supported watermark font family.'}), 400
 
     settings = {
         'enabled': bool(payload.get('enabled', False)),
@@ -8179,6 +8205,7 @@ def api_save_question_paper_watermark(paper_id):
         'rotation': rotation,
         'logo_size': logo_size,
         'color': color.lower(),
+        'font_family': font_family,
     }
     if settings['enabled'] and not settings['text'] and not settings['show_logo']:
         settings['enabled'] = False

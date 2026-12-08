@@ -466,6 +466,7 @@
 .qp-watermark-field input[type=text]{height:35px;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:7px 9px;font:12px system-ui,sans-serif}
 .qp-watermark-field input[type=color]{width:100%;height:35px;border:1px solid #cbd5e1;border-radius:7px;padding:3px;background:#fff}
 .qp-watermark-field input[type=range]{width:100%;min-width:0}
+.qp-watermark-font-select,.qp-font-family-select{width:100%;min-width:150px;height:35px;border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;background:#fff;color:#172033;font:12px system-ui,sans-serif}.qp-font-tool-group{align-items:center}.qp-font-family-control{font:700 11px system-ui,sans-serif;color:#475569;white-space:nowrap}
 .qp-watermark-check{align-self:center;padding-top:17px}
 .qp-watermark-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #edf1f6}
 #qp-watermark-status{font:11px/1.45 system-ui,sans-serif;color:#64748b}
@@ -478,8 +479,44 @@
 }
 
 </style>
+<style id="qp-typography-layout-upgrade">
+.qp-layout-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qp-layout-card{justify-content:flex-start;gap:10px;min-height:132px;padding:14px;background:linear-gradient(180deg,#fbfdff,#f5f8fc);border:1px solid #dce5ef;border-radius:13px}
+.qp-layout-card .qp-control-label{font-size:11px;letter-spacing:.45px}
+.qp-segmented-control{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;border:1px solid #e1e8f0;border-radius:10px;background:#edf2f7}
+.qp-segment-option{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:39px;padding:7px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:#475569;font:800 12px/1.15 system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.qp-segment-option small{font:600 10px/1.1 system-ui,sans-serif;opacity:.8}
+.qp-segment-option:hover:not(:disabled){background:#fff;border-color:#d7e2ee}
+.qp-segment-option.is-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 3px 9px rgba(15,118,110,.18)}
+.qp-segment-option:disabled{opacity:.38;cursor:not-allowed}
+.qp-native-setting{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.qp-layout-card .qp-control-hint{min-height:0;margin-top:auto}
+.qp-typography-group{display:grid;grid-template-columns:minmax(190px,1.35fr) minmax(100px,.55fr) auto;align-items:end;gap:10px;padding:10px 12px;border:1px solid #dce5ef;border-radius:11px;background:#f8fafc}
+.qp-typography-control{display:flex;flex-direction:column;gap:5px;min-width:0;color:#475569;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.35px;text-transform:uppercase}
+.qp-font-family-select{width:100%;min-width:0;height:36px;padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#172033;font:12px system-ui,sans-serif}
+.qp-font-size-input-wrap{display:flex;align-items:center;gap:5px;height:36px;padding:0 8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff}
+.qp-font-size-input-wrap input{width:100%;min-width:0;height:32px;border:0;outline:0;background:transparent;color:#172033;font:700 13px system-ui,sans-serif}
+.qp-font-size-input-wrap small{color:#64748b;font:700 11px system-ui,sans-serif;text-transform:none}
+.qp-font-size-actions{display:flex;gap:5px}
+.qp-font-step{min-width:39px;height:36px;font-weight:900;font-size:14px}
+.qp-typography-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #e5ebf2}
+.qp-typography-actions .qp-edit-btn{min-height:34px}
+.qp-typography-actions #qp-apply-all-format{margin-left:auto}
+.qp-editor-toolbar{align-items:stretch}
+.qp-editor-toolbar .qp-tool-group{min-width:0}
+.qp-editor-toolbar .qp-image-tools{flex-wrap:wrap}
+@media(max-width:980px){.qp-typography-group{grid-template-columns:minmax(0,1fr) minmax(100px,.45fr)}.qp-font-size-actions{grid-column:1/-1}.qp-typography-actions{grid-column:1/-1}}
+@media(max-width:760px){.qp-layout-controls{grid-template-columns:1fr}.qp-layout-card{min-height:0}.qp-typography-group{grid-template-columns:1fr 105px}.qp-font-size-actions{grid-column:1/-1}.qp-typography-actions{grid-column:1/-1}.qp-typography-actions #qp-apply-all-format{margin-left:0}}
+@media print{.qp-typography-group,.qp-typography-actions{display:none!important}}
+</style>
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
+<style id="qp-question-font-override">
+.qp-rendered-sheet[data-class-band] .qp-q-content .qp-force-font,
+.qp-rendered-sheet[data-class-band] .qp-q-content .qp-force-font *,
+.qp-half-sheet[data-class-band] .qp-q-content .qp-force-font,
+.qp-half-sheet[data-class-band] .qp-q-content .qp-force-font *{font-family:inherit!important;font-size:inherit!important}
+</style>
 <div class="qp-page-shell">
     <section class="qp-toolbar no-print" aria-label="Question paper print settings">
         <div class="qp-toolbar-head">
@@ -493,41 +530,35 @@
             <span class="qp-toolbar-badge"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Print settings</span>
         </div>
 
-        <div class="qp-toolbar-controls">
-            <label class="qp-control" for="qp-orientation">
-                <span class="qp-control-label"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Page orientation</span>
-                <span class="qp-select-wrap">
-                    <select id="qp-orientation" onchange="setQpOrientation(this.value)">
-                        <option value="portrait" selected>Portrait (A4)</option>
-                        <option value="landscape">Landscape (A4)</option>
-                    </select>
-                </span>
-                <span class="qp-control-hint">Choose the paper direction that best suits the question content.</span>
-            </label>
-
-            <label class="qp-control" for="qp-columns">
-                <span class="qp-control-label"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> Question layout</span>
-                <span class="qp-select-wrap">
-                    <select id="qp-columns" onchange="setQpColumns(this.value)">
-                        <option value="1" selected>Single Column</option>
-                        <option value="2">Double Columns</option>
-                    </select>
-                </span>
-                <span class="qp-control-hint" id="qp-columns-hint">Single column keeps the question body in one continuous reading flow.</span>
-            </label>
-
-            <label class="qp-control" for="qp-pages-per-sheet">
-                <span class="qp-control-label"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copies per sheet</span>
-                <span class="qp-select-wrap">
-                    <select id="qp-pages-per-sheet" onchange="setQpPagesPerSheet(this.value)" disabled>
-                        <option value="1" selected>Single Page (1 copy)</option>
-                        <option value="2">Double Page (2 copies per sheet)</option>
-                    </select>
-                </span>
-                <span class="qp-control-hint" id="qp-pages-hint">Available in Landscape mode. Prints two identical copies side by side on one sheet.</span>
-            </label>
+        <div class="qp-toolbar-controls qp-layout-controls">
+            <section class="qp-control qp-layout-card" aria-label="Page orientation">
+                <div class="qp-control-label"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Page orientation</div>
+                <div class="qp-segmented-control" role="group" aria-label="Choose page orientation">
+                    <button type="button" class="qp-segment-option is-active" data-layout-select="qp-orientation" data-value="portrait" aria-pressed="true">Portrait <small>A4</small></button>
+                    <button type="button" class="qp-segment-option" data-layout-select="qp-orientation" data-value="landscape" aria-pressed="false">Landscape <small>A4</small></button>
+                </div>
+                <select id="qp-orientation" class="qp-native-setting" aria-hidden="true" tabindex="-1"><option value="portrait" selected>Portrait (A4)</option><option value="landscape">Landscape (A4)</option></select>
+                <p class="qp-control-hint">Choose the page direction for your question paper.</p>
+            </section>
+            <section class="qp-control qp-layout-card" aria-label="Question column layout">
+                <div class="qp-control-label"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> Question columns</div>
+                <div class="qp-segmented-control" role="group" aria-label="Choose question columns">
+                    <button type="button" class="qp-segment-option is-active" data-layout-select="qp-columns" data-value="1" aria-pressed="true">Single <small>Column</small></button>
+                    <button type="button" class="qp-segment-option" data-layout-select="qp-columns" data-value="2" aria-pressed="false">Double <small>Columns</small></button>
+                </div>
+                <select id="qp-columns" class="qp-native-setting" aria-hidden="true" tabindex="-1"><option value="1" selected>Single Column</option><option value="2">Double Columns</option></select>
+                <p class="qp-control-hint" id="qp-columns-hint">Questions flow in one continuous column.</p>
+            </section>
+            <section class="qp-control qp-layout-card" aria-label="Copies per sheet">
+                <div class="qp-control-label"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copies per sheet</div>
+                <div class="qp-segmented-control" role="group" aria-label="Choose copies per sheet">
+                    <button type="button" class="qp-segment-option is-active" data-layout-select="qp-pages-per-sheet" data-value="1" aria-pressed="true">Single <small>Copy</small></button>
+                    <button type="button" class="qp-segment-option" data-layout-select="qp-pages-per-sheet" data-value="2" aria-pressed="false" disabled>Double <small>Copies</small></button>
+                </div>
+                <select id="qp-pages-per-sheet" class="qp-native-setting" aria-hidden="true" tabindex="-1" disabled><option value="1" selected>Single Page (1 copy)</option><option value="2">Double Page (2 copies per sheet)</option></select>
+                <p class="qp-control-hint" id="qp-pages-hint">Two-copy printing is available in Landscape mode.</p>
+            </section>
         </div>
-
         <div class="qp-toolbar-footer">
             <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Editing:</strong> Preview ke question text par click karke directly type, cut, copy, paste ya delete karein. Changes save karke PDF print karein.</span></p>
             <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save as PDF</button>
@@ -535,6 +566,12 @@
     </section>
 
     <section class="qp-editor-toolbar no-print" aria-label="Edit question paper preview">
+        <div class="qp-tool-group qp-typography-group" aria-label="Question text typography">
+            <label class="qp-typography-control" for="qp-editor-font-family"><span>Font family</span><select id="qp-editor-font-family" class="qp-font-family-select" aria-label="Choose font family for question text"><option value="">Choose font…</option></select></label>
+            <label class="qp-typography-control qp-font-size-control" for="qp-editor-font-size"><span>Font size</span><span class="qp-font-size-input-wrap"><input type="number" id="qp-editor-font-size" min="6" max="36" step="0.5" value="" placeholder="Auto" aria-label="Question font size in points"><small>pt</small></span></label>
+            <div class="qp-font-size-actions" aria-label="Increase or decrease text size"><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-decrease" title="Decrease selected text size">A−</button><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-increase" title="Increase selected text size">A+</button></div>
+            <div class="qp-typography-actions"><button type="button" class="qp-edit-btn" id="qp-apply-selection-format"><i class="fa-solid fa-i-cursor"></i> Apply to selection</button><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-apply-all-format"><i class="fa-solid fa-list-check"></i> Apply to all questions</button></div>
+        </div>
         <div class="qp-tool-group">
             <button type="button" class="qp-edit-btn" data-command="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
             <button type="button" class="qp-edit-btn" data-command="italic" title="Italic (Ctrl+I)"><em>I</em></button>
@@ -581,6 +618,7 @@
                 <div class="qp-watermark-controls">
                     <label class="qp-watermark-field" style="grid-column:1/-1">Watermark text<input type="text" id="qp-watermark-text" maxlength="80" placeholder="e.g. SHANTI NIKETAN / CONFIDENTIAL"></label>
                     <label class="qp-watermark-field">Text color<input type="color" id="qp-watermark-color" value="#64748b"></label>
+                    <label class="qp-watermark-field">Font family<select id="qp-watermark-font-family" class="qp-watermark-font-select" aria-label="Watermark font family"></select></label>
                     <label class="qp-watermark-field">Text size <span id="qp-watermark-size-value">48 pt</span><input type="range" id="qp-watermark-size" min="14" max="120" step="1" value="48"></label>
                 </div>
             </div>
@@ -872,8 +910,24 @@
     const FOOTER_URL = {{ url_for('api_add_question_paper_footer_message', paper_id=paper['id'])|tojson }};
     const SELECT_FOOTER_URL = {{ url_for('api_select_question_paper_footer', paper_id=paper['id'])|tojson }};
     const FOOTER_DELETE_BASE = {{ url_for('api_delete_question_paper_footer_message', paper_id=paper['id'], message_id=0)|tojson }}.replace(/0$/, '');
+    const QUESTION_PAPER_FONTS = ["Arial", "Calibri", "Cambria", "Times New Roman", "Georgia", "Verdana", "Tahoma", "Trebuchet MS", "Garamond", "Palatino Linotype", "Book Antiqua", "Century Gothic", "Segoe UI", "Constantia", "Corbel", "Candara", "Courier New", "Comic Sans MS", "Arial Black", "Impact", "Lucida Console", "Lucida Sans Unicode", "Franklin Gothic Medium", "Gill Sans", "Rockwell", "Baskerville", "Bodoni MT", "Copperplate", "Didot", "Optima", "Futura", "Monaco", "Consolas", "Bahnschrift", "Aptos", "Aptos Display", "Nirmala UI", "Mangal", "Noto Sans Devanagari", "Sanskrit Text", "Utsaah", "Kokila", "Aparajita", "Kalinga", "Devanagari MT"];
+    window.qpQuestionPaperFonts = QUESTION_PAPER_FONTS.slice();
     const rendered = document.getElementById('qp-rendered-pages');
     const source = document.getElementById('qp-sheet');
+    const editorFontFamily = document.getElementById('qp-editor-font-family');
+    const editorFontSize = document.getElementById('qp-editor-font-size');
+    const applySelectionFormatButton = document.getElementById('qp-apply-selection-format');
+    const applyAllFormatButton = document.getElementById('qp-apply-all-format');
+    const fontDecreaseButton = document.getElementById('qp-font-decrease');
+    const fontIncreaseButton = document.getElementById('qp-font-increase');
+    const watermarkFontFamily = document.getElementById('qp-watermark-font-family');
+    function populateFontSelect(select, selected){
+        if(!select) return;
+        select.innerHTML='<option value=\"\">Choose font…</option>'+QUESTION_PAPER_FONTS.map(name=>'<option value=\"'+name.replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'\">'+name+'</option>').join('');
+        if(selected && QUESTION_PAPER_FONTS.includes(selected)) select.value=selected;
+    }
+    populateFontSelect(editorFontFamily);
+    populateFontSelect(watermarkFontFamily, 'Times New Roman');
     const status = document.getElementById('qp-edit-status');
     const saveButton = document.getElementById('qp-save-edits');
     const deleteQuestionButton = document.getElementById('qp-delete-question');
@@ -923,7 +977,7 @@
     let watermarkPendingSave = null;
     let watermarkSettings = {
         enabled:false, text:'', show_logo:false, opacity:0.14,
-        font_size:48, logo_size:42, rotation:0, color:'#64748b',
+        font_size:48, logo_size:42, rotation:0, color:'#64748b', font_family:'Times New Roman',
         ...(WATERMARK_INITIAL && typeof WATERMARK_INITIAL === 'object' ? WATERMARK_INITIAL : {})
     };
 
@@ -1014,6 +1068,112 @@
             setImageControlsEnabled(false);
         }
     });
+
+    function selectedQuestionRange(){
+        if(!activeEditor || !activeEditor.isConnected) return null;
+        const selection=window.getSelection();
+        if(selection && selection.rangeCount && activeEditor.contains(selection.anchorNode) && activeEditor.contains(selection.focusNode)) return selection.getRangeAt(0).cloneRange();
+        if(savedRange && activeEditor.contains(savedRange.commonAncestorContainer)) return savedRange.cloneRange();
+        return null;
+    }
+    function fontPropertiesFromControls(){
+        const properties={};
+        const family=editorFontFamily ? editorFontFamily.value : '';
+        const sizeText=editorFontSize ? editorFontSize.value.trim() : '';
+        const size=Number(sizeText);
+        if(family && QUESTION_PAPER_FONTS.includes(family)) properties.fontFamily=family;
+        if(sizeText && Number.isFinite(size)) properties.fontSize=Math.max(6,Math.min(36,size));
+        return properties;
+    }
+    function applyPropertiesToSelection(properties){
+        const range=selectedQuestionRange();
+        if(!range || range.collapsed){setStatus('Pehle question ke andar text select karein.', 'error');return false;}
+        try{
+            const startNode=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
+            const existingSpan=startNode && startNode.closest('span');
+            if(existingSpan && activeEditor.contains(existingSpan)){
+                const spanRange=document.createRange();spanRange.selectNodeContents(existingSpan);
+                const selectsWholeSpan=range.compareBoundaryPoints(Range.START_TO_START,spanRange)===0 && range.compareBoundaryPoints(Range.END_TO_END,spanRange)===0;
+                if(selectsWholeSpan){
+                    if(properties.fontFamily) existingSpan.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
+                    if(properties.fontSize) existingSpan.style.setProperty('font-size',properties.fontSize+'pt','important');
+                    activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
+                    const summary=[properties.fontFamily,properties.fontSize ? properties.fontSize+' pt' : ''].filter(Boolean).join(' · ');
+                    setStatus('Selected text formatting updated: '+summary+'. Save preview edits to keep it.', 'success');
+                    return true;
+                }
+            }
+            const span=document.createElement('span');
+            if(properties.fontFamily) span.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
+            if(properties.fontSize) span.style.setProperty('font-size',properties.fontSize+'pt','important');
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
+            const selection=window.getSelection();
+            const caret=document.createRange();caret.selectNodeContents(span);caret.collapse(false);
+            if(selection){selection.removeAllRanges();selection.addRange(caret);}
+            activeEditor=editorFor(span);savedRange=caret.cloneRange();
+            activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
+            const summary=[properties.fontFamily,properties.fontSize ? properties.fontSize+' pt' : ''].filter(Boolean).join(' · ');
+            setStatus('Selected text formatting applied: '+summary+'. Save preview edits to keep it.', 'success');
+            return true;
+        }catch(error){setStatus('Selected text formatting could not be applied. Select text inside one question and retry.', 'error');return false;}
+    }
+    function applyPropertiesToEditor(editor, properties){
+        if(!editor) return false;
+        let wrapper=editor.querySelector(':scope > .qp-force-font');
+        if(!wrapper){
+            wrapper=document.createElement('div');wrapper.className='qp-force-font';
+            while(editor.firstChild) wrapper.appendChild(editor.firstChild);
+            editor.appendChild(wrapper);
+        }
+        if(properties.fontFamily) wrapper.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
+        if(properties.fontSize) wrapper.style.setProperty('font-size',properties.fontSize+'pt','important');
+        editor.dispatchEvent(new Event('input',{bubbles:true}));
+        return true;
+    }
+    function applySelectedTypography(){
+        const properties=fontPropertiesFromControls();
+        if(!Object.keys(properties).length){setStatus('Choose at least one font setting first.', 'error');return;}
+        applyPropertiesToSelection(properties);
+    }
+    if(editorFontFamily) editorFontFamily.addEventListener('mousedown',rememberSelection);
+    if(editorFontSize) editorFontSize.addEventListener('mousedown',rememberSelection);
+    if(applySelectionFormatButton){applySelectionFormatButton.addEventListener('mousedown',event=>event.preventDefault());applySelectionFormatButton.addEventListener('click',applySelectedTypography);}
+    function stepSelectedFontSize(delta){
+        const range=selectedQuestionRange();
+        let currentPt=Number(editorFontSize.value);
+        if(!Number.isFinite(currentPt) || currentPt<6 || currentPt>36){
+            let target=activeEditor;
+            if(range && !range.collapsed) target=range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement;
+            const px=target?parseFloat(getComputedStyle(target).fontSize):14.67;
+            currentPt=(Number.isFinite(px)?px:14.67)*0.75;
+        }
+        const next=Math.max(6,Math.min(36,Math.round((currentPt+delta)*2)/2));
+        editorFontSize.value=String(next);
+        if(range && !range.collapsed) applyPropertiesToSelection({fontSize:next});
+        else if(activeEditor){applyPropertiesToEditor(activeEditor,{fontSize:next});markDirty();setStatus('Current question font size set to '+next+' pt.', 'success');}
+        else setStatus('Text select karein ya kisi question ke andar click karein, phir A− / A+ use karein.', 'error');
+    }
+    if(fontDecreaseButton){fontDecreaseButton.addEventListener('mousedown',event=>event.preventDefault());fontDecreaseButton.addEventListener('click',()=>stepSelectedFontSize(-1));}
+    if(fontIncreaseButton){fontIncreaseButton.addEventListener('mousedown',event=>event.preventDefault());fontIncreaseButton.addEventListener('click',()=>stepSelectedFontSize(1));}
+    if(applyAllFormatButton){
+        applyAllFormatButton.addEventListener('mousedown',event=>event.preventDefault());
+        applyAllFormatButton.addEventListener('click',()=>{
+            const properties=fontPropertiesFromControls();
+            if(!Object.keys(properties).length){setStatus('Choose a font family or enter a font size first.', 'error');return;}
+            const editors=[...source.querySelectorAll('.qp-q-content[data-question-id]')];
+            if(!editors.length){setStatus('No questions are available to format.', 'error');return;}
+            editors.forEach(editor=>applyPropertiesToEditor(editor,properties));
+            dirty=true;saveButton.disabled=false;
+            setStatus('Formatting applied to '+editors.length+' question(s), excluding the paper header. Save preview edits to keep it.', 'success');
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        });
+    }
+    if(editorFontSize){editorFontSize.addEventListener('change',()=>{
+        const sizeText=editorFontSize.value.trim();
+        const range=selectedQuestionRange();
+        if(sizeText && range && !range.collapsed) applyPropertiesToSelection({fontSize:Math.max(6,Math.min(36,Number(sizeText)||11))});
+    });}
 
     document.querySelectorAll('[data-command]').forEach(button=>{
         button.addEventListener('mousedown', event=>event.preventDefault());
@@ -1186,6 +1346,7 @@
         watermarkText.value=watermarkSettings.text||'';
         watermarkLogo.checked=!!watermarkSettings.show_logo;
         watermarkColor.value=/^#[0-9a-f]{6}$/i.test(watermarkSettings.color||'')?watermarkSettings.color:'#64748b';
+        watermarkFontFamily.value=QUESTION_PAPER_FONTS.includes(watermarkSettings.font_family)?watermarkSettings.font_family:'Times New Roman';
         watermarkOpacity.value=String(Math.round((Number(watermarkSettings.opacity)||0.14)*100));
         watermarkSize.value=String(Number(watermarkSettings.font_size)||48);
         watermarkRotation.value=String(Number(watermarkSettings.rotation ?? 0));
@@ -1201,6 +1362,7 @@
             text:watermarkText.value.trim().slice(0,80),
             show_logo:watermarkLogo.checked,
             color:watermarkColor.value,
+            font_family:QUESTION_PAPER_FONTS.includes(watermarkFontFamily.value)?watermarkFontFamily.value:'Times New Roman',
             opacity:Math.max(4,Math.min(40,Number(watermarkOpacity.value)||14))/100,
             font_size:Math.max(14,Math.min(120,Number(watermarkSize.value)||48)),
             rotation:Math.max(-180,Math.min(180,Number(watermarkRotation.value)||0)),
@@ -1214,7 +1376,8 @@
         watermarkStatus.textContent='Unsaved watermark settings. Save before printing.';
         watermarkStatus.style.color='#b45309';
         window.qpWatermarkCurrentSettings=watermarkSettings;
-        if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        if(window.refreshQuestionPaperWatermarks) window.refreshQuestionPaperWatermarks();
+        else if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
     }
     async function saveWatermark(){
         if(!watermarkDirty) return true;
@@ -1235,7 +1398,8 @@
                 watermarkDirty=false;
                 watermarkStatus.textContent=result.message||'Watermark settings saved.';
                 watermarkStatus.style.color='#047857';
-                if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+                if(window.refreshQuestionPaperWatermarks) window.refreshQuestionPaperWatermarks();
+                else if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
                 return true;
             }catch(error){
                 watermarkStatus.textContent=error.message;
@@ -1248,7 +1412,7 @@
         })();
         return watermarkPendingSave;
     }
-    [watermarkEnabled,watermarkText,watermarkLogo,watermarkColor,watermarkOpacity,watermarkSize,watermarkRotation,watermarkLogoSize]
+    [watermarkEnabled,watermarkText,watermarkLogo,watermarkColor,watermarkFontFamily,watermarkOpacity,watermarkSize,watermarkRotation,watermarkLogoSize]
         .forEach(control=>control.addEventListener('input',()=>{
             document.getElementById('qp-watermark-opacity-value').textContent=watermarkOpacity.value+'%';
             document.getElementById('qp-watermark-size-value').textContent=watermarkSize.value+' pt';
@@ -1414,7 +1578,24 @@
                 ? '@page { size: A4 landscape; margin: 0; }'
                 : '@page { size: A4 portrait; margin: 0; }';
         }
+        document.querySelectorAll('[data-layout-select]').forEach(button=>{
+            const target=document.getElementById(button.dataset.layoutSelect);
+            const active=target && target.value===button.dataset.value;
+            button.classList.toggle('is-active',Boolean(active));
+            button.setAttribute('aria-pressed',active?'true':'false');
+            if(button.dataset.layoutSelect==='qp-pages-per-sheet' && button.dataset.value==='2') button.disabled=settings.orientation!=='landscape';
+        });
     }
+
+    document.querySelectorAll('[data-layout-select]').forEach(button=>{
+        button.addEventListener('click',()=>{
+            if(button.disabled) return;
+            const value=button.dataset.value;
+            if(button.dataset.layoutSelect==='qp-orientation') window.setQpOrientation(value);
+            else if(button.dataset.layoutSelect==='qp-columns') window.setQpColumns(value);
+            else if(button.dataset.layoutSelect==='qp-pages-per-sheet') window.setQpPagesPerSheet(value);
+        });
+    });
 
     function clonePageHeader(target) {
         const header = document.createElement('div');
@@ -1439,6 +1620,9 @@
         layer.style.opacity=String(opacity);
         layer.style.color=color;
         layer.style.fontSize=fontSize+'pt';
+        const availableFonts=window.qpQuestionPaperFonts || [];
+        const selectedWatermarkFont=availableFonts.includes(settings.font_family)?settings.font_family:'Times New Roman';
+        layer.style.fontFamily='\"'+selectedWatermarkFont.replace(/\"/g,'')+'\", serif';
         layer.style.transform='translate(-50%,-50%) rotate('+rotation+'deg)';
         if(settings.show_logo && window.qpWatermarkLogoUrl){
             const logo=document.createElement('img');
@@ -1454,6 +1638,12 @@
         }
         paper.appendChild(layer);
     }
+
+    window.refreshQuestionPaperWatermarks = function(){
+        if(!renderedPages) return;
+        renderedPages.querySelectorAll('.qp-page-watermark').forEach(layer=>layer.remove());
+        renderedPages.querySelectorAll('.qp-rendered-sheet, .qp-half-sheet').forEach(paper=>appendPageWatermark(paper));
+    };
 
     function createLogicalPaper(settings, includeHeader) {
         const paper = document.createElement('main');

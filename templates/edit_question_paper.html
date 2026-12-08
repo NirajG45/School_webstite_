@@ -171,6 +171,22 @@
     .qpe-actions,.inline-actions{gap:6px}
     .qpe-btn{padding:9px 11px}
 }
+
+.qpe-meta-editor{margin:14px 0 18px;border:1px solid #d8e2ef;border-radius:14px;background:#fff;box-shadow:0 5px 18px #17203308;overflow:hidden}
+.qpe-meta-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px 18px;background:#f7f9fd;border-bottom:1px solid #e5ebf4}
+.qpe-meta-editor-head h3{margin:0;font-size:15px;color:#172033}
+.qpe-meta-editor-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:16px 18px;align-items:end}
+.qpe-meta-editor-body label,.multiple-questions-editor label{display:block;margin:0 0 6px;font-size:11px;font-weight:850;color:#475569}
+.qpe-meta-editor-body select,.multiple-questions-editor textarea,.bulk-area input[type=text]{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:10px 11px;font:13px/1.4 system-ui,sans-serif;color:#172033}
+.qpe-meta-editor-status{grid-column:1/-1;margin:0;color:#64748b;font-size:11px;line-height:1.5;min-height:16px}
+.multiple-questions-editor{grid-column:1/-1;padding:13px;border:1px solid #bfdbfe;border-radius:11px;background:#f5f9ff}
+.multiple-questions-editor textarea{min-height:120px;resize:vertical;white-space:pre-wrap;line-height:1.6}
+.multiple-questions-preview{margin:8px 0 4px;padding-left:25px;line-height:1.65}
+.saved-multiple-preview{margin:8px 0 4px;padding-left:25px;line-height:1.65;font-size:12px}
+.bulk-group-heading-wrap{grid-column:span 12}
+.bulk-group-heading-wrap input{min-height:42px}
+@media(max-width:760px){.qpe-meta-editor-body{grid-template-columns:1fr 1fr}.qpe-meta-editor-body>*:last-child{grid-column:1/-1}}
+@media(max-width:560px){.qpe-meta-editor-body{grid-template-columns:1fr;padding:12px}.qpe-meta-editor-body>*:last-child{grid-column:auto}.qpe-meta-editor-head{padding:12px}}
 </style>
 
 <div class="qpe-wrapper">
@@ -179,9 +195,9 @@
         <div>
             <h1><i class="fa-solid fa-file-signature"></i> {{ paper['title'] }}</h1>
             <div class="qpe-hero-meta">
-                <span>Class: <strong>{{ paper['class_name'] }}</strong></span>
-                <span>Subject: <strong>{{ paper['subject'] }}</strong></span>
-                <span>Maximum Marks: <strong>{{ paper['max_marks'] }}</strong></span>
+                <span>Class: <strong data-paper-class>{{ paper['class_name'] }}</strong></span>
+                <span>Subject: <strong data-paper-subject>{{ paper['subject'] }}</strong></span>
+                <span>Maximum Marks: <strong data-paper-max-marks>{{ paper['max_marks'] }}</strong></span>
                 <span>Time: <strong>{{ paper['time_allowed'] }}</strong></span>
             </div>
         </div>
@@ -194,6 +210,35 @@
             </a>
         </div>
     </header>
+
+    <section class="qpe-meta-editor" aria-labelledby="qpeMetaTitle">
+        <div class="qpe-meta-editor-head">
+            <h3 id="qpeMetaTitle"><i class="fa-solid fa-pen-to-square"></i> Correct Class / Subject</h3>
+            <span class="qpe-tag">Saved questions will remain unchanged</span>
+        </div>
+        <div class="qpe-meta-editor-body">
+            <div>
+                <label for="editPaperClass">Class</label>
+                <select id="editPaperClass">
+                    {% for class_option in question_paper_classes %}
+                        <option value="{{ class_option }}" {% if class_option == paper['class_name'] %}selected{% endif %}>{{ class_option }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="editPaperSubject">Subject</label>
+                <select id="editPaperSubject">
+                    {% for subject_option in question_paper_subjects %}
+                        <option value="{{ subject_option['subject_name'] }}" {% if subject_option['subject_name'] == paper['subject'] %}selected{% endif %}>{{ subject_option['subject_name'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <button type="button" class="qpe-btn qpe-primary" id="savePaperMetadata"><i class="fa-solid fa-floppy-disk"></i> Update Class &amp; Subject</button>
+            </div>
+            <p class="qpe-meta-editor-status" id="paperMetadataStatus" role="status">Class aur subject galat select ho gaye hon to yahan correct karke update karein. Existing questions delete nahi honge.</p>
+        </div>
+    </section>
 
     <form method="POST" action="{{ url_for('edit_question_paper', paper_id=paper['id']) }}" id="questionForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -229,6 +274,7 @@
                                 <option value="fill_blank">Fill in the Blanks</option>
                                 <option value="short_answer">Short Answer</option>
                                 <option value="long_answer">Long Answer</option>
+                                <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
                             </select>
                         </div>
 
@@ -242,8 +288,14 @@
                             <input id="bulkMarks" type="number" min="1" max="1000" value="1">
                         </div>
 
+                        <div class="qpe-field bulk-group-heading-wrap" id="bulkGroupHeadingWrap" hidden>
+                            <label for="bulkGroupHeading">Common instruction / heading</label>
+                            <input id="bulkGroupHeading" type="text" maxlength="2000" placeholder="निम्नलिखित प्रश्नों के उत्तर दें।">
+                            <div class="qpe-subhint">Ye heading ek hi baar print hogi. Neeche diye gaye questions sub-questions ki tarah show honge.</div>
+                        </div>
+
                         <div class="qpe-field span-12">
-                            <label for="bulkQuestions">Questions (one per line · English / हिन्दी)</label>
+                            <label for="bulkQuestions" id="bulkQuestionsLabel">Questions (one per line · English / हिन्दी)</label>
                             <textarea id="bulkQuestions" rows="3" placeholder="Enter one question per line"></textarea>
                         </div>
 
@@ -368,6 +420,9 @@
 
                                     {% elif q['question_type'] == 'fill_blank' %}
                                         <div class="answer-preview">Fill in the blank(s) in the question above.</div>
+                                    {% elif q['question_type'] == 'multiple_questions' and q['options'] %}
+                                        <div class="saved-options-data" data-options="{{ q['options']|e }}" data-type="multiple_questions"></div>
+                                        <ol class="saved-multiple-preview" type="a"></ol>
                                     {% endif %}
 
                                     <div class="qpe-meta">
@@ -431,6 +486,7 @@
                         <option value="fill_blank">Fill in the Blanks</option>
                         <option value="short_answer">Short Answer</option>
                         <option value="long_answer">Long Answer</option>
+                        <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
                     </select>
                 </div>
 
@@ -468,6 +524,12 @@
                     <div class="type-editor" id="edit_answer_editor" hidden>
                         <label>Expected answer / marking guidance (optional)</label>
                         <textarea id="edit_expected_answer" rows="3" placeholder="Enter answer or marking guidance"></textarea>
+                    </div>
+
+                    <div class="type-editor" id="edit_multiple_questions_editor" hidden>
+                        <label for="edit_group_questions">Sub-questions · one per line</label>
+                        <textarea id="edit_group_questions" rows="6" maxlength="10000" placeholder="Enter each sub-question on a new line"></textarea>
+                        <div class="qpe-subhint">At least 2 and at most 50 sub-questions. Marks represent total marks for the group.</div>
                     </div>
                 </div>
 
@@ -509,7 +571,8 @@
         true_false:'True / False',
         fill_blank:'Fill in the Blanks',
         short_answer:'Short Answer',
-        long_answer:'Long Answer'
+        long_answer:'Long Answer',
+        multiple_questions:'Multiple Questions (Common Instruction)'
     };
 
     function escapeHtml(value){
@@ -585,6 +648,14 @@
             return String(parsed.answer ?? parsed.expected_answer ?? parsed.text ?? '');
         }
         return '';
+    }
+
+    function parseGroupQuestions(value){
+        const parsed=parseStoredOptions(value);
+        if(parsed && typeof parsed==='object' && !Array.isArray(parsed) && Array.isArray(parsed.questions)){
+            return parsed.questions.map(item=>String(item??'').trim()).filter(Boolean);
+        }
+        return [];
     }
 
     function updateCount(){
@@ -676,13 +747,14 @@
 
     function setEditorVisibility(row,type){
         row.querySelector('.editor-launchers').hidden=type==='normal' ||
-            type==='short_answer' || type==='long_answer' || type==='fill_blank' || type==='true_false';
+            type==='short_answer' || type==='long_answer' || type==='fill_blank' || type==='true_false' || type==='multiple_questions';
 
         row.querySelector('.editor-panel').hidden=
-            !['mcq','matching'].includes(type);
+            !['mcq','matching','multiple_questions'].includes(type);
 
         row.querySelector('.mcq-editor').hidden=type!=='mcq';
         row.querySelector('.matching-editor').hidden=type!=='matching';
+        row.querySelector('.multiple-questions-editor').hidden=type!=='multiple_questions';
 
         row.querySelector('.open-mcq').classList.toggle('qpe-primary',type==='mcq');
         row.querySelector('.open-matching').classList.toggle('qpe-primary',type==='matching');
@@ -694,7 +766,8 @@
             true_false:'Student will select True or False.',
             fill_blank:'Use ______ in the question text for blank spaces.',
             short_answer:'Designed for a short written response.',
-            long_answer:'Designed for a detailed written response.'
+            long_answer:'Designed for a detailed written response.',
+            multiple_questions:'One common heading with multiple child questions. Marks are total for the group.'
         })[type]||'';
     }
 
@@ -706,6 +779,9 @@
             value=JSON.stringify({options:optionValues(row.querySelector('.option-list'))});
         }else if(type==='matching'){
             value=JSON.stringify({pairs:pairValues(row.querySelector('.pair-list'))});
+        }else if(type==='multiple_questions'){
+            const children=(row.querySelector('.multiple-questions-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            value=JSON.stringify({questions:children});
         }else if(type==='true_false'){
             value=JSON.stringify({options:['True','False']});
         }else if(type==='fill_blank'){
@@ -743,6 +819,7 @@
                         <option value="fill_blank">Fill in the Blanks</option>
                         <option value="short_answer">Short Answer</option>
                         <option value="long_answer">Long Answer</option>
+                        <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
                     </select>
                 </div>
 
@@ -814,6 +891,15 @@
                         <div class="pair-list"></div>
                         <div class="editor-help">Enter Column A and Column B items separately.</div>
                     </div>
+
+                    <div class="multiple-questions-editor" hidden>
+                        <label>Sub-questions · one question per line</label>
+                        <textarea class="multiple-questions-input" rows="5" maxlength="10000" placeholder="भारत के प्रधानमंत्री कौन हैं?
+भारत के राष्ट्रपति कौन हैं?
+बिहार की प्रथम महिला मुख्यमंत्री कौन थीं?
+बिहार के वर्तमान मुख्यमंत्री कौन हैं?"></textarea>
+                        <div class="editor-help">The heading above appears once; the lines below appear as a, b, c… under it. At least 2 and at most 50 sub-questions. Marks on this card are the total marks for the whole group.</div>
+                    </div>
                 </div>
 
                 <div class="qpe-field span-12 expected-answer-wrap" hidden>
@@ -847,6 +933,9 @@
             const pairs=parsePairList(data.options);
             (pairs.length?pairs:[{left:'',right:''}]).forEach(p=>makePairRow(pairList,p));
         }
+        if(type.value==='multiple_questions'){
+            row.querySelector('.multiple-questions-input').value=parseGroupQuestions(data.options).join('\n');
+        }
 
         if(['fill_blank','short_answer','long_answer'].includes(type.value)){
             row.querySelector('.expected-answer-wrap').hidden=false;
@@ -863,6 +952,7 @@
 
             row.querySelector('.expected-answer-wrap').hidden=
                 !['fill_blank','short_answer','long_answer'].includes(type.value);
+            row.querySelector('.question-field label').textContent = type.value==='multiple_questions' ? 'Common instruction / heading · निर्देश *' : 'Question / Instruction · प्रश्न *';
 
             setEditorVisibility(row,type.value);
             syncOptions(row);
@@ -907,7 +997,7 @@
         });
 
         row.addEventListener('input',event=>{
-            if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap')){
+            if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap,.multiple-questions-editor')){
                 syncOptions(row);
             }
             if(event.target.matches('[name="marks[]"]')) updateCount();
@@ -928,6 +1018,7 @@
             updateCount();
         });
 
+        row.querySelector('.question-field label').textContent = type.value==='multiple_questions' ? 'Common instruction / heading · निर्देश *' : 'Question / Instruction · प्रश्न *';
         setEditorVisibility(row,type.value);
         syncOptions(row);
         container.appendChild(row);
@@ -947,7 +1038,11 @@
         const wrap=$('bulkOptionWrap');
         const textarea=$('bulkOptions');
 
-        wrap.hidden=['normal','short_answer','long_answer'].includes(type);
+        wrap.hidden=['normal','short_answer','long_answer','multiple_questions'].includes(type);
+        $('bulkGroupHeadingWrap').hidden=type!=='multiple_questions';
+        $('bulkQuestionsLabel').textContent=type==='multiple_questions' ? 'Sub-questions (one per line · English / हिन्दी)' : 'Questions (one per line · English / हिन्दी)';
+        $('bulkQuestions').placeholder=type==='multiple_questions' ? 'भारत के प्रधानमंत्री कौन हैं?\nभारत के राष्ट्रपति कौन हैं?\nबिहार की प्रथम महिला मुख्यमंत्री कौन थीं?\nबिहार के वर्तमान मुख्यमंत्री कौन हैं?' : 'Enter one question per line';
+        $('bulkMarks').previousElementSibling.textContent=type==='multiple_questions' ? 'Group total marks' : 'Marks each';
 
         const config={
             mcq:{
@@ -995,6 +1090,18 @@
         const raw=$('bulkOptions').value.trim();
 
         let options='';
+
+        if(type==='multiple_questions') {
+            const heading=$('bulkGroupHeading').value.trim();
+            if(!heading){ alert('Please enter the common instruction / heading.'); return; }
+            if(questions.length<2 || questions.length>50){ alert('Enter between 2 and 50 sub-questions.'); return; }
+            if(questions.some(item=>item.length>1000)){ alert('Each sub-question must be 1000 characters or fewer.'); return; }
+            options=JSON.stringify({questions});
+            addRow({type,section,question:heading,options,marks,lines:0});
+            $('bulkQuestions').value='';
+            $('bulkGroupHeading').value='';
+            return;
+        }
 
         if(type==='mcq'){
             const opts=raw.split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
@@ -1072,6 +1179,16 @@
                 return;
             }
 
+            if(type==='multiple_questions'){
+                const children=(row.querySelector('.multiple-questions-input').value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+                if(children.length<2 || children.length>50 || children.some(item=>item.length>1000)){
+                    event.preventDefault();
+                    alert('Question group '+(i+1)+' must have 2 to 50 sub-questions; each must be 1000 characters or fewer.');
+                    row.scrollIntoView({behavior:'smooth',block:'center'});
+                    return;
+                }
+            }
+
             if(type==='matching'){
                 const pairs=pairValues(row.querySelector('.pair-list'));
                 if(!pairs.length || pairs.some(pair=>!pair.left||!pair.right)){
@@ -1118,6 +1235,14 @@
                 const tr=document.createElement('tr');
                 tr.innerHTML='<td>'+escapeHtml(pair.left)+'</td><td>'+escapeHtml(pair.right)+'</td>';
                 target.appendChild(tr);
+            });
+        }
+        if(type==='multiple_questions'){
+            const target=card.querySelector('.saved-multiple-preview');
+            parseGroupQuestions(raw).forEach(question=>{
+                const item=document.createElement('li');
+                item.textContent=question;
+                target.appendChild(item);
             });
         }
     });
@@ -1357,6 +1482,7 @@
         $('edit_true_false_editor').hidden=type!=='true_false';
         $('edit_fill_blank_editor').hidden=type!=='fill_blank';
         $('edit_answer_editor').hidden=!['short_answer','long_answer','normal'].includes(type);
+        $('edit_multiple_questions_editor').hidden=type!=='multiple_questions';
 
         $('edit_options_container').hidden=type==='normal' ||
             type==='short_answer' || type==='long_answer';
@@ -1399,6 +1525,7 @@
                 $('edit_options').value=parseOptionList(q.options).join('\n');
                 $('edit_fill_answer').value=parseAnswer(q.options);
                 $('edit_expected_answer').value=parseAnswer(q.options);
+                $('edit_group_questions').value=parseGroupQuestions(q.options).join('\n');
 
                 renderMatchRows(editMatchRows,parsePairList(q.options));
                 toggleEditType();
@@ -1459,6 +1586,15 @@
             options=JSON.stringify({pairs});
         }
 
+        if(type==='multiple_questions'){
+            const children=$('edit_group_questions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            if(children.length<2 || children.length>50 || children.some(item=>item.length>1000)){
+                alert('Enter 2 to 50 sub-questions. Each sub-question must be 1000 characters or fewer.');
+                return;
+            }
+            options=JSON.stringify({questions:children});
+        }
+
         if(type==='true_false'){
             options=JSON.stringify({options:['True','False']});
         }
@@ -1514,6 +1650,69 @@
             alert(error.message);
             button.disabled=false;
             button.innerHTML='<i class="fa-solid fa-check"></i> Save changes';
+        }
+    });
+
+    // Correct the paper's class/subject metadata without replacing or deleting question records.
+    const metadataClass = $('editPaperClass');
+    const metadataSubject = $('editPaperSubject');
+    const metadataStatus = $('paperMetadataStatus');
+    const metadataButton = $('savePaperMetadata');
+    const subjectsApiUrl = {{ url_for('question_paper_subjects_api')|tojson }};
+    const metadataApiUrl = {{ url_for('api_update_question_paper_metadata', paper_id=paper['id'])|tojson }};
+
+    async function loadMetadataSubjects(className, preferredSubject=''){
+        metadataSubject.disabled = true;
+        metadataSubject.innerHTML = '<option value="">Loading subjects…</option>';
+        const response = await fetch(subjectsApiUrl + '?class_name=' + encodeURIComponent(className), {headers:{'Accept':'application/json'}});
+        const result = await response.json();
+        if(!response.ok || !result.success) throw new Error(result.message || 'Unable to load subjects for this class.');
+        metadataSubject.innerHTML = '';
+        (result.subjects || []).forEach(item=>{
+            const option = document.createElement('option');
+            option.value = item.subject_name;
+            option.textContent = item.subject_name;
+            option.dataset.maxMarks = item.max_marks ?? '';
+            metadataSubject.appendChild(option);
+        });
+        if(preferredSubject && [...metadataSubject.options].some(option=>option.value===preferredSubject)) metadataSubject.value = preferredSubject;
+        metadataSubject.disabled = metadataSubject.options.length === 0;
+        if(!metadataSubject.options.length) throw new Error('No subjects are configured for the selected class.');
+    }
+
+    metadataClass.addEventListener('change', async()=>{
+        metadataStatus.textContent = 'Loading subjects for the selected class…';
+        metadataStatus.style.color = '#64748b';
+        try{
+            await loadMetadataSubjects(metadataClass.value);
+            metadataStatus.textContent = 'Now choose the correct subject and click Update Class & Subject.';
+        }catch(error){ metadataStatus.textContent = error.message; metadataStatus.style.color = '#b91c1c'; }
+    });
+
+    metadataButton.addEventListener('click', async()=>{
+        if(!metadataClass.value || !metadataSubject.value){ alert('Please select both class and subject.'); return; }
+        if(!window.confirm('Update this paper to '+metadataClass.value+' / '+metadataSubject.value+'? Existing questions will be kept.')) return;
+        metadataButton.disabled = true;
+        metadataButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating…';
+        metadataStatus.style.color = '#64748b';
+        metadataStatus.textContent = 'Saving class and subject…';
+        try{
+            const response = await fetch(metadataApiUrl, {
+                method:'POST',
+                headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN,'Accept':'application/json'},
+                body:JSON.stringify({class_name:metadataClass.value,subject:metadataSubject.value})
+            });
+            const result = await response.json();
+            if(!response.ok || !result.success) throw new Error(result.error || 'Unable to update class and subject.');
+            document.querySelector('[data-paper-class]').textContent = result.class_name;
+            document.querySelector('[data-paper-subject]').textContent = result.subject;
+            document.querySelector('[data-paper-max-marks]').textContent = result.max_marks;
+            metadataStatus.style.color = '#15803d';
+            metadataStatus.textContent = result.message || 'Class and subject updated successfully.';
+        }catch(error){ metadataStatus.style.color = '#b91c1c'; metadataStatus.textContent = error.message; }
+        finally{
+            metadataButton.disabled = false;
+            metadataButton.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Update Class &amp; Subject';
         }
     });
 

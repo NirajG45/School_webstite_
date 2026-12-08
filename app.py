@@ -4698,7 +4698,11 @@ def _normalize_question_type(value):
         'short': 'short_answer',
         'short-answer': 'short_answer',
         'long': 'long_answer',
-        'long-answer': 'long_answer'
+        'long-answer': 'long_answer',
+        'multiple questions': 'multiple_questions',
+        'multiple-questions': 'multiple_questions',
+        'question_group': 'multiple_questions',
+        'grouped_questions': 'multiple_questions'
     }
 
     value = aliases.get(value, value)
@@ -4710,7 +4714,8 @@ def _normalize_question_type(value):
         'true_false',
         'fill_blank',
         'short_answer',
-        'long_answer'
+        'long_answer',
+        'multiple_questions'
     }
 
     return value if value in allowed_types else 'normal'
@@ -4765,6 +4770,27 @@ def _decode_question_options(raw_options):
         return json.loads(raw_options)
     except (ValueError, TypeError):
         return raw_options
+
+
+
+def _validate_multiple_question_group(raw_options):
+    """Validate a grouped prompt's child questions and return compact JSON."""
+    payload = _decode_question_options(raw_options)
+    if not isinstance(payload, dict):
+        raise ValueError('Add at least two sub-questions for this question group.')
+    questions = payload.get('questions')
+    if not isinstance(questions, list):
+        raise ValueError('Sub-questions must be provided as a list.')
+    cleaned = [str(item or '').strip() for item in questions]
+    cleaned = [item for item in cleaned if item]
+    if not 2 <= len(cleaned) <= 50:
+        raise ValueError('A multiple-question group must contain 2 to 50 sub-questions.')
+    if any(len(item) > 1000 for item in cleaned):
+        raise ValueError('Each sub-question must be 1000 characters or fewer.')
+    serialized = json.dumps({'questions': cleaned}, ensure_ascii=False, separators=(',', ':'))
+    if len(serialized) > 10000:
+        raise ValueError('The combined sub-questions are too long.')
+    return serialized
 
 def _split_question_lines(value):
     """Split newline/bullet/number separated statement text without losing content."""
@@ -5453,7 +5479,8 @@ def edit_question_paper(paper_id):
             'true_false',
             'fill_blank',
             'short_answer',
-            'long_answer'
+            'long_answer',
+            'multiple_questions'
         }
 
         total_questions = len(question_texts)
@@ -5542,6 +5569,8 @@ def edit_question_paper(paper_id):
                     raw_options,
                     question_type
                 )
+                if question_type == 'multiple_questions':
+                    options = _validate_multiple_question_group(options)
             except ValueError as exc:
                 errors.append(
                     f'Question {index + 1}: {str(exc)}'
@@ -5646,8 +5675,76 @@ def edit_question_paper(paper_id):
         saved_marks=sum(
             int(question['marks'] or 0)
             for question in questions
-        )
+        ),
+        question_paper_classes=sorted(set(get_question_paper_classes(db, user)) | {paper['class_name']}),
+        question_paper_subjects=get_question_paper_subjects(db, paper['class_name'])
     )
+
+
+@app.route('/question-papers/<int:paper_id>/api/update-metadata', methods=['POST'])
+@login_required
+def api_update_question_paper_metadata(paper_id):
+    """Safely correct a question paper's class and subject without changing its questions."""
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'You are not allowed to edit this question paper.'}), 403
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({'success': False, 'error': 'Invalid request data.'}), 400
+
+    class_name = str(payload.get('class_name', '') or '').strip()
+    subject = str(payload.get('subject', '') or '').strip()
+    if not class_name or not subject:
+        return jsonify({'success': False, 'error': 'Please select both class and subject.'}), 400
+
+    allowed_classes = set(get_question_paper_classes(db, user))
+    allowed_classes.add(str(paper['class_name'] or ''))
+    if class_name not in allowed_classes:
+        return jsonify({'success': False, 'error': 'The selected class is not assigned or available to you.'}), 403
+
+    subject_rows = get_question_paper_subjects(db, class_name)
+    selected_subject = next((row for row in subject_rows if row['subject_name'] == subject), None)
+    if not selected_subject:
+        return jsonify({'success': False, 'error': 'The selected subject is not available for this class.'}), 400
+
+    # Keep an exam-linked paper inside its examination's valid class-subject map.
+    if paper['exam_id']:
+        valid_exam_subject = db.execute("""
+            SELECT 1
+            FROM exam_subjects es
+            JOIN subjects s ON s.id = es.subject_id
+            WHERE es.exam_id = ?
+              AND es.class_name = ?
+              AND s.subject_name = ?
+            LIMIT 1
+        """, (paper['exam_id'], class_name, subject)).fetchone()
+        if not valid_exam_subject:
+            return jsonify({'success': False, 'error': 'This class and subject are not part of the linked examination.'}), 400
+
+    try:
+        max_marks = int(selected_subject['max_marks'] or paper['max_marks'] or 100)
+        if not 1 <= max_marks <= 1000:
+            max_marks = int(paper['max_marks'] or 100)
+        db.execute("""
+            UPDATE exam_papers
+            SET class_name = ?, subject = ?, max_marks = ?
+            WHERE id = ?
+        """, (class_name, subject, max_marks, paper_id))
+        db.commit()
+        return jsonify({
+            'success': True,
+            'message': 'Class and subject updated. Existing questions have been preserved.',
+            'class_name': class_name,
+            'subject': subject,
+            'max_marks': max_marks
+        })
+    except Exception:
+        db.rollback()
+        app.logger.exception('Question paper metadata update failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to update class and subject.'}), 500
 
 # ------------------------------------------------------------
 # Route: Selected questions ya paper ke sabhi questions ko
@@ -7721,6 +7818,8 @@ def api_update_question(q_id):
             data.get('options'),
             question_type
         )
+        if question_type == 'multiple_questions':
+            options = _validate_multiple_question_group(options)
 
         db.execute("""
             UPDATE exam_questions

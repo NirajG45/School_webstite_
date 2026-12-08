@@ -1,5 +1,8 @@
 {% extends "admin_base.html" %}
-{% block title %}{{ paper['title'] }} - Question Paper{% endblock %}
+{% block title %}{{ paper['title'] }} - Question Paper
+
+
+{% endblock %}
 {% block page_title %}Question Paper Preview{% endblock %}
 {% block content %}
 <style>
@@ -188,6 +191,8 @@
 }
 
 
+.qp-multiple-question-list{margin:2px 0 3px;padding-left:20px;display:grid;gap:2px;font-size:9.2pt;line-height:1.22}.qp-multiple-question-list li{padding-left:2px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+.qp-print-stage.qp-two-up .qp-multiple-question-list{font-size:8.5pt;gap:1px}
 </style>
 <style id="qp-final-parity-style">
 /* ============================================================
@@ -509,6 +514,37 @@
 @media(max-width:760px){.qp-layout-controls{grid-template-columns:1fr}.qp-layout-card{min-height:0}.qp-typography-group{grid-template-columns:1fr 105px}.qp-font-size-actions{grid-column:1/-1}.qp-typography-actions{grid-column:1/-1}.qp-typography-actions #qp-apply-all-format{margin-left:0}}
 @media print{.qp-typography-group,.qp-typography-actions{display:none!important}}
 </style>
+
+<style id="qp-word-ribbon-interface">
+.qp-toolbar{margin-bottom:10px;padding:16px 19px;gap:12px;border-radius:15px}
+.qp-toolbar-head{align-items:center}.qp-toolbar-footer{padding-top:10px}
+.qp-ribbon{width:100%;margin:0 auto 17px;border:1px solid #d8e1eb;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(15,23,42,.055);overflow:hidden}
+.qp-ribbon-tabs{display:flex;align-items:stretch;gap:3px;padding:7px 9px 0;background:#f2f5f9;border-bottom:1px solid #dce4ed;overflow-x:auto;scrollbar-width:thin}
+.qp-ribbon-tab{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:96px;min-height:42px;padding:9px 16px;border:1px solid transparent;border-bottom:0;border-radius:9px 9px 0 0;background:transparent;color:#526174;font:800 12px/1.1 system-ui,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.qp-ribbon-tab i{font-size:12px;color:#718096}.qp-ribbon-tab:hover{background:#fff;color:#163b60}
+.qp-ribbon-tab.is-active{background:#fff;color:#0f766e;border-color:#d8e1eb;box-shadow:0 -2px 0 #0f766e inset}.qp-ribbon-tab.is-active i{color:#0f766e}
+.qp-ribbon-panels{padding:13px 14px 14px;min-height:126px}.qp-ribbon-panel{display:none;min-width:0}.qp-ribbon-panel.is-active{display:block}.qp-ribbon-panel[hidden]{display:none!important}
+.qp-ribbon .qp-editor-toolbar,.qp-ribbon .qp-watermark-panel,.qp-ribbon .qp-footer-panel{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+.qp-ribbon .qp-editor-toolbar{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.qp-ribbon .qp-tool-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 10px;margin:0;border:1px solid #e5ebf2;border-radius:10px;background:#f9fbfd}
+.qp-ribbon .qp-typography-group{display:grid;grid-template-columns:minmax(190px,1.45fr) minmax(92px,.55fr) auto;align-items:end;gap:9px;flex:1 1 520px;padding:9px 11px}
+.qp-ribbon .qp-font-color-tools{grid-column:1/-1;display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #e7edf3}
+.qp-ribbon .qp-color-tool{display:flex;align-items:center;gap:7px;min-height:34px;padding:4px 7px;border:1px solid #dce4ed;border-radius:8px;background:#fff;color:#46566b;font:750 10px system-ui,sans-serif}
+.qp-ribbon .qp-color-tool span{white-space:nowrap}.qp-ribbon .qp-color-tool input[type=color]{width:31px;height:25px;padding:2px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;cursor:pointer}
+.qp-ribbon .qp-font-size-actions{display:flex;gap:5px}.qp-ribbon .qp-font-size-actions .qp-font-step{min-width:38px;height:36px}
+.qp-ribbon .qp-typography-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #e5ebf2}.qp-ribbon .qp-typography-actions #qp-apply-all-format{margin-left:auto}
+.qp-ribbon .qp-edit-btn{min-height:34px;padding:7px 9px;border-radius:7px}.qp-ribbon .qp-edit-btn:focus-visible,.qp-ribbon-tab:focus-visible{outline:3px solid rgba(14,116,144,.22);outline-offset:2px}
+.qp-ribbon .qp-paragraph-tools{align-items:center}.qp-ribbon-group-label{width:100%;color:#718096;font:800 9px system-ui,sans-serif;letter-spacing:.55px;text-transform:uppercase}
+.qp-ribbon-help{margin:0 0 10px;color:#64748b;font:12px/1.5 system-ui,sans-serif}.qp-ribbon .qp-layout-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.qp-ribbon .qp-layout-card{min-height:122px}
+.qp-ribbon .qp-watermark-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.qp-ribbon .qp-footer-options{margin-top:0}.qp-ribbon .qp-watermark-actions{margin-top:10px}
+.qp-insert-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.qp-insert-toolbar .qp-image-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px;border:1px solid #e5ebf2;border-radius:10px;background:#f9fbfd}
+.qp-insert-toolbar .qp-image-tools .qp-image-size-control{min-height:34px}.qp-edit-status{flex:1 1 100%;margin:2px 0 0;min-height:17px}
+@media(max-width:1050px){.qp-ribbon .qp-watermark-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qp-ribbon .qp-typography-group{grid-template-columns:minmax(170px,1fr) 105px}.qp-ribbon .qp-font-size-actions{grid-column:1/-1}}
+@media(max-width:760px){.qp-ribbon-panels{padding:10px}.qp-ribbon .qp-layout-controls{grid-template-columns:1fr}.qp-ribbon .qp-layout-card{min-height:0}.qp-ribbon .qp-watermark-grid{grid-template-columns:1fr}.qp-ribbon .qp-typography-group{grid-template-columns:minmax(0,1fr) 100px}.qp-ribbon .qp-typography-actions #qp-apply-all-format{margin-left:0}.qp-ribbon-tab{min-width:67px;padding:8px 6px;gap:4px;font-size:10px}.qp-toolbar-head{align-items:flex-start}.qp-toolbar-badge{display:none}.qp-ribbon .qp-color-tool{flex:1 1 150px;justify-content:space-between}}
+@media(max-width:430px){.qp-ribbon-tab{min-width:62px;padding:7px 4px;font-size:9.5px}.qp-ribbon .qp-typography-group{grid-template-columns:1fr}.qp-ribbon .qp-font-size-actions{grid-column:1/-1}.qp-ribbon .qp-font-color-tools{align-items:stretch}.qp-ribbon .qp-color-tool{min-width:0}.qp-toolbar-footer{align-items:stretch;flex-direction:column}.qp-print-btn{width:100%}}
+@media print{.qp-ribbon,.qp-toolbar{display:none!important}}
+</style>
+
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
 <style id="qp-question-font-override">
@@ -530,7 +566,89 @@
             <span class="qp-toolbar-badge"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Print settings</span>
         </div>
 
-        <div class="qp-toolbar-controls qp-layout-controls">
+        
+        <div class="qp-toolbar-footer">
+            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Editing:</strong> Preview ke question text par click karke directly type, cut, copy, paste ya delete karein. Changes save karke PDF print karein.</span></p>
+            <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save as PDF</button>
+        </div>
+    </section>
+<div class="qp-ribbon no-print" id="qp-word-ribbon">
+  <div class="qp-ribbon-tabs" role="tablist" aria-label="Question paper editing tabs">
+    <button type="button" class="qp-ribbon-tab is-active" id="qp-ribbon-tab-home" data-ribbon-target="home" role="tab" aria-controls="qp-ribbon-panel-home" aria-selected="true" tabindex="0"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</button>
+    <button type="button" class="qp-ribbon-tab" id="qp-ribbon-tab-insert" data-ribbon-target="insert" role="tab" aria-controls="qp-ribbon-panel-insert" aria-selected="false" tabindex="-1"><i class="fa-solid fa-image" aria-hidden="true"></i> Insert</button>
+    <button type="button" class="qp-ribbon-tab" id="qp-ribbon-tab-layout" data-ribbon-target="layout" role="tab" aria-controls="qp-ribbon-panel-layout" aria-selected="false" tabindex="-1"><i class="fa-solid fa-table-columns" aria-hidden="true"></i> Layout</button>
+    <button type="button" class="qp-ribbon-tab" id="qp-ribbon-tab-design" data-ribbon-target="design" role="tab" aria-controls="qp-ribbon-panel-design" aria-selected="false" tabindex="-1"><i class="fa-solid fa-stamp" aria-hidden="true"></i> Design</button>
+    <button type="button" class="qp-ribbon-tab" id="qp-ribbon-tab-footer" data-ribbon-target="footer" role="tab" aria-controls="qp-ribbon-panel-footer" aria-selected="false" tabindex="-1"><i class="fa-solid fa-message" aria-hidden="true"></i> Footer</button>
+  </div>
+  <div class="qp-ribbon-panels">
+    <div class="qp-ribbon-panel is-active" id="qp-ribbon-panel-home" role="tabpanel" aria-labelledby="qp-ribbon-tab-home"><section class="qp-editor-toolbar no-print" aria-label="Edit question paper preview">
+        <div class="qp-tool-group qp-typography-group" aria-label="Question text typography">
+            <label class="qp-typography-control" for="qp-editor-font-family"><span>Font family</span><select id="qp-editor-font-family" class="qp-font-family-select" aria-label="Choose font family for question text"><option value="">Choose font…</option></select></label>
+            <label class="qp-typography-control qp-font-size-control" for="qp-editor-font-size"><span>Font size</span><span class="qp-font-size-input-wrap"><input type="number" id="qp-editor-font-size" min="6" max="36" step="0.5" value="" placeholder="Auto" aria-label="Question font size in points"><small>pt</small></span></label>
+            <div class="qp-font-size-actions" aria-label="Increase or decrease text size"><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-decrease" title="Decrease selected text size">A−</button><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-increase" title="Increase selected text size">A+</button></div>
+            <div class="qp-font-color-tools" aria-label="Font color and text highlight">
+                <label class="qp-color-tool" for="qp-editor-font-color"><span><i class="fa-solid fa-font"></i> Font color</span><input type="color" id="qp-editor-font-color" value="#111827" aria-label="Font color"></label>
+                <button type="button" class="qp-edit-btn" id="qp-apply-font-color" title="Apply selected font color">Apply</button>
+                <label class="qp-color-tool" for="qp-editor-highlight-color"><span><i class="fa-solid fa-highlighter"></i> Text highlight</span><input type="color" id="qp-editor-highlight-color" value="#fff2a8" aria-label="Text highlight color"></label>
+                <button type="button" class="qp-edit-btn" id="qp-apply-highlight" title="Highlight selected text">Highlight</button>
+            </div>
+            <div class="qp-typography-actions"><button type="button" class="qp-edit-btn" id="qp-apply-selection-format"><i class="fa-solid fa-i-cursor"></i> Apply to selection</button><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-apply-all-format"><i class="fa-solid fa-list-check"></i> Apply to all questions</button></div>
+        </div>
+        <div class="qp-tool-group">
+            <button type="button" class="qp-edit-btn" data-command="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
+            <button type="button" class="qp-edit-btn" data-command="italic" title="Italic (Ctrl+I)"><em>I</em></button>
+            <button type="button" class="qp-edit-btn" data-command="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+            <button type="button" class="qp-edit-btn" id="qp-strikethrough" title="Strikethrough selected text"><s>S</s></button>
+            <button type="button" class="qp-edit-btn" data-command="subscript" title="Subscript"><span>x<sub>2</sub></span></button>
+            <button type="button" class="qp-edit-btn" data-command="superscript" title="Superscript"><span>x<sup>2</sup></span></button>
+            <button type="button" class="qp-edit-btn" data-command="removeFormat" title="Clear formatting"><i class="fa-solid fa-eraser"></i></button>
+        </div>
+
+        <div class="qp-tool-group qp-paragraph-tools" aria-label="Paragraph alignment">
+            <span class="qp-ribbon-group-label">Paragraph</span>
+            <button type="button" class="qp-edit-btn" data-command="justifyLeft" title="Align left"><i class="fa-solid fa-align-left"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="justifyCenter" title="Align center"><i class="fa-solid fa-align-center"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="justifyRight" title="Align right"><i class="fa-solid fa-align-right"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="justifyFull" title="Justify"><i class="fa-solid fa-align-justify"></i></button>
+        </div>
+        <div class="qp-tool-group">
+            <button type="button" class="qp-edit-btn" data-command="cut" title="Cut selected text"><i class="fa-solid fa-scissors"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="copy" title="Copy selected text"><i class="fa-regular fa-copy"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-paste-hint" title="Paste using Ctrl+V"><i class="fa-regular fa-paste"></i> Paste</button>
+            <button type="button" class="qp-edit-btn" data-command="undo" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="qp-edit-btn" data-command="redo" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+        
+        
+        <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
+        <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
+        <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
+    </section>
+    </div>
+    <div class="qp-ribbon-panel" id="qp-ribbon-panel-insert" role="tabpanel" aria-labelledby="qp-ribbon-tab-insert" hidden>
+      <section class="qp-editor-toolbar qp-insert-toolbar" aria-label="Insert images and edit selected image">
+        <p class="qp-ribbon-help">Select a question in the page preview, then add an image. Resize, rotate or remove the selected image using the controls below.</p>
+<div class="qp-tool-group qp-image-tools">
+            <button type="button" class="qp-edit-btn" id="qp-insert-image"><i class="fa-regular fa-image"></i> Add image</button>
+            <label class="qp-image-size-control">Width
+                <input type="range" id="qp-image-width" min="40" max="700" step="5" value="220" disabled>
+                <input type="number" id="qp-image-width-number" min="40" max="700" step="1" value="220" disabled aria-label="Image width in pixels">
+                <span>px</span>
+            </label>
+            <label class="qp-image-size-control">Rotate
+                <input type="range" id="qp-image-rotation" min="-180" max="180" step="1" value="0" disabled>
+                <input type="number" id="qp-image-rotation-number" min="-180" max="180" step="1" value="0" disabled aria-label="Image rotation in degrees">
+                <span>°</span>
+            </label>
+            <button type="button" class="qp-edit-btn" id="qp-image-rotate-left" disabled title="Rotate 90 degrees left"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-image-rotate-right" disabled title="Rotate 90 degrees right"><i class="fa-solid fa-rotate-right"></i></button>
+            <button type="button" class="qp-edit-btn" id="qp-image-reset-rotation" disabled title="Reset image rotation">Reset</button>
+            <button type="button" class="qp-edit-btn" id="qp-remove-image" disabled title="Remove selected image"><i class="fa-solid fa-trash"></i></button>
+        </div>
+<input type="file" id="qp-image-file" accept="image/png,image/jpeg,image/webp" hidden>
+      </section>
+    </div>
+    <div class="qp-ribbon-panel" id="qp-ribbon-panel-layout" role="tabpanel" aria-labelledby="qp-ribbon-tab-layout" hidden><div class="qp-toolbar-controls qp-layout-controls">
             <section class="qp-control qp-layout-card" aria-label="Page orientation">
                 <div class="qp-control-label"><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Page orientation</div>
                 <div class="qp-segmented-control" role="group" aria-label="Choose page orientation">
@@ -559,55 +677,8 @@
                 <p class="qp-control-hint" id="qp-pages-hint">Two-copy printing is available in Landscape mode.</p>
             </section>
         </div>
-        <div class="qp-toolbar-footer">
-            <p class="qp-print-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span><strong>Editing:</strong> Preview ke question text par click karke directly type, cut, copy, paste ya delete karein. Changes save karke PDF print karein.</span></p>
-            <button class="qp-print-btn" type="button" onclick="printQuestionPaper()"><i class="fa-solid fa-print" aria-hidden="true"></i> Print / Save as PDF</button>
-        </div>
-    </section>
-
-    <section class="qp-editor-toolbar no-print" aria-label="Edit question paper preview">
-        <div class="qp-tool-group qp-typography-group" aria-label="Question text typography">
-            <label class="qp-typography-control" for="qp-editor-font-family"><span>Font family</span><select id="qp-editor-font-family" class="qp-font-family-select" aria-label="Choose font family for question text"><option value="">Choose font…</option></select></label>
-            <label class="qp-typography-control qp-font-size-control" for="qp-editor-font-size"><span>Font size</span><span class="qp-font-size-input-wrap"><input type="number" id="qp-editor-font-size" min="6" max="36" step="0.5" value="" placeholder="Auto" aria-label="Question font size in points"><small>pt</small></span></label>
-            <div class="qp-font-size-actions" aria-label="Increase or decrease text size"><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-decrease" title="Decrease selected text size">A−</button><button type="button" class="qp-edit-btn qp-font-step" id="qp-font-increase" title="Increase selected text size">A+</button></div>
-            <div class="qp-typography-actions"><button type="button" class="qp-edit-btn" id="qp-apply-selection-format"><i class="fa-solid fa-i-cursor"></i> Apply to selection</button><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-apply-all-format"><i class="fa-solid fa-list-check"></i> Apply to all questions</button></div>
-        </div>
-        <div class="qp-tool-group">
-            <button type="button" class="qp-edit-btn" data-command="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
-            <button type="button" class="qp-edit-btn" data-command="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-            <button type="button" class="qp-edit-btn" data-command="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-        </div>
-        <div class="qp-tool-group">
-            <button type="button" class="qp-edit-btn" data-command="cut" title="Cut selected text"><i class="fa-solid fa-scissors"></i></button>
-            <button type="button" class="qp-edit-btn" data-command="copy" title="Copy selected text"><i class="fa-regular fa-copy"></i></button>
-            <button type="button" class="qp-edit-btn" id="qp-paste-hint" title="Paste using Ctrl+V"><i class="fa-regular fa-paste"></i> Paste</button>
-            <button type="button" class="qp-edit-btn" data-command="undo" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
-            <button type="button" class="qp-edit-btn" data-command="redo" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
-        </div>
-        <div class="qp-tool-group qp-image-tools">
-            <button type="button" class="qp-edit-btn" id="qp-insert-image"><i class="fa-regular fa-image"></i> Add image</button>
-            <label class="qp-image-size-control">Width
-                <input type="range" id="qp-image-width" min="40" max="700" step="5" value="220" disabled>
-                <input type="number" id="qp-image-width-number" min="40" max="700" step="1" value="220" disabled aria-label="Image width in pixels">
-                <span>px</span>
-            </label>
-            <label class="qp-image-size-control">Rotate
-                <input type="range" id="qp-image-rotation" min="-180" max="180" step="1" value="0" disabled>
-                <input type="number" id="qp-image-rotation-number" min="-180" max="180" step="1" value="0" disabled aria-label="Image rotation in degrees">
-                <span>°</span>
-            </label>
-            <button type="button" class="qp-edit-btn" id="qp-image-rotate-left" disabled title="Rotate 90 degrees left"><i class="fa-solid fa-rotate-left"></i></button>
-            <button type="button" class="qp-edit-btn" id="qp-image-rotate-right" disabled title="Rotate 90 degrees right"><i class="fa-solid fa-rotate-right"></i></button>
-            <button type="button" class="qp-edit-btn" id="qp-image-reset-rotation" disabled title="Reset image rotation">Reset</button>
-            <button type="button" class="qp-edit-btn" id="qp-remove-image" disabled title="Remove selected image"><i class="fa-solid fa-trash"></i></button>
-        </div>
-        <input type="file" id="qp-image-file" accept="image/png,image/jpeg,image/webp" hidden>
-        <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
-        <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
-        <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
-    </section>
-
-    <section class="qp-watermark-panel no-print" aria-label="Watermark settings">
+    </div>
+    <div class="qp-ribbon-panel" id="qp-ribbon-panel-design" role="tabpanel" aria-labelledby="qp-ribbon-tab-design" hidden><section class="qp-watermark-panel no-print" aria-label="Watermark settings">
         <div class="qp-watermark-head">
             <div><strong><i class="fa-solid fa-stamp"></i> Watermark settings</strong><p>Configure text and school-logo watermarks independently. Changes preview live and are saved with this paper.</p></div>
             <label class="qp-watermark-enable"><input type="checkbox" id="qp-watermark-enabled"> Enable watermark</label>
@@ -639,8 +710,8 @@
         </div>
         <div class="qp-watermark-actions"><span id="qp-watermark-status" role="status">Watermark is off until enabled.</span><button type="button" class="qp-edit-btn qp-edit-primary" id="qp-watermark-save"><i class="fa-solid fa-floppy-disk"></i> Save watermark</button></div>
     </section>
-
-    <section class="qp-footer-panel no-print" aria-label="Printed page footer settings">
+    </div>
+    <div class="qp-ribbon-panel" id="qp-ribbon-panel-footer" role="tabpanel" aria-labelledby="qp-ribbon-tab-footer" hidden><section class="qp-footer-panel no-print" aria-label="Printed page footer settings">
         <div class="qp-footer-panel-head"><strong><i class="fa-solid fa-message"></i> Footer settings</strong><span class="qp-qpe-count" id="qp-footer-count">{{ footer_messages|length }}/3 saved</span></div>
         <div class="qp-footer-options">
             <label class="qp-footer-enable"><input type="checkbox" id="qp-footer-enabled" {% if selected_footer_enabled %}checked{% endif %}> Enable footer on printed pages</label>
@@ -651,6 +722,10 @@
         <div class="qp-footer-warning" id="qp-footer-warning" role="alert">Maximum 3 reusable footer messages. Saving another message replaces the oldest one.</div>
         <p class="qp-footer-status" id="qp-footer-status">Default footer: Developer By: Niraj Kumar and this is a developing phase: - 101.</p>
     </section>
+    </div>
+  </div>
+</div>
+
 
     <div class="qp-preview-label no-print">
         <span><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Paper preview</span>
@@ -830,6 +905,16 @@
                 const rightList=add(rightColumn,'ol','qp-match-list');
                 rightList.type='A';
                 rightItems.forEach(item=>add(rightList,'li','',item));
+            }
+        }
+
+        if(type==='multiple_questions'){
+            const items=Array.isArray(data.questions) ? data.questions.map(item=>String(item??'').trim()).filter(Boolean) : [];
+            if(items.length){
+                const block=add(node,'div','qp-extra-block');
+                const list=add(block,'ol','qp-multiple-question-list');
+                list.type='a';
+                items.forEach(question=>add(list,'li','',question));
             }
         }
 
@@ -1085,6 +1170,19 @@
         if(sizeText && Number.isFinite(size)) properties.fontSize=Math.max(6,Math.min(36,size));
         return properties;
     }
+    function applyInlineProperties(node, properties){
+        if(!node || !properties) return;
+        const family=properties.fontFamily;
+        if(family && QUESTION_PAPER_FONTS.includes(family)) node.style.setProperty('font-family','"'+family.replace(/"/g,'')+'"','important');
+        if(Number.isFinite(Number(properties.fontSize)) && Number(properties.fontSize)>=6 && Number(properties.fontSize)<=36) node.style.setProperty('font-size',Number(properties.fontSize)+'pt','important');
+        if(/^#[0-9a-f]{6}$/i.test(properties.color||'')) node.style.setProperty('color',properties.color.toLowerCase(),'important');
+        if(/^#[0-9a-f]{6}$/i.test(properties.backgroundColor||'')) node.style.setProperty('background-color',properties.backgroundColor.toLowerCase(),'important');
+        if(['bold','normal','100','200','300','400','500','600','700','800','900'].includes(String(properties.fontWeight||''))) node.style.setProperty('font-weight',String(properties.fontWeight),'important');
+        if(['italic','oblique','normal'].includes(String(properties.fontStyle||''))) node.style.setProperty('font-style',String(properties.fontStyle),'important');
+        if(['underline','line-through','none'].includes(String(properties.textDecoration||''))) node.style.setProperty('text-decoration',String(properties.textDecoration),'important');
+        if(['sub','super','baseline'].includes(String(properties.verticalAlign||''))) node.style.setProperty('vertical-align',String(properties.verticalAlign),'important');
+        if(['left','right','center','justify'].includes(String(properties.textAlign||''))) node.style.setProperty('text-align',String(properties.textAlign),'important');
+    }
     function applyPropertiesToSelection(properties){
         const range=selectedQuestionRange();
         if(!range || range.collapsed){setStatus('Pehle question ke andar text select karein.', 'error');return false;}
@@ -1095,28 +1193,24 @@
                 const spanRange=document.createRange();spanRange.selectNodeContents(existingSpan);
                 const selectsWholeSpan=range.compareBoundaryPoints(Range.START_TO_START,spanRange)===0 && range.compareBoundaryPoints(Range.END_TO_END,spanRange)===0;
                 if(selectsWholeSpan){
-                    if(properties.fontFamily) existingSpan.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
-                    if(properties.fontSize) existingSpan.style.setProperty('font-size',properties.fontSize+'pt','important');
+                    applyInlineProperties(existingSpan,properties);
                     activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
-                    const summary=[properties.fontFamily,properties.fontSize ? properties.fontSize+' pt' : ''].filter(Boolean).join(' · ');
-                    setStatus('Selected text formatting updated: '+summary+'. Save preview edits to keep it.', 'success');
+                    setStatus('Selected text formatting updated. Save preview edits to keep it.', 'success');
                     return true;
                 }
             }
             const span=document.createElement('span');
-            if(properties.fontFamily) span.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
-            if(properties.fontSize) span.style.setProperty('font-size',properties.fontSize+'pt','important');
+            applyInlineProperties(span,properties);
             span.appendChild(range.extractContents());
             range.insertNode(span);
             const selection=window.getSelection();
-            const caret=document.createRange();caret.selectNodeContents(span);caret.collapse(false);
-            if(selection){selection.removeAllRanges();selection.addRange(caret);}
-            activeEditor=editorFor(span);savedRange=caret.cloneRange();
+            const selectedRange=document.createRange();selectedRange.selectNodeContents(span);
+            if(selection){selection.removeAllRanges();selection.addRange(selectedRange);}
+            activeEditor=editorFor(span);savedRange=selectedRange.cloneRange();
             activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
-            const summary=[properties.fontFamily,properties.fontSize ? properties.fontSize+' pt' : ''].filter(Boolean).join(' · ');
-            setStatus('Selected text formatting applied: '+summary+'. Save preview edits to keep it.', 'success');
+            setStatus('Selected text formatting applied. Save preview edits to keep it.', 'success');
             return true;
-        }catch(error){setStatus('Selected text formatting could not be applied. Select text inside one question and retry.', 'error');return false;}
+        }catch(error){setStatus('Formatting could not be applied. Select text inside one question and retry.', 'error');return false;}
     }
     function applyPropertiesToEditor(editor, properties){
         if(!editor) return false;
@@ -1126,8 +1220,7 @@
             while(editor.firstChild) wrapper.appendChild(editor.firstChild);
             editor.appendChild(wrapper);
         }
-        if(properties.fontFamily) wrapper.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
-        if(properties.fontSize) wrapper.style.setProperty('font-size',properties.fontSize+'pt','important');
+        applyInlineProperties(wrapper,properties);
         editor.dispatchEvent(new Event('input',{bubbles:true}));
         return true;
     }
@@ -1138,6 +1231,24 @@
     }
     if(editorFontFamily) editorFontFamily.addEventListener('mousedown',rememberSelection);
     if(editorFontSize) editorFontSize.addEventListener('mousedown',rememberSelection);
+    const editorFontColor=document.getElementById('qp-editor-font-color');
+    const editorHighlightColor=document.getElementById('qp-editor-highlight-color');
+    const applyFontColorButton=document.getElementById('qp-apply-font-color');
+    const applyHighlightButton=document.getElementById('qp-apply-highlight');
+    const strikeButton=document.getElementById('qp-strikethrough');
+    [applyFontColorButton,applyHighlightButton,strikeButton].forEach(button=>{
+        if(button) button.addEventListener('mousedown',event=>{rememberSelection();event.preventDefault();});
+    });
+    if(applyFontColorButton) applyFontColorButton.addEventListener('click',()=>{
+        if(editorFontColor) applyPropertiesToSelection({color:editorFontColor.value});
+    });
+    if(applyHighlightButton) applyHighlightButton.addEventListener('click',()=>{
+        if(editorHighlightColor) applyPropertiesToSelection({backgroundColor:editorHighlightColor.value});
+    });
+    if(strikeButton) strikeButton.addEventListener('click',()=>applyPropertiesToSelection({textDecoration:'line-through'}));
+    [editorFontColor,editorHighlightColor].forEach(control=>{
+        if(control) control.addEventListener('mousedown',rememberSelection);
+    });
     if(applySelectionFormatButton){applySelectionFormatButton.addEventListener('mousedown',event=>event.preventDefault());applySelectionFormatButton.addEventListener('click',applySelectedTypography);}
     function stepSelectedFontSize(delta){
         const range=selectedQuestionRange();
@@ -1171,8 +1282,12 @@
     }
     if(editorFontSize){editorFontSize.addEventListener('change',()=>{
         const sizeText=editorFontSize.value.trim();
+        if(!sizeText) return;
+        const size=Math.max(6,Math.min(36,Number(sizeText)||11));
         const range=selectedQuestionRange();
-        if(sizeText && range && !range.collapsed) applyPropertiesToSelection({fontSize:Math.max(6,Math.min(36,Number(sizeText)||11))});
+        if(range && !range.collapsed) applyPropertiesToSelection({fontSize:size});
+        else if(activeEditor){applyPropertiesToEditor(activeEditor,{fontSize:size});setStatus('Current question font size set to '+size+' pt. Save preview edits to keep it.','success');}
+        else setStatus('Select question text or click inside a question before changing font size.','error');
     });}
 
     document.querySelectorAll('[data-command]').forEach(button=>{
@@ -1181,9 +1296,18 @@
             const command = button.dataset.command;
             if(!activeEditor){ setStatus('First click inside question text, then use the editing tools.', 'error'); return; }
             activeEditor.focus();
-            const commands = {bold:'bold',italic:'italic',underline:'underline',cut:'cut',copy:'copy',undo:'undo',redo:'redo'};
+            const commands = {
+                bold:'bold',italic:'italic',underline:'underline',
+                subscript:'subscript',superscript:'superscript',removeFormat:'removeFormat',
+                justifyLeft:'justifyLeft',justifyCenter:'justifyCenter',justifyRight:'justifyRight',justifyFull:'justifyFull',
+                cut:'cut',copy:'copy',undo:'undo',redo:'redo'
+            };
+            if(!commands[command]) return;
             document.execCommand(commands[command], false, null);
-            if(command !== 'copy') markDirty();
+            if(command !== 'copy'){
+                activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
+                markDirty();
+            }
         });
     });
     pasteHintButton.addEventListener('mousedown', event=>event.preventDefault());
@@ -1913,6 +2037,34 @@
     document.addEventListener('DOMContentLoaded', buildPages);
     window.addEventListener('beforeprint', buildPages);
     window.addEventListener('resize', scheduleRebuild);
+})();
+</script>
+<script id="qp-word-ribbon-controller">
+(function(){
+  'use strict';
+  const root=document.getElementById('qp-word-ribbon');
+  if(!root) return;
+  const tabs=[...root.querySelectorAll('[data-ribbon-target]')];
+  const panels=[...root.querySelectorAll('.qp-ribbon-panel')];
+  function activate(name,moveFocus){
+    tabs.forEach(tab=>{const active=tab.dataset.ribbonTarget===name;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',active?'true':'false');tab.tabIndex=active?0:-1;});
+    panels.forEach(panel=>{const active=panel.id==='qp-ribbon-panel-'+name;panel.classList.toggle('is-active',active);panel.hidden=!active;});
+    if(moveFocus){const tab=tabs.find(item=>item.dataset.ribbonTarget===name);if(tab)tab.focus();}
+  }
+  tabs.forEach((tab,index)=>{
+    tab.addEventListener('click',()=>activate(tab.dataset.ribbonTarget,false));
+    tab.addEventListener('keydown',event=>{
+      let next=index;
+      if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+      else if(event.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=tabs.length-1;
+      else return;
+      event.preventDefault();activate(tabs[next].dataset.ribbonTarget,true);
+    });
+  });
+  const selected=tabs.find(tab=>tab.getAttribute('aria-selected')==='true')||tabs[0];
+  if(selected)activate(selected.dataset.ribbonTarget,false);
 })();
 </script>
 {% endblock %}

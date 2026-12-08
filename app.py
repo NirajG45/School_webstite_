@@ -8007,6 +8007,28 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
                 if 6 <= font_size <= 36:
                     size_text = str(int(font_size)) if font_size.is_integer() else f'{font_size:g}'
                     safe_style_parts.append('font-size:' + size_text + 'pt!important;')
+
+            # Retain safe MS Word-like inline formatting while rejecting arbitrary CSS.
+            for css_name, output_name in (('color', 'color'), ('background-color', 'background-color')):
+                match = re.search(r'(?:^|;)\s*' + re.escape(css_name) + r'\s*:\s*(#[0-9a-fA-F]{6})\b', style_value, re.I)
+                if match:
+                    safe_style_parts.append(output_name + ':' + match.group(1).lower() + ';')
+
+            weight_match = re.search(r'(?:^|;)\s*font-weight\s*:\s*(bold|normal|[1-9]00)\b', style_value, re.I)
+            if weight_match:
+                safe_style_parts.append('font-weight:' + weight_match.group(1).lower() + ';')
+            font_style_match = re.search(r'(?:^|;)\s*font-style\s*:\s*(italic|oblique|normal)\b', style_value, re.I)
+            if font_style_match:
+                safe_style_parts.append('font-style:' + font_style_match.group(1).lower() + ';')
+            decoration_match = re.search(r'(?:^|;)\s*text-decoration(?:-line)?\s*:\s*(underline|line-through|none)\b', style_value, re.I)
+            if decoration_match:
+                safe_style_parts.append('text-decoration:' + decoration_match.group(1).lower() + ';')
+            vertical_match = re.search(r'(?:^|;)\s*vertical-align\s*:\s*(sub|super|baseline)\b', style_value, re.I)
+            if vertical_match:
+                safe_style_parts.append('vertical-align:' + vertical_match.group(1).lower() + ';')
+            align_match = re.search(r'(?:^|;)\s*text-align\s*:\s*(left|right|center|justify)\b', style_value, re.I)
+            if align_match:
+                safe_style_parts.append('text-align:' + align_match.group(1).lower() + ';')
             if safe_style_parts:
                 safe_attrs.append(('style', ''.join(safe_style_parts)))
         if tag == 'img':

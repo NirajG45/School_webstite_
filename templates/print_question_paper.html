@@ -1,8 +1,5 @@
 {% extends "admin_base.html" %}
-{% block title %}{{ paper['title'] }} - Question Paper
-
-
-{% endblock %}
+{% block title %}{{ pdf_suggested_filename|default(paper['title'] ~ ' - Question Paper') }}{% endblock %}
 {% block page_title %}Question Paper Preview{% endblock %}
 {% block content %}
 <style>
@@ -206,9 +203,9 @@
 .qp-rendered-sheet{display:flex;flex-direction:column;align-items:stretch;flex:none;width:210mm;height:297mm;min-height:297mm;margin:0 auto;padding:10mm 12mm;box-sizing:border-box;background:#fff;color:#000;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.3;overflow:hidden;border:1px solid #dfe5ec;box-shadow:0 12px 36px rgba(15,23,42,.15)}
 .qp-rendered-sheet.qp-landscape{width:297mm;height:210mm;min-height:210mm;padding:7mm 8mm}
 .qp-page-header{flex:none;width:100%;min-width:0}
-.qp-page-body{display:grid;grid-template-columns:minmax(0,1fr);column-gap:8mm;flex:1;min-height:0;width:100%;overflow:hidden;box-sizing:border-box}
+.qp-page-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-content:stretch;align-items:stretch;column-gap:8mm;flex:1 1 0%;min-height:0;height:0;width:100%;overflow:hidden;box-sizing:border-box}
 .qp-page-body.qp-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.qp-page-column{min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
+.qp-page-column{display:block;width:100%;height:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box}
 .qp-section-fragment{width:100%;margin:0 0 10px;break-inside:auto;page-break-inside:auto}
 .qp-section-fragment .qp-section-heading{break-after:avoid;page-break-after:avoid}
 .qp-page-footer{flex:none;margin-top:3px;padding-top:2px;text-align:right;color:#555;font-size:7.5pt;line-height:1;border-top:0.35px solid #aaa}
@@ -272,7 +269,9 @@
     .qp-print-stage{display:block!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important;border:0!important;overflow:visible!important}
     .qp-source-sheet{display:none!important}
     .qp-rendered-pages{display:block!important;width:100%!important;margin:0!important;padding:0!important;overflow:visible!important}
-    .qp-rendered-sheet,.qp-two-up-page{break-after:page!important;page-break-after:always!important;margin:0!important;border:0!important;box-shadow:none!important}
+    /* Each generated A4 sheet is one physical print page. The paginator
+       builds a complete page before this forced break is applied. */
+    .qp-rendered-sheet,.qp-two-up-page{break-after:page!important;page-break-after:always!important;break-inside:avoid!important;page-break-inside:avoid!important;margin:0!important;border:0!important;box-shadow:none!important}
     .qp-rendered-sheet:last-child,.qp-two-up-page:last-child{break-after:auto!important;page-break-after:auto!important}
     .qp-rendered-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;padding:10mm 12mm!important;overflow:hidden!important}
     .qp-rendered-sheet.qp-landscape{width:297mm!important;height:210mm!important;min-height:210mm!important;padding:7mm 8mm!important}
@@ -310,9 +309,9 @@
     .qp-half-sheet .qp-stimulus{font-size:7.6pt!important;line-height:1.15!important;padding:3px 4px!important;margin:2px 0 3px!important}
     .qp-half-sheet .qp-diagram-space{height:23mm!important}
     .qp-half-sheet .qp-map-space{height:26mm!important}
-    .qp-page-body{display:grid!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+    .qp-page-body{display:grid!important;grid-template-rows:minmax(0,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;align-content:stretch!important;align-items:stretch!important;flex:1 1 0%!important;min-height:0!important;height:0!important;overflow:hidden!important}
     .qp-page-body.qp-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-    .qp-page-column{min-height:0!important;overflow:hidden!important}
+    .qp-page-column{display:block!important;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow:hidden!important}
     *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
@@ -323,56 +322,56 @@
    Class 5: a lighter accessibility increase.
    These rules are mirrored for two-copy sheets and print output.
    ============================================================ */
-.qp-sheet[data-class-band="early"]{font-size:13pt;line-height:1.42}
-.qp-sheet[data-class-band="early"] .qp-section-heading{font-size:12pt;line-height:1.3;margin:0 0 7px;padding-bottom:4px}
-.qp-sheet[data-class-band="early"] .qp-section-heading span:last-child{font-size:10.5pt}
-.qp-sheet[data-class-band="early"] .qp-question{grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;margin:0 0 10px}
-.qp-sheet[data-class-band="early"] .qp-q-num{font-size:13pt;line-height:1.45}
-.qp-sheet[data-class-band="early"] .qp-q-text{font-size:13pt;line-height:1.48}
-.qp-sheet[data-class-band="early"] .qp-q-top{gap:3mm}
-.qp-sheet[data-class-band="early"] .qp-q-marks{font-size:10.5pt;min-width:6mm}
-.qp-sheet[data-class-band="early"] .qp-tf-response-box{width:9mm;height:8mm;flex-basis:9mm;margin-left:2mm;border-width:1.3px}
-.qp-sheet[data-class-band="early"] .qp-extra-block{margin:5px 0 8px}
-.qp-sheet[data-class-band="early"] .qp-answer-choices{font-size:12.5pt;column-gap:16px;row-gap:9px;margin-top:6px;line-height:1.4}
-.qp-sheet[data-class-band="early"] .qp-answer-choice{gap:6px;min-height:8mm;align-items:center}
-.qp-sheet[data-class-band="early"] .qp-choice-box{width:5mm;height:5mm;flex-basis:5mm;border-width:1.2px}
-.qp-sheet[data-class-band="early"] .qp-match-columns{gap:3mm 9mm;margin:6px 0 9px}
-.qp-sheet[data-class-band="early"] .qp-match-title{font-size:11.5pt;margin-bottom:5px}
-.qp-sheet[data-class-band="early"] .qp-match-list{font-size:12pt;line-height:1.45;padding-left:8mm;gap:0}
-.qp-sheet[data-class-band="early"] .qp-match-list li{padding:2.5mm 0;min-height:10mm}
-.qp-sheet[data-class-band="early"] .qp-answer-line{height:19px;margin-top:5px}
-.qp-sheet[data-class-band="early"] .qp-stimulus{font-size:12pt;line-height:1.45;padding:7px 9px;margin:6px 0 8px}
-.qp-sheet[data-class-band="early"] .qp-diagram-space{height:55mm;margin:8px 0 10px;font-size:10pt}
-.qp-sheet[data-class-band="early"] .qp-map-space{height:60mm;margin:8px 0 10px;font-size:10pt}
-.qp-sheet[data-class-band="early"] [data-question-type="fill_blank"] .qp-q-text{line-height:1.65}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"]{font-size:13pt;line-height:1.42}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-section-heading{font-size:12pt;line-height:1.3;margin:0 0 7px;padding-bottom:4px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-section-heading span:last-child{font-size:10.5pt}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-question{grid-template-columns:9mm minmax(0,1fr);column-gap:2mm;margin:0 0 10px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-q-num{font-size:13pt;line-height:1.45}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-q-text{font-size:13pt;line-height:1.48}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-q-top{gap:3mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-q-marks{font-size:10.5pt;min-width:6mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-tf-response-box{width:9mm;height:8mm;flex-basis:9mm;margin-left:2mm;border-width:1.3px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-extra-block{margin:5px 0 8px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-answer-choices{font-size:12.5pt;column-gap:16px;row-gap:9px;margin-top:6px;line-height:1.4}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-answer-choice{gap:6px;min-height:8mm;align-items:center}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-choice-box{width:5mm;height:5mm;flex-basis:5mm;border-width:1.2px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-match-columns{gap:3mm 9mm;margin:6px 0 9px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-match-title{font-size:11.5pt;margin-bottom:5px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-match-list{font-size:12pt;line-height:1.45;padding-left:8mm;gap:0}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-match-list li{padding:2.5mm 0;min-height:10mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-answer-line{height:19px;margin-top:5px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-stimulus{font-size:12pt;line-height:1.45;padding:7px 9px;margin:6px 0 8px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-diagram-space{height:55mm;margin:8px 0 10px;font-size:10pt}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] .qp-map-space{height:60mm;margin:8px 0 10px;font-size:10pt}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="early"] [data-question-type="fill_blank"] .qp-q-text{line-height:1.65}
 
-.qp-sheet[data-class-band="primary-lower"]{font-size:11.8pt;line-height:1.36}
-.qp-sheet[data-class-band="primary-lower"] .qp-section-heading{font-size:10.8pt;margin-bottom:5px}
-.qp-sheet[data-class-band="primary-lower"] .qp-question{grid-template-columns:8mm minmax(0,1fr);column-gap:1.7mm;margin-bottom:7px}
-.qp-sheet[data-class-band="primary-lower"] .qp-q-num,
-.qp-sheet[data-class-band="primary-lower"] .qp-q-text{font-size:11.8pt;line-height:1.38}
-.qp-sheet[data-class-band="primary-lower"] .qp-q-marks{font-size:9.8pt}
-.qp-sheet[data-class-band="primary-lower"] .qp-tf-response-box{width:7.5mm;height:6.5mm;flex-basis:7.5mm;margin-left:1.5mm}
-.qp-sheet[data-class-band="primary-lower"] .qp-answer-choices{font-size:11.2pt;column-gap:13px;row-gap:6px;margin-top:4px;line-height:1.35}
-.qp-sheet[data-class-band="primary-lower"] .qp-answer-choice{min-height:6.5mm;gap:5px}
-.qp-sheet[data-class-band="primary-lower"] .qp-choice-box{width:4mm;height:4mm;flex-basis:4mm}
-.qp-sheet[data-class-band="primary-lower"] .qp-match-columns{gap:2mm 7mm;margin:4px 0 6px}
-.qp-sheet[data-class-band="primary-lower"] .qp-match-title{font-size:10.5pt;margin-bottom:3px}
-.qp-sheet[data-class-band="primary-lower"] .qp-match-list{font-size:10.8pt;line-height:1.3;padding-left:7mm}
-.qp-sheet[data-class-band="primary-lower"] .qp-match-list li{padding:1.5mm 0;min-height:7mm}
-.qp-sheet[data-class-band="primary-lower"] .qp-answer-line{height:16px;margin-top:3px}
-.qp-sheet[data-class-band="primary-lower"] .qp-stimulus{font-size:10.8pt;line-height:1.35;padding:6px 8px}
-.qp-sheet[data-class-band="primary-lower"] .qp-diagram-space{height:45mm}
-.qp-sheet[data-class-band="primary-lower"] .qp-map-space{height:48mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"]{font-size:11.8pt;line-height:1.36}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-section-heading{font-size:10.8pt;margin-bottom:5px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-question{grid-template-columns:8mm minmax(0,1fr);column-gap:1.7mm;margin-bottom:7px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-q-num,
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-q-text{font-size:11.8pt;line-height:1.38}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-q-marks{font-size:9.8pt}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-tf-response-box{width:7.5mm;height:6.5mm;flex-basis:7.5mm;margin-left:1.5mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-answer-choices{font-size:11.2pt;column-gap:13px;row-gap:6px;margin-top:4px;line-height:1.35}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-answer-choice{min-height:6.5mm;gap:5px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-choice-box{width:4mm;height:4mm;flex-basis:4mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-match-columns{gap:2mm 7mm;margin:4px 0 6px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-match-title{font-size:10.5pt;margin-bottom:3px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-match-list{font-size:10.8pt;line-height:1.3;padding-left:7mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-match-list li{padding:1.5mm 0;min-height:7mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-answer-line{height:16px;margin-top:3px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-stimulus{font-size:10.8pt;line-height:1.35;padding:6px 8px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-diagram-space{height:45mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-lower"] .qp-map-space{height:48mm}
 
-.qp-sheet[data-class-band="primary-upper"]{font-size:11.3pt;line-height:1.32}
-.qp-sheet[data-class-band="primary-upper"] .qp-question{grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin-bottom:5.5px}
-.qp-sheet[data-class-band="primary-upper"] .qp-q-num,
-.qp-sheet[data-class-band="primary-upper"] .qp-q-text{font-size:11.3pt;line-height:1.32}
-.qp-sheet[data-class-band="primary-upper"] .qp-tf-response-box{width:6.5mm;height:5.8mm;flex-basis:6.5mm}
-.qp-sheet[data-class-band="primary-upper"] .qp-answer-choices{font-size:10.5pt;column-gap:11px;row-gap:4px}
-.qp-sheet[data-class-band="primary-upper"] .qp-match-list{font-size:10.2pt;line-height:1.25;gap:1px}
-.qp-sheet[data-class-band="primary-upper"] .qp-match-list li{padding:1mm 0;min-height:5.5mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"]{font-size:11.3pt;line-height:1.32}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-question{grid-template-columns:7.5mm minmax(0,1fr);column-gap:1.5mm;margin-bottom:5.5px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-q-num,
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-q-text{font-size:11.3pt;line-height:1.32}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-tf-response-box{width:6.5mm;height:5.8mm;flex-basis:6.5mm}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-answer-choices{font-size:10.5pt;column-gap:11px;row-gap:4px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-match-list{font-size:10.2pt;line-height:1.25;gap:1px}
+:is(.qp-sheet,.qp-rendered-sheet)[data-class-band="primary-upper"] .qp-match-list li{padding:1mm 0;min-height:5.5mm}
 
 /* A5/two-copy layouts remain legible while preserving the larger-class hierarchy. */
 .qp-half-sheet[data-class-band="early"]{font-size:10.2pt!important;line-height:1.3!important}
@@ -553,6 +552,47 @@
 .qp-half-sheet[data-class-band] .qp-q-content .qp-force-font,
 .qp-half-sheet[data-class-band] .qp-q-content .qp-force-font *{font-family:inherit!important;font-size:inherit!important}
 </style>
+<style id="qp-group-marks-pagination-fix">
+/* Group and matching marks: total marks are allocated to every child row. */
+.qp-question.qp-distributed-marks>.qp-q-content .qp-q-marks{display:none!important}
+.qp-row-mark{display:inline-flex;flex:0 0 auto;align-items:flex-start;justify-content:flex-end;min-width:6mm;margin-left:3mm;padding-left:1mm;color:#111;font-size:.88em;font-weight:800;white-space:nowrap;text-align:right}
+.qp-multiple-question-list{padding-left:7mm!important;list-style-type:lower-alpha!important;counter-reset:none}
+.qp-multiple-question-item,.qp-match-row,.qp-match-option{display:flex!important;align-items:flex-start;justify-content:space-between;gap:2mm;min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+.qp-subquestion-text,.qp-match-item-text{display:block;flex:1 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.qp-match-list{list-style-position:outside!important}
+.qp-match-list li{padding-right:1mm}
+.qp-continuation-label{display:inline-block;margin-left:5px;color:#555;font-size:.78em;font-style:italic;font-weight:600;white-space:nowrap}
+.qp-oversize-question{outline:1px dashed #b45309;outline-offset:1px}
+/* Never let a child/list item be chopped across a physical page. The JS paginator
+   moves complete rows and resumes their a/b/c or 1/2/3 sequence on the next column. */
+.qp-multiple-question-item,.qp-match-row,.qp-match-option{break-inside:avoid;page-break-inside:avoid}
+/* Explicit labels are rendered as grid cells, so browser OL counters must not
+   add a second marker or wrap the number/punctuation onto another line. */
+.qp-match-list,.qp-multiple-question-list{list-style:none!important;list-style-type:none!important;padding:0!important;margin-left:0!important;counter-reset:none!important}
+.qp-match-list li::marker,.qp-multiple-question-list li::marker{content:""!important;font-size:0!important}
+.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr) 5mm!important;align-items:start!important;justify-content:stretch!important;column-gap:1mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
+.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;justify-content:stretch!important;column-gap:2mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
+.qp-multiple-question-item{display:grid!important;grid-template-columns:max-content minmax(0,1fr) 5mm!important;align-items:start!important;justify-content:stretch!important;column-gap:1mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
+.qp-row-label{display:block!important;min-width:max-content!important;width:auto!important;margin:0!important;padding:0 1mm 0 0!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;text-align:right;font-variant-numeric:tabular-nums;line-height:inherit}
+.qp-subquestion-text,.qp-match-item-text{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
+.qp-match-row .qp-row-mark,.qp-multiple-question-item .qp-row-mark{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
+.qp-match-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm 3mm!important}
+.qp-match-column{min-width:0!important;width:100%!important}
+.qp-match-list{font-size:inherit;line-height:inherit}
+@media print{
+  .qp-rendered-sheet,.qp-half-sheet{overflow:hidden!important}
+  .qp-page-body{overflow:visible!important}
+  .qp-page-column{overflow:visible!important}
+  .qp-section-fragment{overflow:visible!important}
+  .qp-page-footer{flex:none!important}
+}
+</style>
+<script id="qp-document-title">
+(function(){
+    const suggestedTitle = {{ pdf_suggested_filename|default(pdf_document_title|default(paper['title'] ~ ' - Question Paper'))|tojson }};
+    if (suggestedTitle) document.title = suggestedTitle;
+})();
+</script>
 <div class="qp-page-shell">
     <section class="qp-toolbar no-print" aria-label="Question paper print settings">
         <div class="qp-toolbar-head">
@@ -854,6 +894,41 @@
         return node;
     }
 
+    // Allocate the complete group mark total across its child rows. Remainder
+    // marks are distributed from the first row onward so the displayed sum
+    // always equals the marks entered by the teacher.
+    function distributeGroupMarks(total,count){
+        const safeCount=Math.max(0,Number(count)||0);
+        if(!safeCount) return [];
+        const value=Math.max(0,Number(total)||0);
+        const base=Math.floor(value/safeCount);
+        const remainder=Math.max(0,Math.round((value-base*safeCount)*100)/100);
+        const wholeRemainder=Math.floor(remainder+1e-8);
+        const fractionalRemainder=remainder-wholeRemainder;
+        return Array.from({length:safeCount},(_,index)=>{
+            const extra=index<wholeRemainder?1:0;
+            const fractional=index===wholeRemainder?fractionalRemainder:0;
+            return Math.round((base+extra+fractional)*100)/100;
+        });
+    }
+
+    function formatGroupMark(value){
+        const number=Math.round((Number(value)||0)*100)/100;
+        return Number.isInteger(number)?String(number):String(number).replace(/0+$/,'').replace(/\.$/,'');
+    }
+
+    function alphabeticLabel(index,upper=false){
+        let n=Math.max(0,Number(index)||0)+1,label='';
+        while(n>0){n--;label=String.fromCharCode(97+(n%26))+label;n=Math.floor(n/26);}
+        return (upper?label.toUpperCase():label)+'.';
+    }
+
+    function markGroupQuestion(question,total){
+        if(!question) return;
+        question.classList.add('qp-distributed-marks');
+        question.dataset.groupTotalMarks=String(Math.max(0,Number(total)||0));
+    }
+
     function renderQuestionExtra(node){
         const type=node.dataset.type||'normal';
         const data=parseData(node.dataset.options||'');
@@ -890,31 +965,57 @@
         if(type==='matching'){
             const pairs=legacyPairs(data);
             if(pairs.length){
+                const question=node.closest('.qp-question');
+                const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
+                const rowMarks=distributeGroupMarks(markText,pairs.length);
+                markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const columns=add(block,'div','qp-match-columns');
                 const rightItems=pairs.map(pair=>pair.right);
+                // Keep the options shuffled, but give them their own stable A/B/C… labels.
                 if(rightItems.length>1) rightItems.unshift(rightItems.pop());
 
                 const leftColumn=add(columns,'div','qp-match-column');
                 add(leftColumn,'div','qp-match-title','Column A');
                 const leftList=add(leftColumn,'ol','qp-match-list');
-                pairs.forEach(pair=>add(leftList,'li','',pair.left));
+                pairs.forEach((pair,index)=>{
+                    const line=add(leftList,'li','qp-match-row');
+                    line.dataset.rowIndex=String(index);
+                    add(line,'span','qp-row-label',String(index+1)+'.');
+                    add(line,'span','qp-match-item-text',pair.left);
+                    add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
+                });
 
                 const rightColumn=add(columns,'div','qp-match-column');
                 add(rightColumn,'div','qp-match-title','Column B');
                 const rightList=add(rightColumn,'ol','qp-match-list');
                 rightList.type='A';
-                rightItems.forEach(item=>add(rightList,'li','',item));
+                rightItems.forEach((item,index)=>{
+                    const line=add(rightList,'li','qp-match-option');
+                    line.dataset.rowIndex=String(index);
+                    add(line,'span','qp-row-label',alphabeticLabel(index,true));
+                    add(line,'span','qp-match-item-text',item);
+                });
             }
         }
 
         if(type==='multiple_questions'){
             const items=Array.isArray(data.questions) ? data.questions.map(item=>String(item??'').trim()).filter(Boolean) : [];
             if(items.length){
+                const question=node.closest('.qp-question');
+                const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
+                const rowMarks=distributeGroupMarks(markText,items.length);
+                markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const list=add(block,'ol','qp-multiple-question-list');
                 list.type='a';
-                items.forEach(question=>add(list,'li','',question));
+                items.forEach((child,index)=>{
+                    const line=add(list,'li','qp-multiple-question-item');
+                    line.dataset.rowIndex=String(index);
+                    add(line,'span','qp-row-label',alphabeticLabel(index,false));
+                    add(line,'span','qp-subquestion-text',child);
+                    add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
+                });
             }
         }
 
@@ -975,6 +1076,47 @@
     document.querySelectorAll('.qp-question-extra').forEach(node=>{
         if(node.closest('.qp-q-content[data-print-saved=\"1\"]')) return;
         renderQuestionExtra(node);
+    });
+
+    // Older rich-preview HTML may already be saved. Add missing per-row marks
+    // once so previously saved questions also receive the corrected display.
+    document.querySelectorAll('.qp-question[data-question-type="multiple_questions"], .qp-question[data-question-type="matching"]').forEach(question=>{
+        const type=question.dataset.questionType;
+        const marks=question.querySelector('.qp-q-marks')?.textContent||question.dataset.groupTotalMarks||'0';
+        if(type==='multiple_questions'){
+            const list=question.querySelector('.qp-multiple-question-list');
+            if(!list) return;
+            const items=[...list.children];
+            if(items.some(item=>item.querySelector('.qp-row-mark'))) return;
+            const values=distributeGroupMarks(marks,items.length);
+            markGroupQuestion(question,marks);
+            items.forEach((item,index)=>{
+                const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,false);
+                const text=document.createElement('span'); text.className='qp-subquestion-text'; text.textContent=item.textContent;
+                const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=formatGroupMark(values[index]);
+                item.textContent=''; item.append(label,text,mark); item.classList.add('qp-multiple-question-item'); item.dataset.rowIndex=String(index);
+            });
+        }else{
+            const lists=question.querySelectorAll('.qp-match-list');
+            if(lists.length<2 || !lists[0].children.length) return;
+            if([...lists[0].children].some(item=>item.querySelector('.qp-row-mark'))) return;
+            const values=distributeGroupMarks(marks,lists[0].children.length);
+            markGroupQuestion(question,marks);
+            [...lists[0].children].forEach((item,index)=>{
+                const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=String(index+1)+'.';
+                const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=item.textContent;
+                const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=formatGroupMark(values[index]);
+                item.textContent=''; item.append(label,text,mark); item.classList.add('qp-match-row'); item.dataset.rowIndex=String(index);
+            });
+            [...lists[1].children].forEach((item,index)=>{
+                if(!item.querySelector('.qp-row-label')){
+                    const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,true);
+                    const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=item.textContent;
+                    item.textContent=''; item.append(label,text);
+                }
+                item.classList.add('qp-match-option'); item.dataset.rowIndex=String(index);
+            });
+        }
     });
 })();
 </script>
@@ -1847,7 +1989,17 @@
     }
 
     function isColumnOverflowing(column) {
-        return column.scrollHeight > column.clientHeight + 2;
+        if (!column || !column.firstElementChild) return false;
+        const columnRect = column.getBoundingClientRect();
+        const children = [...column.children];
+        const lastChild = children[children.length - 1];
+        const lastRect = lastChild ? lastChild.getBoundingClientRect() : columnRect;
+        const heightOverflow = column.clientHeight > 0 && column.scrollHeight > column.clientHeight + 1;
+        // Grid auto tracks can otherwise grow to max-content height and make
+        // scrollHeight look valid even though the sheet itself is fixed. Compare
+        // the final content edge with the actual column edge as an independent test.
+        const geometryOverflow = columnRect.height > 0 && lastRect.bottom > columnRect.bottom + 1.25;
+        return heightOverflow || geometryOverflow;
     }
 
     function buildPages() {
@@ -1857,7 +2009,8 @@
         renderedPages.innerHTML = '';
         stage.classList.toggle('qp-layout-two-up', settings.twoUp);
 
-        const sourceQuestions = sourceSheet.querySelectorAll('.qp-section');
+        const sourceSections = [...sourceSheet.querySelectorAll('.qp-section')];
+        const sourceQuestions = sourceSections.flatMap(section => [...section.querySelectorAll(':scope > .qp-question')]);
         if (!sourceQuestions.length) {
             const empty = document.createElement('div');
             empty.className = 'qp-empty';
@@ -1872,11 +2025,8 @@
         let activeFragment = null;
         let pageCount = 1;
         let overflowQuestions = 0;
-        let advanceBeforeNextQuestion = false;
 
-        function currentColumn() {
-            return page.logical.columns[columnIndex];
-        }
+        function currentColumn() { return page.logical.columns[columnIndex]; }
 
         function advanceColumn() {
             removeEmptyFragment(activeFragment);
@@ -1890,74 +2040,269 @@
             }
         }
 
-        sourceQuestions.forEach((section, sectionIndex) => {
-            const questions = [...section.querySelectorAll(':scope > .qp-question')];
-            if (!questions.length) return;
-            let currentSectionFragment = null;
-            let sectionHeadingPlaced = false;
-            const hasSectionHeading = Boolean(section.querySelector('.qp-section-heading'));
+        function createSectionState(section, sectionIndex) {
+            return {
+                section,
+                sectionIndex,
+                headingPlaced: false,
+                fragment: null,
+                getFragment() {
+                    if (!this.fragment || !this.fragment.isConnected || !currentColumn().contains(this.fragment)) {
+                        this.fragment = makeSectionFragment(this.section, this.sectionIndex,
+                            Boolean(this.section.querySelector('.qp-section-heading')) && !this.headingPlaced);
+                        currentColumn().appendChild(this.fragment);
+                        activeFragment = this.fragment;
+                    }
+                    return this.fragment;
+                },
+                refreshAfterAdvance() { this.fragment = null; }
+            };
+        }
 
-            function createCurrentSectionFragment() {
-                const fragment = makeSectionFragment(
-                    section,
-                    sectionIndex,
-                    hasSectionHeading && !sectionHeadingPlaced
-                );
-                currentColumn().appendChild(fragment);
+        function markContinuation(questionCopy) {
+            questionCopy.classList.add('qp-question-continuation');
+            const text = questionCopy.querySelector('.qp-q-text');
+            if (text && !text.querySelector('.qp-continuation-label')) {
+                const label = document.createElement('span');
+                label.className = 'qp-continuation-label';
+                label.textContent = '(continued)';
+                text.appendChild(label);
+            }
+        }
+
+        function createQuestionCopy(question, continued=false) {
+            const copy = question.cloneNode(true);
+            const editor = copy.querySelector('.qp-q-content[data-question-id]');
+            if (editor) {
+                editor.setAttribute('contenteditable', 'true');
+                editor.setAttribute('spellcheck', 'true');
+                editor.setAttribute('role', 'textbox');
+                editor.setAttribute('aria-label', 'Editable question content');
+            }
+            if (continued) markContinuation(copy);
+            return copy;
+        }
+
+        function forceMeasure() { void currentColumn().offsetHeight; }
+
+        function placeWholeQuestion(question, sectionState) {
+            let copy = createQuestionCopy(question, false);
+            let fragment = sectionState.getFragment();
+            fragment.appendChild(copy);
+            forceMeasure();
+            if (!isColumnOverflowing(currentColumn())) {
+                sectionState.headingPlaced = true;
                 activeFragment = fragment;
-                return fragment;
+                return;
             }
 
-            questions.forEach(question => {
-                if (advanceBeforeNextQuestion) {
-                    advanceColumn();
-                    advanceBeforeNextQuestion = false;
-                    currentSectionFragment = null;
-                }
-                if (!currentSectionFragment || !currentSectionFragment.isConnected ||
-                    Number(currentSectionFragment.parentElement?.dataset.columnIndex) !== columnIndex) {
-                    currentSectionFragment = createCurrentSectionFragment();
-                }
+            copy.remove();
+            removeEmptyFragment(fragment);
+            sectionState.refreshAfterAdvance();
+            advanceColumn();
+            fragment = sectionState.getFragment();
+            copy = createQuestionCopy(question, false);
+            fragment.appendChild(copy);
+            forceMeasure();
+            if (!isColumnOverflowing(currentColumn())) {
+                sectionState.headingPlaced = true;
+                activeFragment = fragment;
+                return;
+            }
 
-                const questionCopy = question.cloneNode(true);
-                const editableContent = questionCopy.querySelector('.qp-q-content[data-question-id]');
-                if (editableContent) {
-                    editableContent.setAttribute('contenteditable', 'true');
-                    editableContent.setAttribute('spellcheck', 'true');
-                    editableContent.setAttribute('role', 'textbox');
-                    editableContent.setAttribute('aria-label', 'Editable question content');
-                }
-                currentSectionFragment.appendChild(questionCopy);
-                void currentColumn().offsetHeight;
-
+            // A normal question can contain a large number of answer lines. Keep
+            // the question prompt intact, then distribute those lines between pages.
+            const lineNodes = [...copy.querySelectorAll('.qp-answer-line')];
+            if (lineNodes.length) {
+                lineNodes.forEach(line => line.remove());
+                forceMeasure();
                 if (isColumnOverflowing(currentColumn())) {
-                    questionCopy.remove();
-                    removeEmptyFragment(currentSectionFragment);
-                    currentSectionFragment = null;
-                    advanceColumn();
-
-                    // Keep a section heading only on the first fragment that
-                    // successfully receives a question. Continuation fragments
-                    // on later columns/pages must not repeat it.
-                    currentSectionFragment = createCurrentSectionFragment();
-                    currentSectionFragment.appendChild(questionCopy);
-                    void currentColumn().offsetHeight;
-
-                    // Very long individual questions cannot be split safely across
-                    // columns. Preserve them intact and flag them for teacher review.
-                    if (isColumnOverflowing(currentColumn())) {
-                        questionCopy.classList.add('qp-oversize-question');
-                        currentSectionFragment.classList.add('qp-oversize-fragment');
-                        overflowQuestions += 1;
-                        if (hasSectionHeading) sectionHeadingPlaced = true;
-                        advanceBeforeNextQuestion = true;
-                        currentSectionFragment = null;
-                    } else if (hasSectionHeading) {
-                        sectionHeadingPlaced = true;
-                    }
-                } else if (hasSectionHeading) {
-                    sectionHeadingPlaced = true;
+                    copy.classList.add('qp-oversize-question');
+                    overflowQuestions += 1;
+                    sectionState.headingPlaced = true;
+                    activeFragment = fragment;
+                    return;
                 }
+                sectionState.headingPlaced = true;
+                for (let index = 0; index < lineNodes.length; index++) {
+                    fragment.appendChild(lineNodes[index]);
+                    forceMeasure();
+                    if (isColumnOverflowing(currentColumn())) {
+                        lineNodes[index].remove();
+                        sectionState.refreshAfterAdvance();
+                        advanceColumn();
+                        fragment = sectionState.getFragment();
+                        const continuation = createQuestionCopy(question, true);
+                        continuation.querySelectorAll('.qp-answer-line').forEach(line => line.remove());
+                        fragment.appendChild(continuation);
+                        activeFragment = fragment;
+                        for (let j = index; j < lineNodes.length; j++) {
+                            fragment.appendChild(lineNodes[j]);
+                            forceMeasure();
+                            if (isColumnOverflowing(currentColumn())) {
+                                lineNodes[j].remove();
+                                sectionState.refreshAfterAdvance();
+                                advanceColumn();
+                                fragment = sectionState.getFragment();
+                                const nextContinuation = createQuestionCopy(question, true);
+                                nextContinuation.querySelectorAll('.qp-answer-line').forEach(line => line.remove());
+                                fragment.appendChild(nextContinuation);
+                                activeFragment = fragment;
+                            }
+                        }
+                        break;
+                    }
+                }
+                activeFragment = fragment;
+                return;
+            }
+
+            // Exceptional single question taller than an entire printable column.
+            // Surface a review warning rather than silently losing the content.
+            copy.classList.add('qp-oversize-question');
+            overflowQuestions += 1;
+            sectionState.headingPlaced = true;
+            activeFragment = fragment;
+        }
+
+        function prepareGroupShell(question, type, startIndex, continued) {
+            const shell = createQuestionCopy(question, continued);
+            shell.classList.add('qp-distributed-marks');
+            shell.querySelector('.qp-q-marks')?.remove();
+            if (type === 'multiple_questions') {
+                const list = shell.querySelector('.qp-multiple-question-list');
+                if (list) {
+                    list.innerHTML = '';
+                    list.type = 'a';
+                    list.start = startIndex + 1;
+                }
+            } else {
+                const lists = shell.querySelectorAll('.qp-match-list');
+                lists.forEach(list => {
+                    list.innerHTML = '';
+                    list.start = startIndex + 1;
+                });
+                if (lists[1]) lists[1].type = 'A';
+            }
+            return shell;
+        }
+
+        function appendSplitGroup(question, type, sectionState) {
+            const originalContent = question.querySelector('.qp-q-content');
+            if (!originalContent) return false;
+            const sourceMulti = originalContent.querySelector('.qp-multiple-question-list');
+            const sourceMatching = originalContent.querySelector('.qp-match-columns');
+            const sourceLeft = sourceMatching?.querySelectorAll('.qp-match-list')[0];
+            const sourceRight = sourceMatching?.querySelectorAll('.qp-match-list')[1];
+            const leftItems = sourceLeft ? [...sourceLeft.children] : [];
+            const rightItems = sourceRight ? [...sourceRight.children] : [];
+            const multiItems = sourceMulti ? [...sourceMulti.children] : [];
+            const isMulti = type === 'multiple_questions' && multiItems.length > 0;
+            const isMatching = type === 'matching' && leftItems.length > 0 && rightItems.length > 0;
+            if (!isMulti && !isMatching) return false;
+
+            const rowCount = isMulti ? multiItems.length : Math.min(leftItems.length, rightItems.length);
+            let chunk = null;
+            let chunkCount = 0;
+            let currentStart = 0;
+
+            function startChunk(index) {
+                const fragment = sectionState.getFragment();
+                const shell = prepareGroupShell(question, type, index, index > 0);
+                fragment.appendChild(shell);
+                forceMeasure();
+                if (isColumnOverflowing(currentColumn())) {
+                    shell.remove();
+                    removeEmptyFragment(fragment);
+                    sectionState.refreshAfterAdvance();
+                    advanceColumn();
+                    const nextFragment = sectionState.getFragment();
+                    const retry = prepareGroupShell(question, type, index, index > 0);
+                    nextFragment.appendChild(retry);
+                    forceMeasure();
+                    chunk = {shell:retry, fragment:nextFragment};
+                } else {
+                    chunk = {shell, fragment};
+                }
+                chunkCount = 0;
+                currentStart = index;
+                activeFragment = chunk.fragment;
+            }
+
+            function appendRow(index) {
+                if (isMulti) {
+                    const list = chunk.shell.querySelector('.qp-multiple-question-list');
+                    list.appendChild(multiItems[index].cloneNode(true));
+                } else {
+                    const lists = chunk.shell.querySelectorAll('.qp-match-list');
+                    lists[0].appendChild(leftItems[index].cloneNode(true));
+                    lists[1].appendChild(rightItems[index].cloneNode(true));
+                    lists[0].start = index + 1;
+                    lists[1].start = index + 1;
+                    lists[1].type = 'A';
+                }
+            }
+
+            function removeLastRow() {
+                const lists = isMulti ? [chunk.shell.querySelector('.qp-multiple-question-list')] : [...chunk.shell.querySelectorAll('.qp-match-list')];
+                lists.forEach(list => { if (list?.lastElementChild) list.lastElementChild.remove(); });
+            }
+
+            for (let index = 0; index < rowCount; index++) {
+                if (!chunk) startChunk(index);
+                appendRow(index);
+                forceMeasure();
+                if (isColumnOverflowing(currentColumn())) {
+                    removeLastRow();
+                    if (chunkCount === 0) {
+                        // The group heading itself was too tall for the remaining
+                        // space. Move the shell and the first row together.
+                        chunk.shell.remove();
+                        removeEmptyFragment(chunk.fragment);
+                        sectionState.refreshAfterAdvance();
+                        advanceColumn();
+                        startChunk(index);
+                        appendRow(index);
+                        forceMeasure();
+                        if (isColumnOverflowing(currentColumn())) {
+                            chunk.shell.classList.add('qp-oversize-question');
+                            overflowQuestions += 1;
+                        }
+                    } else {
+                        sectionState.refreshAfterAdvance();
+                        advanceColumn();
+                        startChunk(index);
+                        appendRow(index);
+                        forceMeasure();
+                        if (isColumnOverflowing(currentColumn())) {
+                            // A single exceptionally long child is retained and flagged.
+                            chunk.shell.classList.add('qp-oversize-question');
+                            overflowQuestions += 1;
+                        }
+                    }
+                    chunkCount = 1;
+                    sectionState.headingPlaced = true;
+                    activeFragment = chunk.fragment;
+                } else {
+                    chunkCount += 1;
+                    sectionState.headingPlaced = true;
+                    activeFragment = chunk.fragment;
+                }
+            }
+            return true;
+        }
+
+        sourceSections.forEach((section, sectionIndex) => {
+            const questions = [...section.querySelectorAll(':scope > .qp-question')];
+            if (!questions.length) return;
+            const state = createSectionState(section, sectionIndex);
+
+            questions.forEach(question => {
+                const type = (question.dataset.questionType || '').toLowerCase();
+                if (type === 'multiple_questions' || type === 'matching') {
+                    if (appendSplitGroup(question, type, state)) return;
+                }
+                placeWholeQuestion(question, state);
             });
         });
 
@@ -1972,11 +2317,11 @@
         if (overflowQuestions) {
             const warning = document.createElement('p');
             warning.className = 'qp-page-overflow-warning no-print';
-            warning.textContent = overflowQuestions + ' unusually long question(s) may need manual review for page fit.';
+            warning.textContent = overflowQuestions + ' unusually long question(s) exceed a full printable column. Review the highlighted content before printing.';
             renderedPages.insertBefore(warning, renderedPages.firstChild);
         }
 
-        // Avoid a blank trailing page when content ended exactly at a column edge.
+        // A duplicated copy is added to every completed two-up physical sheet.
         const lastPhysical = renderedPages.lastElementChild;
         if (lastPhysical && lastPhysical.classList.contains('qp-two-up-page')) {
             const halves = lastPhysical.querySelectorAll('.qp-half-sheet');
@@ -1997,6 +2342,23 @@
         });
     }
 
+    const suggestedPdfTitle = {{ pdf_suggested_filename|default(pdf_document_title|default(paper['title'] ~ ' - Question Paper'))|tojson }};
+
+    async function waitForPreviewAssets() {
+        if (document.fonts && document.fonts.ready) {
+            try { await document.fonts.ready; } catch (_) { /* use installed fallback fonts */ }
+        }
+        const images = [...(sourceSheet ? sourceSheet.querySelectorAll('img') : [])];
+        await Promise.all(images.map(image => {
+            if (image.complete) return Promise.resolve();
+            return new Promise(resolve => {
+                image.addEventListener('load', resolve, {once:true});
+                image.addEventListener('error', resolve, {once:true});
+            });
+        }));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
     window.printQuestionPaper = async function () {
         if (window.qpSavePendingBeforePrint) {
             const saved = await window.qpSavePendingBeforePrint();
@@ -2012,8 +2374,15 @@
                 return;
             }
         }
+        await waitForPreviewAssets();
+        // Re-run the same page-flow algorithm used by the visible preview.
+        // This keeps print geometry, class typography and the page counter in sync.
         buildPages();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         void document.documentElement.offsetHeight;
+        // Chrome/Edge use the document title as the default Save as PDF filename.
+        // Keep it specific to exam + class + subject, rather than the generic page title.
+        if (suggestedPdfTitle) document.title = suggestedPdfTitle;
         window.print();
     };
 
@@ -2035,8 +2404,12 @@
     };
 
     document.addEventListener('DOMContentLoaded', buildPages);
+    window.addEventListener('load', scheduleRebuild, {once:true});
     window.addEventListener('beforeprint', buildPages);
     window.addEventListener('resize', scheduleRebuild);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleRebuild).catch(() => {});
+    }
 })();
 </script>
 <script id="qp-word-ribbon-controller">

@@ -4866,6 +4866,40 @@ def _prepare_print_question(question):
     return item
 
 
+
+def _question_paper_pdf_filename(paper):
+    """Build a stable, filesystem-safe title for the browser's Save as PDF dialog."""
+    exam_title = str(paper['title'] or 'Question Paper').strip()
+    exam_year = str(paper['exam_year'] or '').strip()
+    if exam_year and exam_year not in exam_title:
+        exam_title = f'{exam_title} {exam_year}'
+
+    class_name = str(paper['class_name'] or '').strip()
+    if class_name and not class_name.lower().startswith('class '):
+        class_name = f'Class {class_name}'
+
+    subject_name = str(paper['subject'] or 'General').strip()
+    parts = [exam_title]
+
+    # Some examination titles already contain the subject (for example,
+    # "Annual Examination - GK/NETHIK SHIKSHA"). Keep it in the filename once.
+    if class_name and class_name.casefold() not in exam_title.casefold():
+        parts.append(class_name)
+    if subject_name and subject_name.casefold() not in exam_title.casefold():
+        parts.append(subject_name)
+    parts.append('Question Paper')
+    safe_parts = []
+    for part in parts:
+        # These characters are invalid in Windows/macOS filenames and can
+        # otherwise create confusing or nested paths in PDF save dialogs.
+        clean = re.sub(r'[\\/:*?"<>|]+', ' - ', str(part))
+        clean = re.sub(r'\s+', ' ', clean).strip(' .-_')
+        if clean:
+            safe_parts.append(clean)
+
+    return ' - '.join(safe_parts) or 'Question Paper'
+
+
 # ------------------------------------------------------------
 # Route: Selected class ke available subjects AJAX se load karna.
 # ------------------------------------------------------------
@@ -6079,21 +6113,30 @@ def print_question_paper(paper_id):
     except (KeyError, TypeError, ValueError):
         watermark_settings = {}
 
+    school_name = (
+        get_setting('school_name')
+        or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR'
+    )
+    school_address = (
+        get_setting('school_address')
+        or 'NAVINAGAR (JAMUI)'
+    )
+    # Chrome / Edge use document.title as the default Save as PDF filename.
+    # Keep it focused on the selected examination, class and subject.
+    pdf_suggested_filename = _question_paper_pdf_filename(paper)
+    pdf_document_title = pdf_suggested_filename
+
     return render_template(
         'print_question_paper.html',
         paper=paper,
+        pdf_suggested_filename=pdf_suggested_filename,
+        pdf_document_title=pdf_document_title,
         watermark_settings=watermark_settings,
         grouped_questions=grouped_questions,
         total_marks=total_marks,
         question_count=len(questions),
-        school_name=(
-            get_setting('school_name')
-            or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR'
-        ),
-        school_address=(
-            get_setting('school_address')
-            or 'NAVINAGAR (JAMUI)'
-        ),
+        school_name=school_name,
+        school_address=school_address,
         school_logo=(
             get_setting('school_logo_url')
             or get_setting('school_logo')
@@ -7962,7 +8005,9 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
         'qp-match-title', 'qp-match-list', 'qp-tf-response-box',
         'qp-sequence-list', 'qp-or-choice', 'qp-diagram-space',
         'qp-map-space', 'qp-answer-line', 'qp-image-block', 'qp-inserted-image',
-        'qp-force-font'
+        'qp-force-font', 'qp-multiple-question-list', 'qp-multiple-question-item',
+        'qp-match-row', 'qp-match-option', 'qp-row-label', 'qp-row-mark',
+        'qp-subquestion-text', 'qp-match-item-text'
     }
 
     def __init__(self):
@@ -7981,7 +8026,7 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
             return
 
         safe_attrs = []
-        if tag in {'div', 'p', 'span', 'figure', 'li'}:
+        if tag in {'div', 'p', 'span', 'figure', 'li', 'ol', 'ul'}:
             classes = [
                 item for item in str(attrs.get('class', '')).split()
                 if item in self.ALLOWED_CLASSES

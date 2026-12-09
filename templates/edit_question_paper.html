@@ -277,14 +277,32 @@
                         <div class="qpe-field span-3">
                             <label for="bulkType">Question type</label>
                             <select id="bulkType">
-                                <option value="normal">Normal / Subjective</option>
-                                <option value="mcq">Multiple Choice (MCQ)</option>
-                                <option value="matching">Match the Following</option>
-                                <option value="true_false">True / False</option>
-                                <option value="fill_blank">Fill in the Blanks</option>
-                                <option value="short_answer">Short Answer</option>
-                                <option value="long_answer">Long Answer</option>
-                                <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+
+                                <optgroup label="Objective & Choice Based">
+                                    <option value="mcq">Multiple Choice (MCQ)</option>
+                                    <option value="multi_select">Multiple Select (Choose all correct)</option>
+                                    <option value="odd_one_out">Odd One Out</option>
+                                    <option value="true_false">True / False</option>
+                                </optgroup>
+                                <optgroup label="Written & Grouped Answers">
+                                    <option value="normal">Normal / Subjective</option>
+                                    <option value="short_answer">Short Answer</option>
+                                    <option value="long_answer">Long Answer</option>
+                                    <option value="fill_blank">Fill in the Blanks</option>
+                                    <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+                                </optgroup>
+                                <optgroup label="Reasoning, Passage & Activity">
+                                    <option value="assertion_reason">Assertion & Reason</option>
+                                    <option value="case_study">Case Study Based</option>
+                                    <option value="comprehension">Passage / Comprehension Based</option>
+                                    <option value="source_based">Source / Data Based</option>
+                                    <option value="sequencing">Arrange in Correct Order</option>
+                                    <option value="internal_choice">Internal Choice (OR)</option>
+                                    <option value="matching">Match the Following</option>
+                                    <option value="diagram_based">Diagram / Drawing Based</option>
+                                    <option value="map_based">Map Work Based</option>
+                                    <option value="picture_based">Image / Picture Based</option>
+                                </optgroup>
                             </select>
                         </div>
 
@@ -489,14 +507,32 @@
                 <div>
                     <label for="edit_type">Question type</label>
                     <select id="edit_type">
-                        <option value="normal">Normal / Subjective</option>
-                        <option value="mcq">Multiple Choice (MCQ)</option>
-                        <option value="matching">Match the Following</option>
-                        <option value="true_false">True / False</option>
-                        <option value="fill_blank">Fill in the Blanks</option>
-                        <option value="short_answer">Short Answer</option>
-                        <option value="long_answer">Long Answer</option>
-                        <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+
+                                <optgroup label="Objective & Choice Based">
+                                    <option value="mcq">Multiple Choice (MCQ)</option>
+                                    <option value="multi_select">Multiple Select (Choose all correct)</option>
+                                    <option value="odd_one_out">Odd One Out</option>
+                                    <option value="true_false">True / False</option>
+                                </optgroup>
+                                <optgroup label="Written & Grouped Answers">
+                                    <option value="normal">Normal / Subjective</option>
+                                    <option value="short_answer">Short Answer</option>
+                                    <option value="long_answer">Long Answer</option>
+                                    <option value="fill_blank">Fill in the Blanks</option>
+                                    <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+                                </optgroup>
+                                <optgroup label="Reasoning, Passage & Activity">
+                                    <option value="assertion_reason">Assertion & Reason</option>
+                                    <option value="case_study">Case Study Based</option>
+                                    <option value="comprehension">Passage / Comprehension Based</option>
+                                    <option value="source_based">Source / Data Based</option>
+                                    <option value="sequencing">Arrange in Correct Order</option>
+                                    <option value="internal_choice">Internal Choice (OR)</option>
+                                    <option value="matching">Match the Following</option>
+                                    <option value="diagram_based">Diagram / Drawing Based</option>
+                                    <option value="map_based">Map Work Based</option>
+                                    <option value="picture_based">Image / Picture Based</option>
+                                </optgroup>
                     </select>
                 </div>
 
@@ -543,6 +579,29 @@
                         <div class="qpe-subhint">At least 2 and at most 50 sub-questions. Marks represent total marks for the group.</div>
                         <div class="qpe-mark-distribution" id="editGroupMarkDistribution" aria-live="polite"></div>
                     </div>
+                    <div class="type-editor" id="edit_passage_editor" hidden>
+                        <label for="edit_passage">Passage / Case Study / Source Material</label>
+                        <textarea id="edit_passage" rows="5" maxlength="9000" placeholder="Paste passage, case study or source text"></textarea>
+                    </div>
+                    <div class="type-editor" id="edit_assertion_reason_editor" hidden>
+                        <label for="edit_assertion">Assertion (A)</label>
+                        <textarea id="edit_assertion" rows="2" maxlength="2000"></textarea>
+                        <label for="edit_reason">Reason (R)</label>
+                        <textarea id="edit_reason" rows="2" maxlength="2000"></textarea>
+                        <div class="qpe-subhint">Standard four Assertion–Reason choices are generated automatically.</div>
+                    </div>
+                    <div class="type-editor" id="edit_sequencing_editor" hidden>
+                        <label for="edit_sequence">Items to arrange · one item per line</label>
+                        <textarea id="edit_sequence" rows="4" maxlength="5000"></textarea>
+                    </div>
+                    <div class="type-editor" id="edit_internal_choice_editor" hidden>
+                        <label for="edit_alternative_question">Alternative question (OR)</label>
+                        <textarea id="edit_alternative_question" rows="3" maxlength="2000"></textarea>
+                    </div>
+                    <div class="type-editor" id="edit_workspace_editor" hidden>
+                        <strong id="edit_workspace_title">Student workspace</strong>
+                        <div class="qpe-subhint">A diagram or map work area will be printed automatically.</div>
+                    </div>
                 </div>
 
                 <div>
@@ -584,7 +643,18 @@
         fill_blank:'Fill in the Blanks',
         short_answer:'Short Answer',
         long_answer:'Long Answer',
-        multiple_questions:'Multiple Questions (Common Instruction)'
+        multiple_questions:'Multiple Questions (Common Instruction)',
+        multi_select:'Multiple Select (Choose all correct)',
+        odd_one_out:'Odd One Out',
+        assertion_reason:'Assertion & Reason',
+        case_study:'Case Study Based',
+        comprehension:'Passage / Comprehension Based',
+        source_based:'Source / Data Based',
+        sequencing:'Arrange in Correct Order',
+        internal_choice:'Internal Choice (OR)',
+        diagram_based:'Diagram / Drawing Based',
+        map_based:'Map Work Based',
+        picture_based:'Image / Picture Based'
     };
 
     function escapeHtml(value){
@@ -668,6 +738,16 @@
             return parsed.questions.map(item=>String(item??'').trim()).filter(Boolean);
         }
         return [];
+    }
+
+    function parseOptionData(value){
+        const parsed=parseStoredOptions(value);
+        return parsed && typeof parsed==='object' && !Array.isArray(parsed) ? parsed : {};
+    }
+    function parseOptionLines(value){
+        const parsed=parseOptionData(value);
+        const values=Array.isArray(parsed.options)?parsed.options:(Array.isArray(parsed.items)?parsed.items:[]);
+        return values.map(item=>String(item??'').trim()).filter(Boolean);
     }
 
     function updateCount(){
@@ -758,50 +838,73 @@
     }
 
     function setEditorVisibility(row,type){
-        row.querySelector('.editor-launchers').hidden=type==='normal' ||
-            type==='short_answer' || type==='long_answer' || type==='fill_blank' || type==='true_false' || type==='multiple_questions';
-
-        row.querySelector('.editor-panel').hidden=
-            !['mcq','matching','multiple_questions'].includes(type);
-
-        row.querySelector('.mcq-editor').hidden=type!=='mcq';
+        const optionTypes=['mcq','multi_select','odd_one_out'];
+        const passageTypes=['case_study','comprehension','source_based'];
+        const usesPanel=['mcq','multi_select','odd_one_out','matching','multiple_questions',...passageTypes,'assertion_reason','sequencing','internal_choice','diagram_based','map_based','picture_based'];
+        row.querySelector('.editor-launchers').hidden=['normal','short_answer','long_answer','fill_blank','true_false'].includes(type);
+        row.querySelector('.editor-panel').hidden=!usesPanel.includes(type);
+        row.querySelector('.mcq-editor').hidden=!optionTypes.includes(type);
         row.querySelector('.matching-editor').hidden=type!=='matching';
         row.querySelector('.multiple-questions-editor').hidden=type!=='multiple_questions';
-
-        row.querySelector('.open-mcq').classList.toggle('qpe-primary',type==='mcq');
+        row.querySelector('.passage-editor').hidden=!passageTypes.includes(type);
+        row.querySelector('.assertion-reason-editor').hidden=type!=='assertion_reason';
+        row.querySelector('.sequencing-editor').hidden=type!=='sequencing';
+        row.querySelector('.internal-choice-editor').hidden=type!=='internal_choice';
+        row.querySelector('.workspace-editor').hidden=!['diagram_based','map_based','picture_based'].includes(type);
+        row.querySelector('.workspace-editor-title').textContent=type==='map_based'?'Map Work Space':(type==='picture_based'?'Image / Picture Question':'Diagram / Drawing Space');
+        row.querySelector('.open-mcq').hidden=!optionTypes.includes(type);
+        row.querySelector('.open-mcq').classList.toggle('qpe-primary',optionTypes.includes(type));
+        row.querySelector('.open-matching').hidden=type!=='matching';
         row.querySelector('.open-matching').classList.toggle('qpe-primary',type==='matching');
-
         row.querySelector('.type-description').textContent=({
             normal:'Subjective question. Student will write the answer.',
-            mcq:'Add multiple options. At least two options are required.',
+            mcq:'Choose one correct option. Add at least two options.',
+            multi_select:'Choose all correct options. Students will see selection boxes.',
+            odd_one_out:'Add the items; students identify the one that does not belong.',
             matching:'Enter corresponding Column A and Column B items.',
-            true_false:'Student will select True or False.',
+            true_false:'Student will write T/F or mark the True/False response box.',
             fill_blank:'Use ______ in the question text for blank spaces.',
             short_answer:'Designed for a short written response.',
             long_answer:'Designed for a detailed written response.',
-            multiple_questions:'One common heading with multiple child questions. Marks are total for the group.'
+            multiple_questions:'One common heading with multiple child questions. Marks are total for the group.',
+            assertion_reason:'Enter Assertion (A) and Reason (R). Standard answer choices are added.',
+            case_study:'Add the case study passage; questions can be linked to it.',
+            comprehension:'Add the reading passage before comprehension questions.',
+            source_based:'Add source text, table description or data stimulus.',
+            sequencing:'Enter the events / steps to be arranged in the correct order.',
+            internal_choice:'Add an alternative question. The print page displays OR.',
+            diagram_based:'A labelled drawing / diagram workspace is added automatically.',
+            map_based:'A labelled map-work workspace is added automatically.',
+            picture_based:'Insert a picture from the print preview Insert tab, then ask students to identify, name or describe it.'
         })[type]||'';
     }
 
     function syncOptions(row){
         const type=row.querySelector('[name="type[]"]').value;
         let value='';
-
-        if(type==='mcq'){
+        if(['mcq','multi_select','odd_one_out'].includes(type)){
             value=JSON.stringify({options:optionValues(row.querySelector('.option-list'))});
         }else if(type==='matching'){
             value=JSON.stringify({pairs:pairValues(row.querySelector('.pair-list'))});
         }else if(type==='multiple_questions'){
             const children=(row.querySelector('.multiple-questions-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
             value=JSON.stringify({questions:children});
+        }else if(['case_study','comprehension','source_based'].includes(type)){
+            value=JSON.stringify({passage:row.querySelector('.passage-input')?.value.trim()||''});
+        }else if(type==='assertion_reason'){
+            value=JSON.stringify({assertion:row.querySelector('.assertion-input')?.value.trim()||'',reason:row.querySelector('.reason-input')?.value.trim()||''});
+        }else if(type==='sequencing'){
+            const options=(row.querySelector('.sequence-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            value=JSON.stringify({options});
+        }else if(type==='internal_choice'){
+            value=JSON.stringify({alternative_question:row.querySelector('.alternative-question-input')?.value.trim()||''});
         }else if(type==='true_false'){
             value=JSON.stringify({options:['True','False']});
         }else if(type==='fill_blank'){
             value=JSON.stringify({answer:row.querySelector('.expected-answer').value.trim()});
-        }else if(type==='short_answer' || type==='long_answer'){
-            value=JSON.stringify({answer:row.querySelector('.expected-answer').value.trim()});
+        }else if(type==='short_answer' || type==='long_answer' || type==='normal'){
+            value=JSON.stringify({answer:row.querySelector('.expected-answer')?.value.trim()||''});
         }
-
         row.querySelector('[name="options[]"]').value=value;
     }
 
@@ -824,14 +927,32 @@
                 <div class="qpe-field">
                     <label>Question type</label>
                     <select name="type[]">
-                        <option value="normal">Normal / Subjective</option>
-                        <option value="mcq">Multiple Choice (MCQ)</option>
-                        <option value="matching">Match the Following</option>
-                        <option value="true_false">True / False</option>
-                        <option value="fill_blank">Fill in the Blanks</option>
-                        <option value="short_answer">Short Answer</option>
-                        <option value="long_answer">Long Answer</option>
-                        <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+
+                                <optgroup label="Objective & Choice Based">
+                                    <option value="mcq">Multiple Choice (MCQ)</option>
+                                    <option value="multi_select">Multiple Select (Choose all correct)</option>
+                                    <option value="odd_one_out">Odd One Out</option>
+                                    <option value="true_false">True / False</option>
+                                </optgroup>
+                                <optgroup label="Written & Grouped Answers">
+                                    <option value="normal">Normal / Subjective</option>
+                                    <option value="short_answer">Short Answer</option>
+                                    <option value="long_answer">Long Answer</option>
+                                    <option value="fill_blank">Fill in the Blanks</option>
+                                    <option value="multiple_questions">Multiple Questions (Common Instruction)</option>
+                                </optgroup>
+                                <optgroup label="Reasoning, Passage & Activity">
+                                    <option value="assertion_reason">Assertion & Reason</option>
+                                    <option value="case_study">Case Study Based</option>
+                                    <option value="comprehension">Passage / Comprehension Based</option>
+                                    <option value="source_based">Source / Data Based</option>
+                                    <option value="sequencing">Arrange in Correct Order</option>
+                                    <option value="internal_choice">Internal Choice (OR)</option>
+                                    <option value="matching">Match the Following</option>
+                                    <option value="diagram_based">Diagram / Drawing Based</option>
+                                    <option value="map_based">Map Work Based</option>
+                                    <option value="picture_based">Image / Picture Based</option>
+                                </optgroup>
                     </select>
                 </div>
 
@@ -912,6 +1033,31 @@
 बिहार के वर्तमान मुख्यमंत्री कौन हैं?"></textarea>
                         <div class="editor-help">The heading above appears once; the lines below appear as a, b, c… under it. At least 2 and at most 50 sub-questions. Marks on this card are the total marks for the whole group.</div>
                     </div>
+                    <div class="passage-editor" hidden>
+                        <label>Passage / Case Study / Source Material</label>
+                        <textarea class="passage-input" rows="5" maxlength="9000" placeholder="Paste the passage, case study, source text or data here."></textarea>
+                        <div class="editor-help">The stimulus passage will print above the question. Use this for case study, comprehension and source-based questions.</div>
+                    </div>
+                    <div class="assertion-reason-editor" hidden>
+                        <label>Assertion (A)</label>
+                        <textarea class="assertion-input" rows="2" maxlength="2000" placeholder="Enter the assertion statement"></textarea>
+                        <label>Reason (R)</label>
+                        <textarea class="reason-input" rows="2" maxlength="2000" placeholder="Enter the reason statement"></textarea>
+                        <div class="editor-help">Four standard Assertion–Reason choices are added automatically in the printed paper.</div>
+                    </div>
+                    <div class="sequencing-editor" hidden>
+                        <label>Items to arrange · one item per line</label>
+                        <textarea class="sequence-input" rows="4" maxlength="5000" placeholder="Step / event / word 1&#10;Step / event / word 2&#10;Step / event / word 3"></textarea>
+                        <div class="editor-help">The items print in shuffled/reversed order so students can write the correct sequence.</div>
+                    </div>
+                    <div class="internal-choice-editor" hidden>
+                        <label>Alternative question (OR)</label>
+                        <textarea class="alternative-question-input" rows="3" maxlength="2000" placeholder="Enter the alternative question"></textarea>
+                    </div>
+                    <div class="workspace-editor" hidden>
+                        <strong class="workspace-editor-title"></strong>
+                        <p class="editor-help">A labelled student workspace will be added automatically in the printed question paper. You can also insert a specific image from the print preview's Insert tab.</p>
+                    </div>
                 </div>
 
                 <div class="qpe-field span-12 expected-answer-wrap" hidden>
@@ -936,7 +1082,7 @@
         const parsed=parseStoredOptions(data.options);
         const optionData=parsed && typeof parsed==='object' ? parsed : null;
 
-        if(type.value==='mcq'){
+        if(['mcq','multi_select','odd_one_out'].includes(type.value)){
             const opts=parseOptionList(data.options);
             (opts.length?opts:['','','','']).forEach(v=>makeOptionRow(optionList,v));
         }
@@ -948,14 +1094,27 @@
         if(type.value==='multiple_questions'){
             row.querySelector('.multiple-questions-input').value=parseGroupQuestions(data.options).join('\n');
         }
+        if(['case_study','comprehension','source_based'].includes(type.value)){
+            row.querySelector('.passage-input').value=String(optionData?.passage||'');
+        }
+        if(type.value==='assertion_reason'){
+            row.querySelector('.assertion-input').value=String(optionData?.assertion||'');
+            row.querySelector('.reason-input').value=String(optionData?.reason||'');
+        }
+        if(type.value==='sequencing'){
+            row.querySelector('.sequence-input').value=parseOptionLines(data.options).join('\n');
+        }
+        if(type.value==='internal_choice'){
+            row.querySelector('.alternative-question-input').value=String(optionData?.alternative_question||'');
+        }
 
-        if(['fill_blank','short_answer','long_answer'].includes(type.value)){
+        if(['fill_blank','short_answer','long_answer','normal'].includes(type.value)){
             row.querySelector('.expected-answer-wrap').hidden=false;
             row.querySelector('.expected-answer').value=parseAnswer(data.options);
         }
 
         type.addEventListener('change',()=>{
-            if(type.value==='mcq' && !optionList.children.length){
+            if(['mcq','multi_select','odd_one_out'].includes(type.value) && !optionList.children.length){
                 ['','','',''].forEach(v=>makeOptionRow(optionList,v));
             }
             if(type.value==='matching' && !pairList.children.length){
@@ -963,7 +1122,7 @@
             }
 
             row.querySelector('.expected-answer-wrap').hidden=
-                !['fill_blank','short_answer','long_answer'].includes(type.value);
+                !['normal','fill_blank','short_answer','long_answer'].includes(type.value);
             row.querySelector('.question-field label').textContent = type.value==='multiple_questions' ? 'Common instruction / heading · निर्देश *' : 'Question / Instruction · प्रश्न *';
 
             setEditorVisibility(row,type.value);
@@ -1009,7 +1168,7 @@
         });
 
         row.addEventListener('input',event=>{
-            if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap,.multiple-questions-editor')){
+            if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap,.multiple-questions-editor,.passage-editor,.assertion-reason-editor,.sequencing-editor,.internal-choice-editor')){
                 syncOptions(row);
             }
             if(event.target.matches('[name="marks[]"]')) updateCount();
@@ -1049,38 +1208,27 @@
         const type=$('bulkType').value;
         const wrap=$('bulkOptionWrap');
         const textarea=$('bulkOptions');
-
-        wrap.hidden=['normal','short_answer','long_answer','multiple_questions'].includes(type);
+        const hiddenTypes=['normal','short_answer','long_answer','multiple_questions','true_false','diagram_based','map_based','picture_based'];
+        wrap.hidden=hiddenTypes.includes(type);
         $('bulkGroupHeadingWrap').hidden=type!=='multiple_questions';
         $('bulkQuestionsLabel').textContent=type==='multiple_questions' ? 'Sub-questions (one per line · English / हिन्दी)' : 'Questions (one per line · English / हिन्दी)';
         $('bulkQuestions').placeholder=type==='multiple_questions' ? 'भारत के प्रधानमंत्री कौन हैं?\nभारत के राष्ट्रपति कौन हैं?\nबिहार की प्रथम महिला मुख्यमंत्री कौन थीं?\nबिहार के वर्तमान मुख्यमंत्री कौन हैं?' : 'Enter one question per line';
         $('bulkMarks').previousElementSibling.textContent=type==='multiple_questions' ? 'Group total marks' : 'Marks each';
-
         const config={
-            mcq:{
-                label:'MCQ options',
-                placeholder:'Option A\nOption B\nOption C\nOption D',
-                hint:'Same options will be applied to every generated question.'
-            },
-            matching:{
-                label:'Matching pairs',
-                placeholder:'Left item | Right item\nLeft item | Right item',
-                hint:'Enter one pair per line using the | separator.'
-            },
-            true_false:{
-                label:'True / False',
-                placeholder:'True and False are automatically added.',
-                hint:'True and False are fixed options.'
-            },
-            fill_blank:{
-                label:'Expected answer (optional)',
-                placeholder:'Enter expected answer',
-                hint:'Use ______ in the question text to indicate blank spaces.'
-            }
+            mcq:{label:'MCQ options',placeholder:'Option A\nOption B\nOption C\nOption D',hint:'One correct option is expected. Same choices apply to each generated question.'},
+            multi_select:{label:'Selectable options',placeholder:'Correct / incorrect option 1\nOption 2\nOption 3\nOption 4',hint:'Students can select more than one response. Same choices apply to each generated question.'},
+            odd_one_out:{label:'Items / options',placeholder:'Item 1\nItem 2\nItem 3\nItem 4',hint:'Students identify the item that does not belong.'},
+            matching:{label:'Matching pairs',placeholder:'Left item | Right item\nLeft item | Right item',hint:'Enter one pair per line using the | separator.'},
+            fill_blank:{label:'Expected answer (optional)',placeholder:'Enter expected answer',hint:'Use ______ in the question text to indicate blank spaces.'},
+            case_study:{label:'Case study passage',placeholder:'Paste the case study passage here',hint:'The same passage is attached to every bulk-generated question.'},
+            comprehension:{label:'Reading passage',placeholder:'Paste the comprehension passage here',hint:'The passage is printed before each question generated in this bulk action.'},
+            source_based:{label:'Source / data stimulus',placeholder:'Paste source text, data or context here',hint:'The source material is displayed before each generated question.'},
+            assertion_reason:{label:'Assertion and Reason',placeholder:'Assertion: Enter statement A\nReason: Enter statement R',hint:'Use the two labels shown. Four standard answer choices are added.'},
+            sequencing:{label:'Items to arrange',placeholder:'Step / event 1\nStep / event 2\nStep / event 3',hint:'One item per line; the print renderer reverses the entered order.'},
+            internal_choice:{label:'Alternative question (OR)',placeholder:'Enter the alternative question',hint:'The alternative question is printed after an OR divider.'}
         };
-
         const item=config[type];
-        $('bulkOptionLabel').textContent=item?.label||'Options';
+        $('bulkOptionLabel').textContent=item?.label||'Additional question data';
         textarea.placeholder=item?.placeholder||'';
         $('bulkOptionHint').textContent=item?.hint||'';
     }
@@ -1115,7 +1263,7 @@
             return;
         }
 
-        if(type==='mcq'){
+        if(['mcq','multi_select','odd_one_out'].includes(type)){
             const opts=raw.split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
             if(opts.length<2){
                 alert('Please enter at least two MCQ options.');
@@ -1137,6 +1285,23 @@
             options=JSON.stringify({options:['True','False']});
         }else if(type==='fill_blank'){
             options=JSON.stringify({answer:raw});
+        }else if(['case_study','comprehension','source_based'].includes(type)){
+            if(!raw){alert('Please enter the passage or source material.');return;}
+            options=JSON.stringify({passage:raw});
+        }else if(type==='assertion_reason'){
+            const assertionLine=raw.split(/\r?\n/).find(line=>/^assertion\s*:/i.test(line));
+            const reasonLine=raw.split(/\r?\n/).find(line=>/^reason\s*:/i.test(line));
+            const assertion=assertionLine?assertionLine.replace(/^assertion\s*:/i,'').trim():'';
+            const reason=reasonLine?reasonLine.replace(/^reason\s*:/i,'').trim():'';
+            if(!assertion||!reason){alert('Enter Assertion: ... and Reason: ... on separate lines.');return;}
+            options=JSON.stringify({assertion,reason});
+        }else if(type==='sequencing'){
+            const values=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            if(values.length<2){alert('Enter at least two sequence items.');return;}
+            options=JSON.stringify({options:values});
+        }else if(type==='internal_choice'){
+            if(!raw){alert('Enter the alternative OR question.');return;}
+            options=JSON.stringify({alternative_question:raw});
         }
 
         questions.forEach(question=>{
@@ -1230,9 +1395,8 @@
     // are assigned to the first rows, and every displayed row adds up to the total.
     function distributePreviewMarks(total,count){
         count=Math.max(0,Number(count)||0);total=Math.max(0,Number(total)||0);if(!count)return [];
-        const base=Math.floor(total/count),rem=Math.round((total-base*count)*100)/100;
-        const whole=Math.floor(rem+1e-8),fraction=rem-whole;
-        return Array.from({length:count},(_,i)=>Math.round((base+(i<whole?1:0)+(i===whole?fraction:0))*100)/100);
+        const units=Math.round(total*100),base=Math.floor(units/count),remainder=units-base*count;
+        return Array.from({length:count},(_,i)=>Math.round(base+(i<remainder?1:0))/100);
     }
     function formatPreviewMark(value){return Number.isInteger(value)?String(value):String(Number(value.toFixed(2))).replace(/0+$/,'').replace(/\.$/,'');}
 
@@ -1505,16 +1669,22 @@
 
     function toggleEditType(){
         const type=$('edit_type').value;
-
-        $('edit_mcq_editor').hidden=type!=='mcq';
+        const optionTypes=['mcq','multi_select','odd_one_out'];
+        const passageTypes=['case_study','comprehension','source_based'];
+        $('edit_mcq_editor').hidden=!optionTypes.includes(type);
         $('edit_matching_editor').hidden=type!=='matching';
         $('edit_true_false_editor').hidden=type!=='true_false';
         $('edit_fill_blank_editor').hidden=type!=='fill_blank';
-        $('edit_answer_editor').hidden=!['short_answer','long_answer','normal'].includes(type);
+        $('edit_answer_editor').hidden=!['normal','short_answer','long_answer'].includes(type);
         $('edit_multiple_questions_editor').hidden=type!=='multiple_questions';
-
-        $('edit_options_container').hidden=type==='normal' ||
-            type==='short_answer' || type==='long_answer';
+        $('edit_passage_editor').hidden=!passageTypes.includes(type);
+        $('edit_assertion_reason_editor').hidden=type!=='assertion_reason';
+        $('edit_sequencing_editor').hidden=type!=='sequencing';
+        $('edit_internal_choice_editor').hidden=type!=='internal_choice';
+        $('edit_workspace_editor').hidden=!['diagram_based','map_based','picture_based'].includes(type);
+        $('edit_workspace_title').textContent=type==='map_based'?'Map Work Space':(type==='picture_based'?'Image / Picture Question':'Diagram / Drawing Space');
+        const optionTypesWithEditor=[...optionTypes,'matching','true_false','fill_blank','multiple_questions',...passageTypes,'assertion_reason','sequencing','internal_choice','diagram_based','map_based','picture_based'];
+        $('edit_options_container').hidden=!optionTypesWithEditor.includes(type);
     }
 
     $('edit_type').addEventListener('change',toggleEditType);
@@ -1555,6 +1725,11 @@
                 $('edit_fill_answer').value=parseAnswer(q.options);
                 $('edit_expected_answer').value=parseAnswer(q.options);
                 $('edit_group_questions').value=parseGroupQuestions(q.options).join('\n');
+                $('edit_passage').value=String(parsed?.passage||'');
+                $('edit_assertion').value=String(parsed?.assertion||'');
+                $('edit_reason').value=String(parsed?.reason||'');
+                $('edit_sequence').value=parseOptionLines(q.options).join('\n');
+                $('edit_alternative_question').value=String(parsed?.alternative_question||'');
 
                 renderMatchRows(editMatchRows,parsePairList(q.options));
                 toggleEditType();
@@ -1593,7 +1768,7 @@
 
         let options='';
 
-        if(type==='mcq'){
+        if(['mcq','multi_select','odd_one_out'].includes(type)){
             const values=$('edit_options').value.split(/\r?\n|,/).map(x=>x.trim()).filter(Boolean);
 
             if(values.length<2){
@@ -1622,6 +1797,28 @@
                 return;
             }
             options=JSON.stringify({questions:children});
+        }
+
+        if(['case_study','comprehension','source_based'].includes(type)){
+            const passage=$('edit_passage').value.trim();
+            if(!passage){alert('Please enter the passage / source material.');return;}
+            options=JSON.stringify({passage});
+        }
+        if(type==='assertion_reason'){
+            const assertion=$('edit_assertion').value.trim();
+            const reason=$('edit_reason').value.trim();
+            if(!assertion||!reason){alert('Enter both Assertion (A) and Reason (R).');return;}
+            options=JSON.stringify({assertion,reason});
+        }
+        if(type==='sequencing'){
+            const values=$('edit_sequence').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            if(values.length<2){alert('Enter at least two sequence items.');return;}
+            options=JSON.stringify({options:values});
+        }
+        if(type==='internal_choice'){
+            const alternative=$('edit_alternative_question').value.trim();
+            if(!alternative){alert('Enter the alternative question.');return;}
+            options=JSON.stringify({alternative_question:alternative});
         }
 
         if(type==='true_false'){

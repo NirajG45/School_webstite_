@@ -188,8 +188,13 @@
 }
 
 
-.qp-multiple-question-list{margin:2px 0 3px;padding-left:20px;display:grid;gap:2px;font-size:9.2pt;line-height:1.22}.qp-multiple-question-list li{padding-left:2px;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
-.qp-print-stage.qp-two-up .qp-multiple-question-list{font-size:8.5pt;gap:1px}
+.qp-multiple-question-list{margin:3mm 0 4mm;padding-left:0;display:grid;gap:3mm;font-size:inherit;line-height:inherit}
+.qp-multiple-question-list li{padding:1mm 0;white-space:normal;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+.qp-multiple-question-item,.qp-subquestion-text{font-size:inherit!important;line-height:inherit!important}
+.qp-row-label{font-size:.98em!important;line-height:inherit!important}
+.qp-multiple-question-item .qp-row-mark{font-size:.9em!important;line-height:inherit!important}
+.qp-half-sheet .qp-multiple-question-list{font-size:inherit!important;line-height:inherit!important;gap:2.5mm!important}
+.qp-half-sheet .qp-multiple-question-item,.qp-half-sheet .qp-subquestion-text{font-size:inherit!important;line-height:inherit!important}
 </style>
 <style id="qp-final-parity-style">
 /* ============================================================
@@ -546,12 +551,6 @@
 
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
-<style id="qp-question-font-override">
-.qp-rendered-sheet[data-class-band] .qp-q-content .qp-force-font,
-.qp-rendered-sheet[data-class-band] .qp-q-content .qp-force-font *,
-.qp-half-sheet[data-class-band] .qp-q-content .qp-force-font,
-.qp-half-sheet[data-class-band] .qp-q-content .qp-force-font *{font-family:inherit!important;font-size:inherit!important}
-</style>
 <style id="qp-group-marks-pagination-fix">
 /* Group and matching marks: total marks are allocated to every child row. */
 .qp-question.qp-distributed-marks>.qp-q-content .qp-q-marks{display:none!important}
@@ -779,7 +778,7 @@
             <h1 class="qp-school">{{ school_name or 'RES. SHANTI NIKETAN SHISHU VIDYA MANDIR' }}</h1>
             <p class="qp-place">{{ school_address or 'NAVINAGAR (JAMUI)' }}</p>
             <div class="qp-header-accent" aria-hidden="true"></div>
-            <p class="qp-exam">{{ paper['title'] }}{% if paper['exam_year'] and (paper['exam_year']|string) not in (paper['title']|string) %} {{ paper['exam_year'] }}{% endif %}</p>
+            <p class="qp-exam">{{ paper_display_title|default(paper['title'] ~ ' ' ~ paper['exam_year']) }}</p>
         </header>
 
         <div class="qp-meta-row">
@@ -901,15 +900,14 @@
         const safeCount=Math.max(0,Number(count)||0);
         if(!safeCount) return [];
         const value=Math.max(0,Number(total)||0);
-        const base=Math.floor(value/safeCount);
-        const remainder=Math.max(0,Math.round((value-base*safeCount)*100)/100);
-        const wholeRemainder=Math.floor(remainder+1e-8);
-        const fractionalRemainder=remainder-wholeRemainder;
-        return Array.from({length:safeCount},(_,index)=>{
-            const extra=index<wholeRemainder?1:0;
-            const fractional=index===wholeRemainder?fractionalRemainder:0;
-            return Math.round((base+extra+fractional)*100)/100;
-        });
+        // Split in hundredths so even a small group total is shared fairly
+        // (for example, 2 marks across 4 children becomes 0.5 each).
+        const totalUnits=Math.round(value*100);
+        const baseUnits=Math.floor(totalUnits/safeCount);
+        const remainderUnits=totalUnits-(baseUnits*safeCount);
+        return Array.from({length:safeCount},(_,index)=>
+            Math.round((baseUnits+(index<remainderUnits?1:0)))/100
+        );
     }
 
     function formatGroupMark(value){
@@ -1363,6 +1361,13 @@
             editor.appendChild(wrapper);
         }
         applyInlineProperties(wrapper,properties);
+        // Replace older inline font declarations inside formatted/pasted question
+        // content too, otherwise a nested Arial span could keep its old typeface.
+        if(properties.fontFamily && QUESTION_PAPER_FONTS.includes(properties.fontFamily)){
+            wrapper.querySelectorAll('div,p,span,figure,li,ol,ul,strong,b,em,i,u').forEach(child=>{
+                child.style.setProperty('font-family','"'+properties.fontFamily.replace(/"/g,'')+'"','important');
+            });
+        }
         editor.dispatchEvent(new Event('input',{bubbles:true}));
         return true;
     }
@@ -1373,6 +1378,19 @@
     }
     if(editorFontFamily) editorFontFamily.addEventListener('mousedown',rememberSelection);
     if(editorFontSize) editorFontSize.addEventListener('mousedown',rememberSelection);
+    if(editorFontFamily){
+        editorFontFamily.addEventListener('change',()=>{
+            const family=editorFontFamily.value;
+            if(!family || !QUESTION_PAPER_FONTS.includes(family)) return;
+            const editors=[...source.querySelectorAll('.qp-q-content[data-question-id]')];
+            if(!editors.length){setStatus('No question text is available for font formatting.','error');return;}
+            editors.forEach(editor=>applyPropertiesToEditor(editor,{fontFamily:family}));
+            dirty=true;
+            saveButton.disabled=false;
+            setStatus('Font changed to '+family+' for all question text. School and exam header remain unchanged. Click Save preview edits to keep it.','success');
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        });
+    }
     const editorFontColor=document.getElementById('qp-editor-font-color');
     const editorHighlightColor=document.getElementById('qp-editor-highlight-color');
     const applyFontColorButton=document.getElementById('qp-apply-font-color');

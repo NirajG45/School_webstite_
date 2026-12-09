@@ -4702,7 +4702,32 @@ def _normalize_question_type(value):
         'multiple questions': 'multiple_questions',
         'multiple-questions': 'multiple_questions',
         'question_group': 'multiple_questions',
-        'grouped_questions': 'multiple_questions'
+        'grouped_questions': 'multiple_questions',
+        'multi select': 'multi_select',
+        'multiple-select': 'multi_select',
+        'multiple select': 'multi_select',
+        'select all that apply': 'multi_select',
+        'odd one out': 'odd_one_out',
+        'odd-one-out': 'odd_one_out',
+        'assertion and reason': 'assertion_reason',
+        'assertion-reason': 'assertion_reason',
+        'case study': 'case_study',
+        'case-study': 'case_study',
+        'passage based': 'comprehension',
+        'passage-based': 'comprehension',
+        'source based': 'source_based',
+        'source-based': 'source_based',
+        'arrange in order': 'sequencing',
+        'sequence': 'sequencing',
+        'internal choice': 'internal_choice',
+        'diagram based': 'diagram_based',
+        'diagram-based': 'diagram_based',
+        'map based': 'map_based',
+        'map-based': 'map_based',
+        'picture based': 'picture_based',
+        'picture-based': 'picture_based',
+        'image based': 'picture_based',
+        'image-based': 'picture_based'
     }
 
     value = aliases.get(value, value)
@@ -4715,7 +4740,18 @@ def _normalize_question_type(value):
         'fill_blank',
         'short_answer',
         'long_answer',
-        'multiple_questions'
+        'multiple_questions',
+        'multi_select',
+        'odd_one_out',
+        'assertion_reason',
+        'case_study',
+        'comprehension',
+        'source_based',
+        'sequencing',
+        'internal_choice',
+        'diagram_based',
+        'map_based',
+        'picture_based'
     }
 
     return value if value in allowed_types else 'normal'
@@ -4790,6 +4826,93 @@ def _validate_multiple_question_group(raw_options):
     serialized = json.dumps({'questions': cleaned}, ensure_ascii=False, separators=(',', ':'))
     if len(serialized) > 10000:
         raise ValueError('The combined sub-questions are too long.')
+    return serialized
+
+
+
+def _validate_question_type_options(question_type, raw_options):
+    """Validate structured data for every question type supported by print preview."""
+    question_type = _normalize_question_type(question_type)
+    if question_type in {'normal', 'short_answer', 'long_answer', 'true_false', 'diagram_based', 'map_based', 'picture_based'}:
+        return _serialize_question_options(raw_options, question_type)
+
+    if question_type == 'multiple_questions':
+        return _validate_multiple_question_group(raw_options)
+
+    payload = _decode_question_options(raw_options)
+    if not isinstance(payload, dict):
+        raise ValueError('Please complete the additional fields for this question type.')
+
+    if question_type in {'mcq', 'multi_select', 'odd_one_out'}:
+        options = payload.get('options', payload.get('items', []))
+        if not isinstance(options, list):
+            raise ValueError('Options must be entered as a list, one option per line.')
+        cleaned = [str(item or '').strip() for item in options if str(item or '').strip()]
+        if len(cleaned) < 2 or len(cleaned) > 30:
+            raise ValueError('Enter between 2 and 30 options.')
+        payload = {**payload, 'options': cleaned}
+
+    elif question_type == 'matching':
+        pairs = payload.get('pairs', payload.get('items', []))
+        if not isinstance(pairs, list) or not 2 <= len(pairs) <= 30:
+            raise ValueError('Enter between 2 and 30 matching pairs.')
+        cleaned_pairs = []
+        for pair in pairs:
+            if isinstance(pair, dict):
+                left = str(pair.get('left', '') or '').strip()
+                right = str(pair.get('right', '') or '').strip()
+            elif isinstance(pair, (list, tuple)) and len(pair) >= 2:
+                left, right = str(pair[0] or '').strip(), str(pair[1] or '').strip()
+            else:
+                left, right = '', ''
+            if not left or not right:
+                raise ValueError('Every matching pair needs both Column A and Column B items.')
+            cleaned_pairs.append({'left': left, 'right': right})
+        payload = {**payload, 'pairs': cleaned_pairs}
+
+    elif question_type in {'case_study', 'comprehension', 'source_based'}:
+        passage = str(payload.get('passage', '') or '').strip()
+        if not passage:
+            raise ValueError('Enter the passage, case study or source material.')
+        if len(passage) > 9000:
+            raise ValueError('Passage or source material must be 9000 characters or fewer.')
+        payload = {**payload, 'passage': passage}
+
+    elif question_type == 'assertion_reason':
+        assertion = str(payload.get('assertion', '') or '').strip()
+        reason = str(payload.get('reason', '') or '').strip()
+        if not assertion or not reason:
+            raise ValueError('Enter both Assertion (A) and Reason (R).')
+        choices = payload.get('options') or [
+            'Both A and R are true and R is the correct explanation of A.',
+            'Both A and R are true but R is not the correct explanation of A.',
+            'A is true but R is false.',
+            'A is false but R is true.'
+        ]
+        if not isinstance(choices, list) or len(choices) < 2:
+            raise ValueError('Assertion–Reason needs at least two answer choices.')
+        payload = {**payload, 'assertion': assertion, 'reason': reason, 'options': [str(x).strip() for x in choices if str(x).strip()]}
+
+    elif question_type == 'sequencing':
+        options = payload.get('options', payload.get('items', []))
+        if not isinstance(options, list):
+            raise ValueError('Enter sequence items, one item per line.')
+        cleaned = [str(item or '').strip() for item in options if str(item or '').strip()]
+        if len(cleaned) < 2 or len(cleaned) > 30:
+            raise ValueError('Sequencing needs between 2 and 30 items.')
+        payload = {**payload, 'options': cleaned}
+
+    elif question_type == 'internal_choice':
+        alternative = str(payload.get('alternative_question', '') or '').strip()
+        if not alternative:
+            raise ValueError('Enter the alternative question for the OR choice.')
+        if len(alternative) > 2000:
+            raise ValueError('Alternative question must be 2000 characters or fewer.')
+        payload = {**payload, 'alternative_question': alternative}
+
+    serialized = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+    if len(serialized) > 10000:
+        raise ValueError('Question type data is too long (maximum 10,000 characters).')
     return serialized
 
 def _split_question_lines(value):
@@ -4867,27 +4990,45 @@ def _prepare_print_question(question):
 
 
 
+def _question_paper_display_title(paper):
+    """Build the visible exam heading from current paper metadata, not a stale legacy title suffix."""
+    stored_title = str(paper['title'] or 'Examination').strip()
+    subject_name = str(paper['subject'] or '').strip()
+    class_name = str(paper['class_name'] or '').strip()
+    exam_name = stored_title
+
+    # Older papers stored a combined title such as "Annual Exam — GK (UKG)".
+    # Keep the examination-name prefix, then rebuild subject/class from current metadata.
+    if subject_name:
+        match = re.search(re.escape(subject_name), stored_title, flags=re.I)
+        if match:
+            exam_name = stored_title[:match.start()].rstrip(' —–-:')
+        else:
+            trailing_group = re.search(r'\s*\([^()]*\)\s*$', stored_title)
+            if trailing_group:
+                exam_name = stored_title[:trailing_group.start()].rstrip(' —–-:')
+
+    if not exam_name:
+        exam_name = 'Examination'
+
+    parts = [exam_name]
+    if subject_name:
+        parts.append(subject_name)
+    if class_name:
+        parts[-1] = parts[-1] + f' ({class_name})'
+
+    exam_year = str(paper['exam_year'] or '').strip()
+    heading = ' — '.join(part for part in parts if part)
+    if exam_year and exam_year.casefold() not in heading.casefold():
+        heading += f' {exam_year}'
+    return heading
+
+
 def _question_paper_pdf_filename(paper):
     """Build a stable, filesystem-safe title for the browser's Save as PDF dialog."""
-    exam_title = str(paper['title'] or 'Question Paper').strip()
-    exam_year = str(paper['exam_year'] or '').strip()
-    if exam_year and exam_year not in exam_title:
-        exam_title = f'{exam_title} {exam_year}'
+    exam_title = _question_paper_display_title(paper)
 
-    class_name = str(paper['class_name'] or '').strip()
-    if class_name and not class_name.lower().startswith('class '):
-        class_name = f'Class {class_name}'
-
-    subject_name = str(paper['subject'] or 'General').strip()
-    parts = [exam_title]
-
-    # Some examination titles already contain the subject (for example,
-    # "Annual Examination - GK/NETHIK SHIKSHA"). Keep it in the filename once.
-    if class_name and class_name.casefold() not in exam_title.casefold():
-        parts.append(class_name)
-    if subject_name and subject_name.casefold() not in exam_title.casefold():
-        parts.append(subject_name)
-    parts.append('Question Paper')
+    parts = [exam_title, 'Question Paper']
     safe_parts = []
     for part in parts:
         # These characters are invalid in Windows/macOS filenames and can
@@ -5514,7 +5655,18 @@ def edit_question_paper(paper_id):
             'fill_blank',
             'short_answer',
             'long_answer',
-            'multiple_questions'
+            'multiple_questions',
+            'multi_select',
+            'odd_one_out',
+            'assertion_reason',
+            'case_study',
+            'comprehension',
+            'source_based',
+            'sequencing',
+            'internal_choice',
+            'diagram_based',
+            'map_based',
+            'picture_based'
         }
 
         total_questions = len(question_texts)
@@ -5599,12 +5751,10 @@ def edit_question_paper(paper_id):
                 continue
 
             try:
-                options = _serialize_question_options(
-                    raw_options,
-                    question_type
+                options = _validate_question_type_options(
+                    question_type,
+                    raw_options
                 )
-                if question_type == 'multiple_questions':
-                    options = _validate_multiple_question_group(options)
             except ValueError as exc:
                 errors.append(
                     f'Question {index + 1}: {str(exc)}'
@@ -6123,12 +6273,14 @@ def print_question_paper(paper_id):
     )
     # Chrome / Edge use document.title as the default Save as PDF filename.
     # Keep it focused on the selected examination, class and subject.
+    paper_display_title = _question_paper_display_title(paper)
     pdf_suggested_filename = _question_paper_pdf_filename(paper)
     pdf_document_title = pdf_suggested_filename
 
     return render_template(
         'print_question_paper.html',
         paper=paper,
+        paper_display_title=paper_display_title,
         pdf_suggested_filename=pdf_suggested_filename,
         pdf_document_title=pdf_document_title,
         watermark_settings=watermark_settings,
@@ -7857,12 +8009,10 @@ def api_update_question(q_id):
         }), 400
 
     try:
-        options = _serialize_question_options(
-            data.get('options'),
-            question_type
+        options = _validate_question_type_options(
+            question_type,
+            data.get('options')
         )
-        if question_type == 'multiple_questions':
-            options = _validate_multiple_question_group(options)
 
         db.execute("""
             UPDATE exam_questions
@@ -8036,7 +8186,7 @@ class _QuestionPrintHTMLSanitizer(HTMLParser):
         if tag == 'ol' and attrs.get('type') in {'1', 'A', 'a', 'I', 'i'}:
             safe_attrs.append(('type', attrs['type']))
         style_value = str(attrs.get('style', '') or '')
-        if tag in {'span', 'p', 'div'} and style_value:
+        if tag in {'span', 'p', 'div', 'figure', 'li', 'ol', 'ul', 'strong', 'b', 'em', 'i', 'u'} and style_value:
             safe_style_parts = []
             family_match = re.search(r'(?:^|;)\s*font-family\s*:\s*[\"\']?([^;\"\']+)', style_value, re.I)
             if family_match:

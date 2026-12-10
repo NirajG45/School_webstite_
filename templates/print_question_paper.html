@@ -410,7 +410,7 @@
 
 .qp-half-sheet[data-class-band="primary-upper"]{font-size:9.5pt!important}
 .qp-half-sheet[data-class-band="primary-upper"] .qp-q-text,
-.qp-half-sheet[data-class-band="primary-upper"] .qp-q-num{font-size:9.5pt!important}
+.qp-half-sheet[data-class-band="primary-upper"] .qp-q-num{font-size:9.5pt!important;line-height:1.25!important}
 .qp-half-sheet[data-class-band="primary-upper"] .qp-match-list li{padding:.7mm 0!important;min-height:4.5mm!important}
 
 @media print{
@@ -569,13 +569,17 @@
    add a second marker or wrap the number/punctuation onto another line. */
 .qp-match-list,.qp-multiple-question-list{list-style:none!important;list-style-type:none!important;padding:0!important;margin-left:0!important;counter-reset:none!important}
 .qp-match-list li::marker,.qp-multiple-question-list li::marker{content:""!important;font-size:0!important}
-.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr) 5mm!important;align-items:start!important;justify-content:stretch!important;column-gap:1mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
+.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;justify-content:stretch!important;column-gap:1.5mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
+.qp-match-row .qp-row-mark{display:none!important}
 .qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;justify-content:stretch!important;column-gap:2mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
 .qp-multiple-question-item{display:grid!important;grid-template-columns:max-content minmax(0,1fr) 5mm!important;align-items:start!important;justify-content:stretch!important;column-gap:1mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
 .qp-row-label{display:block!important;min-width:max-content!important;width:auto!important;margin:0!important;padding:0 1mm 0 0!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;text-align:right;font-variant-numeric:tabular-nums;line-height:inherit}
 .qp-subquestion-text,.qp-match-item-text{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
 .qp-match-row .qp-row-mark,.qp-multiple-question-item .qp-row-mark{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
-.qp-match-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm 3mm!important}
+.qp-match-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm 7mm!important}
+.qp-match-column{min-width:0!important}
+.qp-match-list{list-style:none!important;list-style-type:none!important;padding:0!important;margin:0!important;counter-reset:none!important}
+.qp-match-list li::marker{content:""!important;font-size:0!important}
 .qp-match-column{min-width:0!important;width:100%!important}
 .qp-match-list{font-size:inherit;line-height:inherit}
 @media print{
@@ -584,6 +588,32 @@
   .qp-page-column{overflow:visible!important}
   .qp-section-fragment{overflow:visible!important}
   .qp-page-footer{flex:none!important}
+}
+</style>
+<style id="qp-question-typography-cleanup">
+/* Consistent question typography: reset pasted block spacing while preserving
+   intentional inline font sizes, font colors, emphasis and highlights. */
+.qp-q-content{min-width:0;max-width:100%;font-size:inherit;line-height:1.34;overflow-wrap:anywhere;word-break:normal}
+.qp-q-content p{margin:0 0 .38em!important;padding:0!important;line-height:inherit}
+.qp-q-content p:last-child{margin-bottom:0!important}
+.qp-q-content > div{max-width:100%;margin-block:0;line-height:inherit}
+.qp-q-content li{line-height:inherit}
+.qp-q-content img,.qp-q-content table,.qp-q-content video{max-width:100%}
+.qp-q-top{align-items:flex-start}
+.qp-q-text,.qp-extra-block,.qp-stimulus,.qp-assertion{line-height:1.34}
+.qp-match-columns{align-items:start;gap:1mm 7mm!important}
+.qp-match-column{display:flex;flex-direction:column;min-width:0}
+.qp-match-list{display:flex;flex-direction:column;gap:2.2mm!important;line-height:1.34!important;list-style:none!important;padding:0!important;margin:0!important}
+.qp-match-list li{min-height:0!important;padding:0!important;line-height:inherit!important}
+.qp-match-row,.qp-match-option{justify-content:start!important;align-items:flex-start!important}
+.qp-match-row{grid-template-columns:max-content minmax(0,1fr)!important;column-gap:1.5mm!important}
+.qp-match-row .qp-row-mark{display:none!important}
+.qp-match-item-text,.qp-row-label{line-height:inherit!important}
+.qp-section-heading{line-height:1.25}
+.qp-question{break-inside:avoid;page-break-inside:avoid}
+@media print{
+ .qp-q-content p{margin-bottom:.38em!important}
+ .qp-match-list{gap:2.2mm!important}
 }
 </style>
 <script id="qp-document-title">
@@ -1116,6 +1146,14 @@
             });
         }
     });
+    // The pair total remains represented by the question/section marks. Never
+    // place individual mark numerals in the narrow gutter between match columns.
+    document.querySelectorAll('.qp-match-columns .qp-row-mark').forEach(mark=>mark.remove());
+    document.querySelectorAll('.qp-match-list').forEach(list=>{
+        list.style.listStyle='none';
+        list.style.paddingLeft='0';
+        list.style.marginLeft='0';
+    });
 })();
 </script>
 
@@ -1456,6 +1494,15 @@
             const command = button.dataset.command;
             if(!activeEditor){ setStatus('First click inside question text, then use the editing tools.', 'error'); return; }
             activeEditor.focus();
+            // Toolbar buttons must restore the text range after focus leaves the editor.
+            // Without this, bold/italic/alignment/cut/undo can affect the caret or nothing.
+            if(savedRange && activeEditor.contains(savedRange.commonAncestorContainer)){
+                const selection=window.getSelection();
+                if(selection){
+                    selection.removeAllRanges();
+                    selection.addRange(savedRange);
+                }
+            }
             const commands = {
                 bold:'bold',italic:'italic',underline:'underline',
                 subscript:'subscript',superscript:'superscript',removeFormat:'removeFormat',
@@ -1463,9 +1510,10 @@
                 cut:'cut',copy:'copy',undo:'undo',redo:'redo'
             };
             if(!commands[command]) return;
-            document.execCommand(commands[command], false, null);
-            if(command !== 'copy'){
+            const ok=document.execCommand(commands[command], false, null);
+            if(command !== 'copy' && ok !== false){
                 activeEditor.dispatchEvent(new Event('input',{bubbles:true}));
+                rememberSelection();
                 markDirty();
             }
         });

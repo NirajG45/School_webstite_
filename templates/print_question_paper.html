@@ -549,6 +549,15 @@
 @media print{.qp-ribbon,.qp-toolbar{display:none!important}}
 </style>
 
+<style id="qp-qpe-feature-upgrades">
+.qp-marking-guidance{display:none!important;margin:2mm 0 1mm;padding:1.5mm 2mm;border-left:1mm solid #d97706;background:#fffbeb;color:#78350f;font-size:.82em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
+body.qp-show-guidance .qp-marking-guidance{display:block!important}
+.qp-guidance-toggle{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #fcd34d;border-radius:8px;background:#fffbeb;color:#78350f;font-size:11px;font-weight:700}
+.qp-guidance-toggle input{accent-color:#b45309}
+.qp-match-row{grid-template-columns:max-content minmax(0,1fr) max-content!important}
+.qp-match-row .qp-row-mark{display:inline-flex!important;min-width:6mm!important;justify-self:end!important;text-align:right!important}
+.qp-q-num.qp-marker-bullet,.qp-q-num.qp-marker-circle,.qp-q-num.qp-marker-square{color:#2563eb}
+</style>
 <style id="qp-dynamic-page-style">@page{size:A4 portrait;margin:0}</style>
 
 <style id="qp-group-marks-pagination-fix">
@@ -615,6 +624,15 @@
  .qp-q-content p{margin-bottom:.38em!important}
  .qp-match-list{gap:2.2mm!important}
 }
+</style>
+<style id="qp-qpe-final-render-overrides">
+/* Later legacy pagination rules used to hide matching marks again. Keep the
+   split mark at the far edge of Column A, not in the gutter between columns. */
+.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;column-gap:1.5mm!important;align-items:start!important}
+.qp-match-row .qp-row-mark{display:block!important;min-width:6mm!important;width:auto!important;margin:0 0 0 2mm!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
+.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important}
+.qp-marking-guidance{display:none!important}
+body.qp-show-guidance .qp-marking-guidance{display:block!important}
 </style>
 <script id="qp-document-title">
 (function(){
@@ -689,6 +707,7 @@
         </div>
         
         
+        <label class="qp-guidance-toggle" title="Teacher-only notes are hidden from student copies by default"><input type="checkbox" id="qp-show-marking-guidance"> Teacher copy: include marking guidance</label>
         <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
         <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
         <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
@@ -842,7 +861,7 @@
                         {% endif %}
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
-                            <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}">
+                            <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}" data-question-options="{{ (q['options'] or '')|e }}" data-global-number="{{ numbering.value }}" data-section-index="{{ loop.index }}">
                                 <div class="qp-q-num">{{ numbering.value }}.</div>
                                 <div class="qp-q-content" data-question-id="{{ q['id'] }}"{% if q['print_html'] %} data-print-saved="1"{% endif %}>
                                     {% if q['print_html'] %}
@@ -892,6 +911,57 @@
         }
     }
 
+    function stripQuestionPrefixes(value){
+        let text=String(value??'').replace(/\r\n?/g,'\n');
+        return text.split('\n').map(line=>{
+            let item=line.trim(),changed=true,guard=0;
+            const patterns=[
+                /^(?:question|ques|q)\s*#?\s*\d{1,3}\s*[.):\-–—]\s*/i,
+                /^\(?\s*\d{1,3}\s*\)?\s*[.):\-–—]\s*/,
+                /^\[\s*\d{1,3}\s*\]\s*[.):\-–—]?\s*/,
+                /^\(\s*[a-zA-Zक-ह]\s*\)\s*/,
+                /^[a-zA-Zक-ह]\s*[.)]\s*/,
+                /^\(\s*(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)\s*/i,
+                /^(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*[.)]\s*/i
+            ];
+            while(changed&&guard++<8){changed=false;for(const pattern of patterns){if(pattern.test(item)){item=item.replace(pattern,'').trimStart();changed=true;break;}}}
+            return item.replace(/[\t\u00a0 ]+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim();
+        }).filter(Boolean).join('\n').trim();
+    }
+    function stripBracketNotes(value){
+        let text=String(value??''),previous='';
+        for(let i=0;i<8&&text!==previous;i++){previous=text;text=text.replace(/\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]/g,' ');}
+        return text;
+    }
+    function cleanPrintQuestion(value,type){
+        const source=['true_false','matching','fill_blank'].includes(type)?stripBracketNotes(value):value;
+        return stripQuestionPrefixes(source);
+    }
+    function toRomanNumber(value){
+        let n=Math.max(1,Math.min(3999,Number(value)||1));
+        const pairs=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+        let out='';for(const [v,s] of pairs){while(n>=v){out+=s;n-=v;}}return out;
+    }
+    function applyQuestionMarker(question){
+        const node=question.querySelector('.qp-q-num');if(!node)return;
+        const options=parseData(question.dataset.questionOptions||'');
+        const cfg=options._qpe_display;if(!cfg||!cfg.marker_style)return;
+        const style=cfg.marker_style;
+        const number=Math.max(1,Number(cfg.start_number)||1)+Math.max(0,(Number(question.dataset.sectionIndex)||1)-1);
+        node.classList.remove('qp-marker-bullet','qp-marker-circle','qp-marker-square');
+        let value=number+'.';
+        if(style==='upper-alpha'||style==='lower-alpha'){
+            value=alphabeticLabel(number-1,style==='upper-alpha');
+        }else if(style==='upper-roman'||style==='lower-roman'){
+            value=toRomanNumber(number);if(style==='lower-roman')value=value.toLowerCase();value+='.';
+        }else if(style==='blue-dot'){value='●';node.classList.add('qp-marker-bullet');}
+        else if(style==='blue-circle'){value='○';node.classList.add('qp-marker-circle');}
+        else if(style==='blue-square'){value='■';node.classList.add('qp-marker-square');}
+        else if(style==='dash'){value='—';}
+        else if(style==='none'){value='';}
+        node.textContent=value;
+    }
+
     function legacyOptions(data){
         if(Array.isArray(data)) return data.map(String);
         if(Array.isArray(data.options)) return data.options.map(item=>String(item));
@@ -903,15 +973,15 @@
         if(Array.isArray(source)){
             return source.map(pair=>{
                 if(pair&&typeof pair==='object'){
-                    return {left:String(pair.left??pair.column_a??''),right:String(pair.right??pair.column_b??'')};
+                    return {left:cleanPrintQuestion(pair.left??pair.column_a??'', 'matching'),right:cleanPrintQuestion(pair.right??pair.column_b??'', 'matching')};
                 }
                 const parts=String(pair).split('|');
-                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+                return {left:cleanPrintQuestion(parts.shift()||'', 'matching'),right:cleanPrintQuestion(parts.join('|'), 'matching')};
             }).filter(pair=>pair.left||pair.right);
         }
         return String(data.legacy_text||'').split(/\r?\n/).map(line=>{
             const parts=line.split('|');
-            return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+            return {left:cleanPrintQuestion(parts.shift()||'', 'matching'),right:cleanPrintQuestion(parts.join('|'), 'matching')};
         }).filter(pair=>pair.left||pair.right);
     }
 
@@ -1010,7 +1080,7 @@
                     const line=add(leftList,'li','qp-match-row');
                     line.dataset.rowIndex=String(index);
                     add(line,'span','qp-row-label',String(index+1)+'.');
-                    add(line,'span','qp-match-item-text',pair.left);
+                    add(line,'span','qp-match-item-text',cleanPrintQuestion(pair.left,'matching'));
                     add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
                 });
 
@@ -1022,13 +1092,13 @@
                     const line=add(rightList,'li','qp-match-option');
                     line.dataset.rowIndex=String(index);
                     add(line,'span','qp-row-label',alphabeticLabel(index,true));
-                    add(line,'span','qp-match-item-text',item);
+                    add(line,'span','qp-match-item-text',cleanPrintQuestion(item,'matching'));
                 });
             }
         }
 
         if(type==='multiple_questions'){
-            const items=Array.isArray(data.questions) ? data.questions.map(item=>String(item??'').trim()).filter(Boolean) : [];
+            const items=Array.isArray(data.questions) ? data.questions.map(item=>cleanPrintQuestion(item,'multiple_questions')).filter(Boolean) : [];
             if(items.length){
                 const question=node.closest('.qp-question');
                 const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
@@ -1101,10 +1171,49 @@
         }
     }
 
+    // Normalize raw question text and apply the marker saved by the editor.
+    // Rich print_html is intentionally left untouched to preserve rich formatting.
+    document.querySelectorAll('.qp-question').forEach(question=>{
+        applyQuestionMarker(question);
+        const type=question.dataset.questionType||'normal';
+        if(!question.querySelector('.qp-q-content[data-print-saved=\"1\"]')){
+            const textNode=question.querySelector('.qp-q-text');
+            if(textNode) textNode.textContent=cleanPrintQuestion(textNode.textContent,type);
+        }
+    });
+
     document.querySelectorAll('.qp-question-extra').forEach(node=>{
         if(node.closest('.qp-q-content[data-print-saved=\"1\"]')) return;
         renderQuestionExtra(node);
     });
+
+    // Expected answers/marking guidance are teacher-only by default. They are
+    // sourced from each question's structured options and travel with pagination.
+    function renderQuestionMarkingGuidance(question){
+        const content=question.querySelector('.qp-q-content');
+        if(!content || content.querySelector('.qp-marking-guidance')) return;
+        const data=parseData(question.dataset.questionOptions||'');
+        const note=String(data.marking_guidance??data.expected_answer??data.answer??'').trim();
+        if(!note) return;
+        const block=document.createElement('div');
+        block.className='qp-marking-guidance';
+        block.setAttribute('contenteditable','false');
+        const label=document.createElement('strong');
+        label.textContent='Expected answer / marking guidance: ';
+        const text=document.createElement('span');
+        text.textContent=note;
+        block.append(label,text);
+        content.appendChild(block);
+    }
+    document.querySelectorAll('.qp-question').forEach(renderQuestionMarkingGuidance);
+
+    const guidanceToggle=document.getElementById('qp-show-marking-guidance');
+    if(guidanceToggle){
+        guidanceToggle.addEventListener('change',()=>{
+            document.body.classList.toggle('qp-show-guidance',guidanceToggle.checked);
+            if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
+        });
+    }
 
     // Older rich-preview HTML may already be saved. Add missing per-row marks
     // once so previously saved questions also receive the corrected display.
@@ -1127,28 +1236,33 @@
         }else{
             const lists=question.querySelectorAll('.qp-match-list');
             if(lists.length<2 || !lists[0].children.length) return;
-            if([...lists[0].children].some(item=>item.querySelector('.qp-row-mark'))) return;
-            const values=distributeGroupMarks(marks,lists[0].children.length);
-            markGroupQuestion(question,marks);
-            [...lists[0].children].forEach((item,index)=>{
+            const leftRows=[...lists[0].children];
+            const values=distributeGroupMarks(marks,leftRows.length);
+            const hasAnyMarks=leftRows.some(item=>item.querySelector('.qp-row-mark'));
+            if(!hasAnyMarks) markGroupQuestion(question,marks);
+            leftRows.forEach((item,index)=>{
+                const oldLabel=item.querySelector('.qp-row-label');
+                const oldText=item.querySelector('.qp-match-item-text');
+                const oldMark=item.querySelector('.qp-row-mark');
+                const rawText=oldText?.textContent ?? [...item.childNodes].filter(child=>child!==oldLabel && child!==oldMark).map(child=>child.textContent||'').join(' ');
                 const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=String(index+1)+'.';
-                const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=item.textContent;
-                const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=formatGroupMark(values[index]);
+                const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=cleanPrintQuestion(rawText,'matching');
+                const mark=oldMark||document.createElement('span'); mark.className='qp-row-mark';
+                if(!oldMark) mark.textContent=formatGroupMark(values[index]);
                 item.textContent=''; item.append(label,text,mark); item.classList.add('qp-match-row'); item.dataset.rowIndex=String(index);
             });
             [...lists[1].children].forEach((item,index)=>{
-                if(!item.querySelector('.qp-row-label')){
-                    const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,true);
-                    const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=item.textContent;
-                    item.textContent=''; item.append(label,text);
-                }
-                item.classList.add('qp-match-option'); item.dataset.rowIndex=String(index);
+                const oldLabel=item.querySelector('.qp-row-label');
+                const oldText=item.querySelector('.qp-match-item-text');
+                const rawText=oldText?.textContent ?? [...item.childNodes].filter(child=>child!==oldLabel).map(child=>child.textContent||'').join(' ');
+                const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,true);
+                const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=cleanPrintQuestion(rawText,'matching');
+                item.textContent=''; item.append(label,text); item.classList.add('qp-match-option'); item.dataset.rowIndex=String(index);
             });
         }
     });
-    // The pair total remains represented by the question/section marks. Never
-    // place individual mark numerals in the narrow gutter between match columns.
-    document.querySelectorAll('.qp-match-columns .qp-row-mark').forEach(mark=>mark.remove());
+    // Per-pair marks remain aligned at the far right of Column A. They are not
+    // inserted between columns and are never removed by post-render cleanup.
     document.querySelectorAll('.qp-match-list').forEach(list=>{
         list.style.listStyle='none';
         list.style.paddingLeft='0';

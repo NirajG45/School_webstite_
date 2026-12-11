@@ -197,6 +197,26 @@
 .qpe-mark-distribution.qpe-mark-warning{border-color:#fcd34d;background:#fffbeb;color:#92400e}
 .saved-multiple-preview li{display:flex;align-items:flex-start;gap:8px;justify-content:space-between;padding:3px 0}
 .saved-multiple-preview .qpe-saved-row-mark{white-space:nowrap;font-weight:850;color:#334155}
+.qpe-section-number-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 7px;background:#fff;border:1px solid #dbeafe;border-radius:8px}
+.qpe-section-number-tools select,.qpe-section-number-tools input{height:31px;border:1px solid #cbd5e1;border-radius:7px;padding:4px 7px;font:11px system-ui,sans-serif;color:#172033;background:#fff}
+.qpe-section-number-tools input{width:62px;text-align:center}
+.qpe-section-number-tools .qpe-btn{padding:6px 8px;font-size:10px}
+.saved-question-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.qpe-row .question-field .qpe-subhint{padding:7px 9px;margin-top:7px;border-left:3px solid #2563eb;background:#eff6ff;border-radius:5px;color:#1e40af}
+.qpe-section-number-tools:focus-within{border-color:#93c5fd;box-shadow:0 0 0 3px #2457d610}
+.qpe-modal-grid .full .qpe-subhint{line-height:1.55}
+.saved-q-text .q-num{display:inline-block;min-width:22px}
+.saved-q-text .q-num.marker-bullet{color:#2563eb;font-size:17px}
+.saved-q-text .q-num.marker-square{color:#2563eb;font-size:15px}
+.saved-q-text .q-num.marker-circle{color:#2563eb;font-size:16px}
+.saved-question-options{display:none!important}
+.saved-marking-guidance{margin-top:8px;border-left:3px solid #d97706;background:#fffbeb;color:#78350f;padding:8px 10px;border-radius:7px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qpe-empty-inline{padding:24px 12px;border:1px dashed #cbd5e1;background:#f8fafc;border-radius:12px}
+.pair-item{grid-template-columns:27px minmax(0,1fr) 22px 27px minmax(0,1fr) 36px}
+.pair-right-index{font-size:11px;font-weight:900;color:#64748b;text-align:center}
+.match-builder{grid-template-columns:27px minmax(0,1fr) 27px minmax(0,1fr) auto}
+.match-index{font-size:11px;font-weight:900;color:#64748b;text-align:center}
+@media(max-width:620px){.qpe-section-number-tools{width:100%}.qpe-section-number-tools select{flex:1;min-width:125px}.qpe-section-number-tools input{width:55px}.pair-item{grid-template-columns:20px minmax(0,1fr) 16px 20px minmax(0,1fr) 30px;gap:4px}.match-builder{grid-template-columns:20px minmax(0,1fr) 20px minmax(0,1fr) 30px;gap:4px}}
 .match-preview td:last-child{text-align:center;font-weight:850;white-space:nowrap}
 </style>
 <div class="qpe-wrapper">
@@ -266,7 +286,7 @@
                 <div class="qpe-note">
                     <strong>Question Builder Instructions:</strong>
                     Question type select karne par dedicated editor open hoga.
-                    Question ko full-width writing area mein likhein. English aur हिन्दी dono supported hain. Section optional hai; answer lines default 0 hain.
+                    Question ko full-width writing area mein likhein. English aur हिन्दी dono supported hain. Starting question numbers, extra blank lines and unwanted spaces are automatically cleaned. Section optional hai; answer lines default 0 hain.
                     MCQ, Matching aur True/False ke options structured format mein save honge.
                 </div>
 
@@ -356,7 +376,13 @@
                     </div>
                 </div>
 
-                <div id="questionRows"></div>
+                <div id="questionRows">
+                    <div class="qpe-empty qpe-empty-inline" id="questionRowsEmpty">
+                        <i class="fa-solid fa-circle-plus fa-2x"></i>
+                        <h3>No new question cards yet</h3>
+                        <p>Use Smart Bulk Add or click “Add question” to create a card. No blank question is added automatically.</p>
+                    </div>
+                </div>
 
                 <div class="qpe-sticky">
                     <div class="qpe-stats">
@@ -403,29 +429,55 @@
                 {% set numbering = namespace(value=0) %}
                 {% for section, qs in grouped_questions.items() %}
                     <div class="section-group" data-section-name="{{ section|e }}">
-                        {% if section and section|string|lower not in ['general','none',''] %}
-                            <div class="section-heading-row">
+                        <div class="section-heading-row">
+                            {% if section and section|string|lower not in ['general','none',''] %}
                                 <h4 class="section-heading" tabindex="0" role="button" data-section-action="rename" title="Click to edit this section name">{{ section }}</h4>
-                                <div class="section-management-actions">
+                            {% else %}
+                                <h4 class="section-heading">General Questions</h4>
+                            {% endif %}
+                            <div class="section-management-actions">
+                                <div class="qpe-section-number-tools" aria-label="Section question numbering settings">
+                                    <select class="section-number-style" aria-label="Question marker style">
+                                        <option value="number">1, 2, 3…</option>
+                                        <option value="upper-alpha">A, B, C…</option>
+                                        <option value="lower-alpha">a, b, c…</option>
+                                        <option value="upper-roman">I, II, III…</option>
+                                        <option value="lower-roman">i, ii, iii…</option>
+                                        <option value="blue-dot">Blue dot</option>
+                                        <option value="blue-circle">Blue circle</option>
+                                        <option value="blue-square">Blue square</option>
+                                        <option value="dash">Dash</option>
+                                        <option value="none">No marker</option>
+                                    </select>
+                                    <label style="font-size:10px;font-weight:700;color:#64748b">Start <input class="section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting question number"></label>
+                                    <button type="button" class="qpe-btn qpe-primary" data-numbering-apply><i class="fa-solid fa-list-ol"></i> Apply to section</button>
+                                </div>
+                                {% if section and section|string|lower not in ['general','none',''] %}
                                     <button type="button" class="qpe-btn qpe-outline" data-section-action="rename" title="Rename section">
                                         <i class="fa-solid fa-pen-to-square"></i> Rename
                                     </button>
                                     <button type="button" class="qpe-btn section-remove" data-section-action="remove" title="Remove section label; questions will be kept">
                                         <i class="fa-solid fa-folder-minus"></i> Remove section
                                     </button>
-                                </div>
+                                {% endif %}
                             </div>
-                        {% endif %}
+                        </div>
 
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
-                            <article class="saved-q-card" id="saved-q-{{ q['id'] }}">
+                            <article class="saved-q-card" id="saved-q-{{ q['id'] }}"
+                                     data-question-id="{{ q['id'] }}"
+                                     data-question-type="{{ q['question_type'] or 'normal' }}"
+                                     data-question-text="{{ q['question_text']|e }}"
+                                     data-options="{{ (q['options'] or '')|e }}"
+                                     data-marks="{{ q['marks'] }}"
+                                     data-lines="{{ q['lines'] }}">
                                 <input type="checkbox" class="saved-q-checkbox" value="{{ q['id'] }}" aria-label="Select question">
 
                                 <div class="saved-q-content">
                                     <div class="saved-q-top">
                                         <div class="saved-q-text">
-                                            <span class="q-num">{{ numbering.value }}.</span>{{ q['question_text'] }}
+                                            <span class="q-num">{{ numbering.value }}.</span><span class="saved-question-body">{{ q['question_text'] }}</span>
                                         </div>
                                         <span class="saved-q-marks">{{ q['marks'] }} marks</span>
                                     </div>
@@ -453,6 +505,8 @@
                                         <ol class="saved-multiple-preview" type="a"></ol>
                                     {% endif %}
 
+                                    <div class="saved-question-options" data-options="{{ (q['options'] or '')|e }}"></div>
+                                    <div class="answer-preview saved-marking-guidance" hidden></div>
                                     <div class="qpe-meta">
                                         <span class="qpe-tag">{{ q['question_type'] or 'normal' }}</span>
                                         <span class="qpe-tag">{{ q['lines'] }} answer lines</span>
@@ -568,9 +622,10 @@
                         <textarea id="edit_fill_answer" rows="2" placeholder="Enter expected answer, if needed"></textarea>
                     </div>
 
-                    <div class="type-editor" id="edit_answer_editor" hidden>
+                    <div class="type-editor" id="edit_answer_editor">
                         <label>Expected answer / marking guidance (optional)</label>
                         <textarea id="edit_expected_answer" rows="3" placeholder="Enter answer or marking guidance"></textarea>
+                        <div class="qpe-subhint">This note is saved separately and can be included in a teacher print copy.</div>
                     </div>
 
                     <div class="type-editor" id="edit_multiple_questions_editor" hidden>
@@ -710,7 +765,7 @@
                     };
                 }
                 const parts=String(pair).split('|');
-                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+                return {left:cleanQuestionText(parts.shift()||'', 'matching'),right:cleanQuestionText(parts.join('|'), 'matching')};
             }).filter(p=>p.left||p.right);
         }
 
@@ -720,7 +775,7 @@
 
         return String(parsed||'').split(/\r?\n|,/).map(line=>{
             const parts=line.split('|');
-            return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+            return {left:cleanQuestionText(parts.shift()||'', 'matching'),right:cleanQuestionText(parts.join('|'), 'matching')};
         }).filter(p=>p.left||p.right);
     }
 
@@ -730,6 +785,88 @@
             return String(parsed.answer ?? parsed.expected_answer ?? parsed.text ?? '');
         }
         return '';
+    }
+
+    function parseMarkingGuidance(value){
+        const parsed=parseStoredOptions(value);
+        if(parsed && typeof parsed==='object' && !Array.isArray(parsed)){
+            return String(parsed.marking_guidance ?? parsed.expected_answer ?? parsed.answer ?? '');
+        }
+        return '';
+    }
+
+    function stripLeadingQuestionLabel(line){
+        let value=String(line??'').trim();
+        const patterns=[
+            /^(?:question|ques|q)\s*#?\s*\d{1,3}\s*[.):\-–—]\s*/i,
+            /^\(?\s*\d{1,3}\s*\)?\s*[.):\-–—]\s*/,
+            /^\[\s*\d{1,3}\s*\]\s*[.):\-–—]?\s*/,
+            /^\(\s*[a-zA-Zक-ह]\s*\)\s*/,
+            /^[a-zA-Zक-ह]\s*[.)]\s*/,
+            /^\(\s*(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)\s*/i,
+            /^(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*[.)]\s*/i
+        ];
+        let changed=true, guard=0;
+        while(changed && guard++<8){
+            changed=false;
+            for(const pattern of patterns){
+                if(pattern.test(value)){
+                    value=value.replace(pattern,'').trimStart();
+                    changed=true;
+                    break;
+                }
+            }
+        }
+        return value;
+    }
+
+    function removeBracketAnnotations(value){
+        let text=String(value??'');
+        let previous='';
+        for(let i=0;i<8 && text!==previous;i++){
+            previous=text;
+            text=text.replace(/\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]/g,' ');
+        }
+        return text;
+    }
+
+    function cleanQuestionText(value,type='normal'){
+        let text=String(value??'').replace(/\r\n?/g,'\n');
+        if(['true_false','matching','fill_blank'].includes(type)) text=removeBracketAnnotations(text);
+        return text.split('\n')
+            .map(line=>stripLeadingQuestionLabel(line).replace(/[\t\u00a0 ]+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim())
+            .filter(Boolean)
+            .join('\n')
+            .trim();
+    }
+
+    function alphaLabel(index){
+        let n=Math.max(1,Number(index)||1),out='';
+        while(n>0){n--;out=String.fromCharCode(65+(n%26))+out;n=Math.floor(n/26);}
+        return out+'.';
+    }
+
+    function toRoman(number){
+        let n=Math.max(1,Math.min(3999,Number(number)||1));
+        const pairs=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+        let out='';for(const [value,symbol] of pairs){while(n>=value){out+=symbol;n-=value;}}
+        return out;
+    }
+
+    function displayMarker(style,index){
+        const n=Math.max(1,Number(index)||1);
+        switch(style){
+            case 'upper-alpha': return alphaLabel(n).replace(/\.$/,'');
+            case 'lower-alpha': return alphaLabel(n).toLowerCase().replace(/\.$/,'');
+            case 'upper-roman': return toRoman(n)+'.';
+            case 'lower-roman': return toRoman(n).toLowerCase()+'.';
+            case 'blue-dot': return '●';
+            case 'blue-circle': return '○';
+            case 'blue-square': return '■';
+            case 'dash': return '—';
+            case 'none': return '';
+            default: return n+'.';
+        }
     }
 
     function parseGroupQuestions(value){
@@ -763,6 +900,8 @@
         $('rowCountFooter').textContent=rows.length;
         $('unsavedMarks').textContent=total;
         $('marksFooter').textContent=total;
+        const emptyState=$('questionRowsEmpty');
+        if(emptyState) emptyState.hidden=rows.length>0;
     }
 
     function makeOptionRow(target,value=''){
@@ -805,6 +944,7 @@
             <span class="pair-index"></span>
             <input class="pair-left" maxlength="500" placeholder="Column A item">
             <span class="pair-arrow">↔</span>
+            <span class="pair-right-index"></span>
             <input class="pair-right" maxlength="500" placeholder="Column B item">
             <button type="button" class="qpe-icon-btn delete" title="Remove pair">
                 <i class="fa-solid fa-trash"></i>
@@ -827,6 +967,8 @@
     function renumberPairs(target){
         [...target.querySelectorAll('.pair-item')].forEach((item,index)=>{
             item.querySelector('.pair-index').textContent=(index+1)+'.';
+            const rightLabel=item.querySelector('.pair-right-index');
+            if(rightLabel) rightLabel.textContent=alphaLabel(index+1);
         });
     }
 
@@ -881,31 +1023,34 @@
 
     function syncOptions(row){
         const type=row.querySelector('[name="type[]"]').value;
-        let value='';
+        const guidance=row.querySelector('.expected-answer')?.value.trim()||'';
+        let data={};
         if(['mcq','multi_select','odd_one_out'].includes(type)){
-            value=JSON.stringify({options:optionValues(row.querySelector('.option-list'))});
+            data.options=optionValues(row.querySelector('.option-list'));
         }else if(type==='matching'){
-            value=JSON.stringify({pairs:pairValues(row.querySelector('.pair-list'))});
+            data.pairs=pairValues(row.querySelector('.pair-list')).map(pair=>({
+                left:cleanQuestionText(pair.left,'matching'),right:cleanQuestionText(pair.right,'matching')
+            }));
         }else if(type==='multiple_questions'){
-            const children=(row.querySelector('.multiple-questions-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-            value=JSON.stringify({questions:children});
+            data.questions=(row.querySelector('.multiple-questions-input')?.value||'').split(/\r?\n/).map(x=>cleanQuestionText(x,'multiple_questions')).filter(Boolean);
         }else if(['case_study','comprehension','source_based'].includes(type)){
-            value=JSON.stringify({passage:row.querySelector('.passage-input')?.value.trim()||''});
+            data.passage=row.querySelector('.passage-input')?.value.trim()||'';
         }else if(type==='assertion_reason'){
-            value=JSON.stringify({assertion:row.querySelector('.assertion-input')?.value.trim()||'',reason:row.querySelector('.reason-input')?.value.trim()||''});
+            data.assertion=row.querySelector('.assertion-input')?.value.trim()||'';
+            data.reason=row.querySelector('.reason-input')?.value.trim()||'';
         }else if(type==='sequencing'){
-            const options=(row.querySelector('.sequence-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-            value=JSON.stringify({options});
+            data.options=(row.querySelector('.sequence-input')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
         }else if(type==='internal_choice'){
-            value=JSON.stringify({alternative_question:row.querySelector('.alternative-question-input')?.value.trim()||''});
+            data.alternative_question=row.querySelector('.alternative-question-input')?.value.trim()||'';
         }else if(type==='true_false'){
-            value=JSON.stringify({options:['True','False']});
+            data.options=['True','False'];
         }else if(type==='fill_blank'){
-            value=JSON.stringify({answer:row.querySelector('.expected-answer').value.trim()});
+            data.answer=guidance;
         }else if(type==='short_answer' || type==='long_answer' || type==='normal'){
-            value=JSON.stringify({answer:row.querySelector('.expected-answer')?.value.trim()||''});
+            data.answer=guidance;
         }
-        row.querySelector('[name="options[]"]').value=value;
+        if(guidance){data.marking_guidance=guidance;}
+        row.querySelector('[name="options[]"]').value=JSON.stringify(data);
     }
 
     function addRow(data={}){
@@ -979,7 +1124,7 @@
                 <div class="qpe-field question-field">
                     <label>Question / Instruction · प्रश्न *</label>
                     <textarea name="question[]" maxlength="2000" rows="3" placeholder="Type or paste the complete question here (English / हिन्दी)..." required></textarea>
-                    <div class="qpe-subhint">Full-width writing area · Hindi and English text supported.</div>
+                    <div class="qpe-subhint">Full-width writing area · Hindi and English supported. Number prefixes, extra blank lines and unwanted spaces are cleaned automatically before saving.</div>
                 </div>
 
                 <div class="editor-launchers" hidden>
@@ -1060,10 +1205,10 @@
                     </div>
                 </div>
 
-                <div class="qpe-field span-12 expected-answer-wrap" hidden>
+                <div class="qpe-field span-12 expected-answer-wrap">
                     <label>Expected answer / marking guidance (optional)</label>
                     <textarea class="expected-answer" rows="2" placeholder="Enter expected answer or marking guidance"></textarea>
-                    <div class="qpe-subhint">This information is saved with the question.</div>
+                    <div class="qpe-subhint">Saved with the question. It is shown in the print preview only when “Teacher copy: include marking guidance” is enabled.</div>
                 </div>
 
                 <input type="hidden" name="options[]" value="">
@@ -1074,7 +1219,7 @@
         const pairList=row.querySelector('.pair-list');
 
         type.value=data.type||'normal';
-        row.querySelector('[name="question[]"]').value=data.question||'';
+        row.querySelector('[name="question[]"]').value=cleanQuestionText(data.question||'',type.value);
         row.querySelector('[name="section[]"]').value=data.section||'';
         row.querySelector('[name="marks[]"]').value=data.marks??1;
         row.querySelector('[name="lines[]"]').value=data.lines??0;
@@ -1108,10 +1253,8 @@
             row.querySelector('.alternative-question-input').value=String(optionData?.alternative_question||'');
         }
 
-        if(['fill_blank','short_answer','long_answer','normal'].includes(type.value)){
-            row.querySelector('.expected-answer-wrap').hidden=false;
-            row.querySelector('.expected-answer').value=parseAnswer(data.options);
-        }
+        row.querySelector('.expected-answer-wrap').hidden=false;
+        row.querySelector('.expected-answer').value=parseMarkingGuidance(data.options);
 
         type.addEventListener('change',()=>{
             if(['mcq','multi_select','odd_one_out'].includes(type.value) && !optionList.children.length){
@@ -1121,8 +1264,8 @@
                 for(let i=0;i<4;i++) makePairRow(pairList);
             }
 
-            row.querySelector('.expected-answer-wrap').hidden=
-                !['normal','fill_blank','short_answer','long_answer'].includes(type.value);
+            row.querySelector('.expected-answer-wrap').hidden=false;
+            row.querySelector('[name="question[]"]').value=cleanQuestionText(row.querySelector('[name="question[]"]').value,type.value);
             row.querySelector('.question-field label').textContent = type.value==='multiple_questions' ? 'Common instruction / heading · निर्देश *' : 'Question / Instruction · प्रश्न *';
 
             setEditorVisibility(row,type.value);
@@ -1132,7 +1275,7 @@
         row.querySelector('.open-mcq').addEventListener('click',()=>{
             type.value='mcq';
             if(!optionList.children.length) for(let i=0;i<4;i++) makeOptionRow(optionList);
-            row.querySelector('.expected-answer-wrap').hidden=true;
+            row.querySelector('.expected-answer-wrap').hidden=false;
             setEditorVisibility(row,'mcq');
             syncOptions(row);
         });
@@ -1140,7 +1283,7 @@
         row.querySelector('.open-matching').addEventListener('click',()=>{
             type.value='matching';
             if(!pairList.children.length) for(let i=0;i<4;i++) makePairRow(pairList);
-            row.querySelector('.expected-answer-wrap').hidden=true;
+            row.querySelector('.expected-answer-wrap').hidden=false;
             setEditorVisibility(row,'matching');
             syncOptions(row);
         });
@@ -1167,6 +1310,9 @@
             syncOptions(row);
         });
 
+        row.querySelector('[name="question[]"]').addEventListener('blur',event=>{
+            event.target.value=cleanQuestionText(event.target.value,type.value);
+        });
         row.addEventListener('input',event=>{
             if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap,.multiple-questions-editor,.passage-editor,.assertion-reason-editor,.sequencing-editor,.internal-choice-editor')){
                 syncOptions(row);
@@ -1237,7 +1383,8 @@
     updateBulkType();
 
     $('generateBulk').addEventListener('click',()=>{
-        const questions=$('bulkQuestions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        const bulkTypeValue=$('bulkType').value;
+        const questions=$('bulkQuestions').value.split(/\r?\n/).map(x=>cleanQuestionText(x,bulkTypeValue)).filter(Boolean);
 
         if(!questions.length){
             alert('Please paste at least one question.');
@@ -1273,7 +1420,7 @@
         }else if(type==='matching'){
             const pairs=raw.split(/\r?\n/).map(line=>{
                 const parts=line.split('|');
-                return {left:(parts.shift()||'').trim(),right:parts.join('|').trim()};
+                return {left:cleanQuestionText(parts.shift()||'', 'matching'),right:cleanQuestionText(parts.join('|'), 'matching')};
             }).filter(pair=>pair.left||pair.right);
 
             if(!pairs.length || pairs.some(pair=>!pair.left||!pair.right)){
@@ -1337,8 +1484,9 @@
 
         for(let i=0;i<rows.length;i++){
             const row=rows[i];
-            const question=row.querySelector('[name="question[]"]').value.trim();
             const type=row.querySelector('[name="type[]"]').value;
+            const question=cleanQuestionText(row.querySelector('[name="question[]"]').value,type);
+            row.querySelector('[name="question[]"]').value=question;
 
             if(!question){
                 event.preventDefault();
@@ -1357,7 +1505,7 @@
             }
 
             if(type==='multiple_questions'){
-                const children=(row.querySelector('.multiple-questions-input').value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+                const children=(row.querySelector('.multiple-questions-input').value||'').split(/\r?\n/).map(x=>cleanQuestionText(x,'multiple_questions')).filter(Boolean);
                 if(children.length<2 || children.length>50 || children.some(item=>item.length>1000)){
                     event.preventDefault();
                     alert('Question group '+(i+1)+' must have 2 to 50 sub-questions; each must be 1000 characters or fewer.');
@@ -1389,7 +1537,7 @@
         btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
     });
 
-    addRow();
+    updateCount();
 
     // Live mark distribution mirrors the print renderer: integer remainder marks
     // are assigned to the first rows, and every displayed row adds up to the total.
@@ -1422,7 +1570,7 @@
             const marks=distributePreviewMarks(total,pairs.length);
             pairs.forEach((pair,index)=>{
                 const tr=document.createElement('tr');
-                tr.innerHTML='<td>'+escapeHtml(pair.left)+'</td><td>'+escapeHtml(pair.right)+'</td><td>'+escapeHtml(formatPreviewMark(marks[index]))+'</td>';
+                tr.innerHTML='<td><span class="pair-preview-label">'+escapeHtml((index+1)+'.')+'</span> '+escapeHtml(cleanQuestionText(pair.left,'matching'))+'</td><td><span class="pair-preview-label">'+escapeHtml(alphaLabel(index+1))+'</span> '+escapeHtml(cleanQuestionText(pair.right,'matching'))+'</td><td>'+escapeHtml(formatPreviewMark(marks[index]))+'</td>';
                 target.appendChild(tr);
             });
         }
@@ -1438,6 +1586,96 @@
                 item.append(text,mark);target.appendChild(item);
             });
         }
+    });
+
+    function optionsObjectForStorage(raw,type){
+        const parsed=parseStoredOptions(raw);
+        if(parsed && typeof parsed==='object' && !Array.isArray(parsed)) return {...parsed};
+        if(Array.isArray(parsed)) return type==='matching'?{pairs:parsed}:{options:parsed};
+        return parsed ? {legacy_text:String(parsed)} : {};
+    }
+
+    function updateSavedCardMarker(card,style,start,index){
+        const marker=card.querySelector('.q-num');
+        if(!marker)return;
+        marker.classList.remove('marker-bullet','marker-circle','marker-square');
+        marker.textContent=displayMarker(style,start+index-1);
+        if(style==='blue-dot')marker.classList.add('marker-bullet');
+        if(style==='blue-circle')marker.classList.add('marker-circle');
+        if(style==='blue-square')marker.classList.add('marker-square');
+    }
+
+    function initializeSavedCards(){
+        document.querySelectorAll('.saved-q-card').forEach(card=>{
+            const type=card.dataset.questionType||'normal';
+            const cleaned=cleanQuestionText(card.dataset.questionText||'',type);
+            const body=card.querySelector('.saved-question-body');
+            if(body)body.textContent=cleaned;
+            const data=optionsObjectForStorage(card.dataset.options||'',type);
+            const guidance=String(data.marking_guidance??data.expected_answer??data.answer??'').trim();
+            const preview=card.querySelector('.saved-marking-guidance');
+            if(preview&&guidance){preview.hidden=false;preview.textContent='Expected answer / marking guidance (teacher note): '+guidance;}
+            const display=data._qpe_display||{};
+            card.dataset.markerStyle=display.marker_style||'';
+            card.dataset.markerStart=display.start_number||'';
+        });
+        document.querySelectorAll('.section-group').forEach(group=>{
+            const cards=[...group.querySelectorAll('.saved-q-card')];
+            const first=cards.find(card=>card.dataset.markerStyle);
+            if(first){
+                const style=first.dataset.markerStyle;
+                const start=Number(first.dataset.markerStart)||1;
+                const select=group.querySelector('.section-number-style');
+                const input=group.querySelector('.section-number-start');
+                if(select)select.value=style;
+                if(input)input.value=start;
+                cards.forEach((card,index)=>updateSavedCardMarker(card,style,start,index+1));
+            }
+        });
+    }
+    initializeSavedCards();
+
+    // Apply a numbering/marker style to every saved question in a section in one action.
+    document.querySelectorAll('[data-numbering-apply]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+            const group=button.closest('.section-group');
+            const cards=[...group.querySelectorAll('.saved-q-card')];
+            if(!cards.length)return;
+            const style=group.querySelector('.section-number-style').value;
+            const start=Math.max(1,Math.min(999,Number(group.querySelector('.section-number-start').value)||1));
+            const oldLabel=button.innerHTML;
+            button.disabled=true;
+            button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Applying…';
+            try{
+                for(const [index,card] of cards.entries()){
+                    const type=card.dataset.questionType||'normal';
+                    const options=optionsObjectForStorage(card.dataset.options||'',type);
+                    options._qpe_display={marker_style:style,start_number:start};
+                    const payload={
+                        section_name:group.dataset.sectionName||'General',
+                        question_type:type,
+                        question_text:cleanQuestionText(card.dataset.questionText||'',type),
+                        options:JSON.stringify(options),
+                        marks:Number(card.dataset.marks)||1,
+                        lines:Number(card.dataset.lines)||0
+                    };
+                    const response=await fetch('/api/question-papers/question/'+encodeURIComponent(card.dataset.questionId)+'/update',{
+                        method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)
+                    });
+                    const result=await response.json();
+                    if(!response.ok||!result.success)throw new Error(result.error||('Could not update question '+(index+1)+'.'));
+                    card.dataset.options=JSON.stringify(options);
+                    card.querySelector('.saved-question-options')?.setAttribute('data-options',JSON.stringify(options));
+                    card.dataset.questionText=payload.question_text;
+                    const body=card.querySelector('.saved-question-body');if(body)body.textContent=payload.question_text;
+                    updateSavedCardMarker(card,style,start,index+1);
+                }
+                const status=document.createElement('span');status.className='qpe-tag';status.textContent=cards.length+' questions updated';
+                group.querySelector('.section-management-actions').appendChild(status);
+                window.setTimeout(()=>status.remove(),3000);
+            }catch(error){alert(error.message+' Applied changes before the error remain saved.');}
+            finally{button.disabled=false;button.innerHTML=oldLabel;}
+        });
     });
 
     // Saved question selection and delete APIs
@@ -1487,10 +1725,9 @@
             if(!group.querySelector('.saved-q-card')) group.remove();
         });
 
-        let number=0;
-        document.querySelectorAll('.saved-q-card .q-num').forEach(el=>{
-            el.textContent=(++number)+'.';
-        });
+        // Rebuild visible text and apply each section's stored numbering style.
+        // Do not overwrite section-specific numbering with a global sequence.
+        initializeSavedCards();
 
         if(!document.querySelector('.saved-q-card')){
             const body=document.querySelector('.saved-summary').parentElement;
@@ -1610,6 +1847,7 @@
     // Edit question modal
     const modal=$('editQuestionModal');
     const editMatchRows=$('editMatchRows');
+    let editCurrentDisplay=null;
 
     function openModal(){
         modal.classList.add('active');
@@ -1642,7 +1880,9 @@
             line.className='match-builder';
 
             line.innerHTML=`
+                <span class="match-index match-left-index"></span>
                 <input type="text" class="match-left" maxlength="500" placeholder="Column A item">
+                <span class="match-index match-right-index"></span>
                 <input type="text" class="match-right" maxlength="500" placeholder="Column B item">
                 <button type="button" class="qpe-btn qpe-danger match-remove" title="Remove pair">
                     <i class="fa-solid fa-xmark"></i>
@@ -1657,6 +1897,9 @@
             });
 
             target.appendChild(line);
+            const index=[...target.children].indexOf(line)+1;
+            line.querySelector('.match-left-index').textContent=(index)+'.';
+            line.querySelector('.match-right-index').textContent=alphaLabel(index);
         });
     }
 
@@ -1675,7 +1918,7 @@
         $('edit_matching_editor').hidden=type!=='matching';
         $('edit_true_false_editor').hidden=type!=='true_false';
         $('edit_fill_blank_editor').hidden=type!=='fill_blank';
-        $('edit_answer_editor').hidden=!['normal','short_answer','long_answer'].includes(type);
+        $('edit_answer_editor').hidden=false;
         $('edit_multiple_questions_editor').hidden=type!=='multiple_questions';
         $('edit_passage_editor').hidden=!passageTypes.includes(type);
         $('edit_assertion_reason_editor').hidden=type!=='assertion_reason';
@@ -1683,7 +1926,7 @@
         $('edit_internal_choice_editor').hidden=type!=='internal_choice';
         $('edit_workspace_editor').hidden=!['diagram_based','map_based','picture_based'].includes(type);
         $('edit_workspace_title').textContent=type==='map_based'?'Map Work Space':(type==='picture_based'?'Image / Picture Question':'Diagram / Drawing Space');
-        const optionTypesWithEditor=[...optionTypes,'matching','true_false','fill_blank','multiple_questions',...passageTypes,'assertion_reason','sequencing','internal_choice','diagram_based','map_based','picture_based'];
+        const optionTypesWithEditor=['normal','short_answer','long_answer',...optionTypes,'matching','true_false','fill_blank','multiple_questions',...passageTypes,'assertion_reason','sequencing','internal_choice','diagram_based','map_based','picture_based'];
         $('edit_options_container').hidden=!optionTypesWithEditor.includes(type);
     }
 
@@ -1717,13 +1960,14 @@
                 $('edit_q_id').value=q.id;
                 $('edit_section').value=q.section_name||'';
                 $('edit_type').value=TYPE_LABELS[type]?type:'normal';
-                $('edit_text').value=q.question_text||'';
+                $('edit_text').value=cleanQuestionText(q.question_text||'',type);
+                editCurrentDisplay=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?(parsed._qpe_display||null):null;
                 $('edit_marks').value=q.marks??1;
                 $('edit_lines').value=q.lines??0;
 
                 $('edit_options').value=parseOptionList(q.options).join('\n');
                 $('edit_fill_answer').value=parseAnswer(q.options);
-                $('edit_expected_answer').value=parseAnswer(q.options);
+                $('edit_expected_answer').value=parseMarkingGuidance(q.options);
                 $('edit_group_questions').value=parseGroupQuestions(q.options).join('\n');
                 $('edit_passage').value=String(parsed?.passage||'');
                 $('edit_assertion').value=String(parsed?.assertion||'');
@@ -1746,7 +1990,8 @@
     $('saveEditBtn').addEventListener('click',async()=>{
         const id=$('edit_q_id').value;
         const type=$('edit_type').value;
-        const question=$('edit_text').value.trim();
+        const question=cleanQuestionText($('edit_text').value,type);
+        $('edit_text').value=question;
 
         if(!question){
             alert('Question text is required.');
@@ -1837,6 +2082,15 @@
         if(type==='short_answer'||type==='long_answer'||type==='normal'){
             options=JSON.stringify({answer:$('edit_expected_answer').value.trim()});
         }
+
+        let structuredOptions=optionsObjectForStorage(options,type);
+        const guidance=$('edit_expected_answer').value.trim();
+        if(guidance){
+            structuredOptions.marking_guidance=guidance;
+            if(['normal','short_answer','long_answer'].includes(type)) structuredOptions.answer=guidance;
+        }
+        if(editCurrentDisplay) structuredOptions._qpe_display=editCurrentDisplay;
+        options=JSON.stringify(structuredOptions);
 
         const payload={
             section_name:$('edit_section').value.trim(),

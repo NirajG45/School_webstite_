@@ -218,6 +218,18 @@
 .match-index{font-size:11px;font-weight:900;color:#64748b;text-align:center}
 @media(max-width:620px){.qpe-section-number-tools{width:100%}.qpe-section-number-tools select{flex:1;min-width:125px}.qpe-section-number-tools input{width:55px}.pair-item{grid-template-columns:20px minmax(0,1fr) 16px 20px minmax(0,1fr) 30px;gap:4px}.match-builder{grid-template-columns:20px minmax(0,1fr) 20px minmax(0,1fr) 30px;gap:4px}}
 .match-preview td:last-child{text-align:center;font-weight:850;white-space:nowrap}
+.qpe-subquestion-numbering{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 10px;border:1px solid #dbeafe;border-radius:9px;background:#f8fbff}
+.qpe-subquestion-numbering label{display:inline-flex;align-items:center;margin:0;font-size:10px;font-weight:850;color:#475569}
+.qpe-subquestion-numbering select,.qpe-subquestion-numbering input{height:34px;min-width:0;border:1px solid #cbd5e1;border-radius:7px;padding:5px 8px;background:#fff;color:#172033;font:12px system-ui,sans-serif}
+.qpe-subquestion-numbering select{min-width:150px;flex:1}
+.qpe-subquestion-numbering input{width:70px;text-align:center}
+.bulk-subquestion-numbering{margin-top:9px}
+.saved-multiple-preview{list-style:none;padding-left:0!important}
+.saved-multiple-preview li{display:flex;align-items:flex-start;gap:8px;justify-content:space-between;padding:3px 0}
+.saved-multiple-preview .qpe-saved-sub-marker{flex:0 0 24px;font-weight:850;text-align:right}
+.saved-multiple-preview .qpe-saved-sub-text{flex:1;min-width:0}
+.saved-multiple-preview .qpe-saved-row-mark{white-space:nowrap;font-weight:850;color:#334155}
+@media(max-width:560px){.qpe-subquestion-numbering select{min-width:125px}.qpe-subquestion-numbering input{width:58px}}
 </style>
 <div class="qpe-wrapper">
 
@@ -340,6 +352,23 @@
                             <label for="bulkGroupHeading">Common instruction / heading</label>
                             <input id="bulkGroupHeading" type="text" maxlength="2000" placeholder="निम्नलिखित प्रश्नों के उत्तर दें।">
                             <div class="qpe-subhint">Ye heading ek hi baar print hogi. Neeche diye gaye questions sub-questions ki tarah show honge.</div>
+                            <div class="qpe-subquestion-numbering bulk-subquestion-numbering">
+                                <label for="bulkSubMarkerStyle">Sub-question numbering</label>
+                                <select id="bulkSubMarkerStyle">
+                                    <option value="lower-alpha" selected>a, b, c…</option>
+                                    <option value="upper-alpha">A, B, C…</option>
+                                    <option value="number">1, 2, 3…</option>
+                                    <option value="upper-roman">I, II, III…</option>
+                                    <option value="lower-roman">i, ii, iii…</option>
+                                    <option value="blue-dot">Blue dot</option>
+                                    <option value="blue-circle">Blue circle</option>
+                                    <option value="blue-square">Blue square</option>
+                                    <option value="dash">Dash</option>
+                                    <option value="none">No marker</option>
+                                </select>
+                                <label for="bulkSubMarkerStart">Start</label>
+                                <input id="bulkSubMarkerStart" type="number" min="1" max="999" value="1">
+                            </div>
                         </div>
 
                         <div class="qpe-field span-12">
@@ -426,7 +455,6 @@
             </div>
 
             {% if grouped_questions %}
-                {% set numbering = namespace(value=0) %}
                 {% for section, qs in grouped_questions.items() %}
                     <div class="section-group" data-section-name="{{ section|e }}">
                         <div class="section-heading-row">
@@ -464,8 +492,8 @@
                         </div>
 
                         {% for q in qs %}
-                            {% set numbering.value = numbering.value + 1 %}
                             <article class="saved-q-card" id="saved-q-{{ q['id'] }}"
+                                     data-section-index="{{ loop.index }}"
                                      data-question-id="{{ q['id'] }}"
                                      data-question-type="{{ q['question_type'] or 'normal' }}"
                                      data-question-text="{{ q['question_text']|e }}"
@@ -477,7 +505,7 @@
                                 <div class="saved-q-content">
                                     <div class="saved-q-top">
                                         <div class="saved-q-text">
-                                            <span class="q-num">{{ numbering.value }}.</span><span class="saved-question-body">{{ q['question_text'] }}</span>
+                                            <span class="q-num">{{ loop.index }}.</span><span class="saved-question-body">{{ q['question_text'] }}</span>
                                         </div>
                                         <span class="saved-q-marks">{{ q['marks'] }} marks</span>
                                     </div>
@@ -631,6 +659,23 @@
                     <div class="type-editor" id="edit_multiple_questions_editor" hidden>
                         <label for="edit_group_questions">Sub-questions · one per line</label>
                         <textarea id="edit_group_questions" rows="6" maxlength="10000" placeholder="Enter each sub-question on a new line"></textarea>
+                        <div class="qpe-subquestion-numbering">
+                            <label for="editSubMarkerStyle">Sub-question numbering</label>
+                            <select id="editSubMarkerStyle">
+                                <option value="lower-alpha" selected>a, b, c…</option>
+                                <option value="upper-alpha">A, B, C…</option>
+                                <option value="number">1, 2, 3…</option>
+                                <option value="upper-roman">I, II, III…</option>
+                                <option value="lower-roman">i, ii, iii…</option>
+                                <option value="blue-dot">Blue dot</option>
+                                <option value="blue-circle">Blue circle</option>
+                                <option value="blue-square">Blue square</option>
+                                <option value="dash">Dash</option>
+                                <option value="none">No marker</option>
+                            </select>
+                            <label for="editSubMarkerStart">Start</label>
+                            <input id="editSubMarkerStart" type="number" min="1" max="999" value="1">
+                        </div>
                         <div class="qpe-subhint">At least 2 and at most 50 sub-questions. Marks represent total marks for the group.</div>
                         <div class="qpe-mark-distribution" id="editGroupMarkDistribution" aria-live="polite"></div>
                     </div>
@@ -890,9 +935,16 @@
     function updateCount(){
         const rows=[...container.querySelectorAll('.qpe-row')];
         let total=0;
+        const sectionCounts=new Map();
 
-        rows.forEach((row,index)=>{
-            row.querySelector('.qpe-row-badge').textContent='QUESTION '+(index+1);
+        rows.forEach(row=>{
+            const rawSection=(row.querySelector('[name="section[]"]')?.value||'').trim();
+            const sectionName=rawSection||'General';
+            const key=sectionName.toLocaleLowerCase();
+            const next=(sectionCounts.get(key)||0)+1;
+            sectionCounts.set(key,next);
+            const badge=row.querySelector('.qpe-row-badge');
+            if(badge)badge.textContent=sectionName+' · Q'+next;
             total+=Math.max(0,Number(row.querySelector('[name="marks[]"]').value)||0);
         });
 
@@ -1024,6 +1076,8 @@
     function syncOptions(row){
         const type=row.querySelector('[name="type[]"]').value;
         const guidance=row.querySelector('.expected-answer')?.value.trim()||'';
+        const existing=optionsObjectForStorage(row.querySelector('[name="options[]"]')?.value||'',type);
+        const display={...(existing._qpe_display||{})};
         let data={};
         if(['mcq','multi_select','odd_one_out'].includes(type)){
             data.options=optionValues(row.querySelector('.option-list'));
@@ -1049,6 +1103,11 @@
         }else if(type==='short_answer' || type==='long_answer' || type==='normal'){
             data.answer=guidance;
         }
+        if(type==='multiple_questions'){
+            display.sub_marker_style=row.querySelector('.multiple-questions-marker-style')?.value||display.sub_marker_style||'lower-alpha';
+            display.sub_start_number=Math.max(1,Math.min(999,Number(row.querySelector('.multiple-questions-marker-start')?.value)||1));
+        }
+        if(Object.keys(display).length)data._qpe_display=display;
         if(guidance){data.marking_guidance=guidance;}
         row.querySelector('[name="options[]"]').value=JSON.stringify(data);
     }
@@ -1176,7 +1235,24 @@
 भारत के राष्ट्रपति कौन हैं?
 बिहार की प्रथम महिला मुख्यमंत्री कौन थीं?
 बिहार के वर्तमान मुख्यमंत्री कौन हैं?"></textarea>
-                        <div class="editor-help">The heading above appears once; the lines below appear as a, b, c… under it. At least 2 and at most 50 sub-questions. Marks on this card are the total marks for the whole group.</div>
+                        <div class="qpe-subquestion-numbering">
+                            <label>Sub-question numbering</label>
+                            <select class="multiple-questions-marker-style" aria-label="Sub-question marker style">
+                                <option value="lower-alpha" selected>a, b, c…</option>
+                                <option value="upper-alpha">A, B, C…</option>
+                                <option value="number">1, 2, 3…</option>
+                                <option value="upper-roman">I, II, III…</option>
+                                <option value="lower-roman">i, ii, iii…</option>
+                                <option value="blue-dot">Blue dot</option>
+                                <option value="blue-circle">Blue circle</option>
+                                <option value="blue-square">Blue square</option>
+                                <option value="dash">Dash</option>
+                                <option value="none">No marker</option>
+                            </select>
+                            <label>Start</label>
+                            <input class="multiple-questions-marker-start" type="number" min="1" max="999" value="1" aria-label="Starting sub-question number">
+                        </div>
+                        <div class="editor-help">The heading above appears once; sub-question numbering follows the style and start number selected here. At least 2 and at most 50 sub-questions. Marks on this card are the total marks for the whole group.</div>
                     </div>
                     <div class="passage-editor" hidden>
                         <label>Passage / Case Study / Source Material</label>
@@ -1226,6 +1302,12 @@
 
         const parsed=parseStoredOptions(data.options);
         const optionData=parsed && typeof parsed==='object' ? parsed : null;
+        const storedDisplay=optionData?._qpe_display||{};
+        row.querySelector('[name="options[]"]').value=typeof data.options==='string'?data.options:(data.options?JSON.stringify(data.options):'');
+        const subStyle=row.querySelector('.multiple-questions-marker-style');
+        const subStart=row.querySelector('.multiple-questions-marker-start');
+        if(subStyle)subStyle.value=storedDisplay.sub_marker_style||'lower-alpha';
+        if(subStart)subStart.value=Math.max(1,Math.min(999,Number(storedDisplay.sub_start_number)||1));
 
         if(['mcq','multi_select','odd_one_out'].includes(type.value)){
             const opts=parseOptionList(data.options);
@@ -1313,6 +1395,8 @@
         row.querySelector('[name="question[]"]').addEventListener('blur',event=>{
             event.target.value=cleanQuestionText(event.target.value,type.value);
         });
+        row.querySelector('[name="section[]"]').addEventListener('input',updateCount);
+        row.querySelector('[name="section[]"]').addEventListener('change',updateCount);
         row.addEventListener('input',event=>{
             if(event.target.closest('.option-list,.pair-list,.expected-answer-wrap,.multiple-questions-editor,.passage-editor,.assertion-reason-editor,.sequencing-editor,.internal-choice-editor')){
                 syncOptions(row);
@@ -1403,7 +1487,9 @@
             if(!heading){ alert('Please enter the common instruction / heading.'); return; }
             if(questions.length<2 || questions.length>50){ alert('Enter between 2 and 50 sub-questions.'); return; }
             if(questions.some(item=>item.length>1000)){ alert('Each sub-question must be 1000 characters or fewer.'); return; }
-            options=JSON.stringify({questions});
+            const subStyle=$('bulkSubMarkerStyle')?.value||'lower-alpha';
+            const subStart=Math.max(1,Math.min(999,Number($('bulkSubMarkerStart')?.value)||1));
+            options=JSON.stringify({questions,_qpe_display:{sub_marker_style:subStyle,sub_start_number:subStart}});
             addRow({type,section,question:heading,options,marks,lines:0});
             $('bulkQuestions').value='';
             $('bulkGroupHeading').value='';
@@ -1618,19 +1704,41 @@
             const display=data._qpe_display||{};
             card.dataset.markerStyle=display.marker_style||'';
             card.dataset.markerStart=display.start_number||'';
+            card.dataset.subMarkerStyle=display.sub_marker_style||'lower-alpha';
+            card.dataset.subMarkerStart=display.sub_start_number||'1';
         });
         document.querySelectorAll('.section-group').forEach(group=>{
             const cards=[...group.querySelectorAll('.saved-q-card')];
             const first=cards.find(card=>card.dataset.markerStyle);
-            if(first){
-                const style=first.dataset.markerStyle;
-                const start=Number(first.dataset.markerStart)||1;
-                const select=group.querySelector('.section-number-style');
-                const input=group.querySelector('.section-number-start');
-                if(select)select.value=style;
-                if(input)input.value=start;
-                cards.forEach((card,index)=>updateSavedCardMarker(card,style,start,index+1));
-            }
+            const style=first?.dataset.markerStyle||'number';
+            const start=Number(first?.dataset.markerStart)||1;
+            const select=group.querySelector('.section-number-style');
+            const input=group.querySelector('.section-number-start');
+            if(select)select.value=style;
+            if(input)input.value=start;
+            // Numbering restarts at the first question in every section, even when
+            // that section has never had a custom style explicitly applied.
+            cards.forEach((card,index)=>updateSavedCardMarker(card,style,start,index+1));
+
+            cards.forEach(card=>{
+                const list=card.querySelector('.saved-multiple-preview');
+                if(!list)return;
+                const raw=card.querySelector('.saved-options-data[data-type="multiple_questions"]')?.dataset.options||card.dataset.options||'';
+                const children=parseGroupQuestions(raw);
+                const data=optionsObjectForStorage(raw,'multiple_questions');
+                const display=data._qpe_display||{};
+                const subStyle=display.sub_marker_style||'lower-alpha';
+                const subStart=Math.max(1,Math.min(999,Number(display.sub_start_number)||1));
+                const marks=distributePreviewMarks(Number((card.querySelector('.saved-q-marks')?.textContent||'').match(/[0-9.]+/)?.[0]||0),children.length);
+                list.innerHTML='';
+                children.forEach((question,index)=>{
+                    const item=document.createElement('li');
+                    const label=document.createElement('span');label.className='qpe-saved-sub-marker';label.textContent=displayMarker(subStyle,subStart+index);
+                    const text=document.createElement('span');text.className='qpe-saved-sub-text';text.textContent=question;
+                    const mark=document.createElement('strong');mark.className='qpe-saved-row-mark';mark.textContent=formatPreviewMark(marks[index])+' mark'+(marks[index]===1?'':'s');
+                    item.append(label,text,mark);list.appendChild(item);
+                });
+            });
         });
     }
     initializeSavedCards();
@@ -1650,7 +1758,7 @@
                 for(const [index,card] of cards.entries()){
                     const type=card.dataset.questionType||'normal';
                     const options=optionsObjectForStorage(card.dataset.options||'',type);
-                    options._qpe_display={marker_style:style,start_number:start};
+                    options._qpe_display={...(options._qpe_display||{}),marker_style:style,start_number:start};
                     const payload={
                         section_name:group.dataset.sectionName||'General',
                         question_type:type,
@@ -1962,6 +2070,8 @@
                 $('edit_type').value=TYPE_LABELS[type]?type:'normal';
                 $('edit_text').value=cleanQuestionText(q.question_text||'',type);
                 editCurrentDisplay=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?(parsed._qpe_display||null):null;
+                $('editSubMarkerStyle').value=editCurrentDisplay?.sub_marker_style||'lower-alpha';
+                $('editSubMarkerStart').value=Math.max(1,Math.min(999,Number(editCurrentDisplay?.sub_start_number)||1));
                 $('edit_marks').value=q.marks??1;
                 $('edit_lines').value=q.lines??0;
 
@@ -2089,7 +2199,12 @@
             structuredOptions.marking_guidance=guidance;
             if(['normal','short_answer','long_answer'].includes(type)) structuredOptions.answer=guidance;
         }
-        if(editCurrentDisplay) structuredOptions._qpe_display=editCurrentDisplay;
+        const nextDisplay={...(editCurrentDisplay||{})};
+        if(type==='multiple_questions'){
+            nextDisplay.sub_marker_style=$('editSubMarkerStyle').value||'lower-alpha';
+            nextDisplay.sub_start_number=Math.max(1,Math.min(999,Number($('editSubMarkerStart').value)||1));
+        }
+        if(Object.keys(nextDisplay).length)structuredOptions._qpe_display=nextDisplay;
         options=JSON.stringify(structuredOptions);
 
         const payload={
@@ -2212,6 +2327,17 @@
     return Array.from({length:count},(_,i)=>Math.round((base+(i<whole?1:0)+(i===whole?fraction:0))*100)/100);
   }
   function fmt(v){return Number.isInteger(v)?String(v):String(Number(v.toFixed(2))).replace(/0+$/,'').replace(/\.$/,'');}
+  function markerFor(style,n){
+    n=Math.max(1,Number(n)||1);
+    const alpha=value=>{let out='',x=value;while(x>0){x--;out=String.fromCharCode(97+(x%26))+out;x=Math.floor(x/26);}return out||'a';};
+    const roman=value=>{const pairs=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let x=Math.min(3999,value),out='';for(const [v,s] of pairs){while(x>=v){out+=s;x-=v;}}return out||'I';};
+    if(style==='upper-alpha')return alpha(n).toUpperCase()+'.';
+    if(style==='lower-alpha')return alpha(n)+'.';
+    if(style==='upper-roman')return roman(n)+'.';
+    if(style==='lower-roman')return roman(n).toLowerCase()+'.';
+    if(style==='blue-dot')return '●';if(style==='blue-circle')return '○';if(style==='blue-square')return '■';if(style==='dash')return '—';if(style==='none')return '';
+    return n+'.';
+  }
   function paint(panel,type,total,count){
     if(!panel)return;
     panel.innerHTML='';
@@ -2220,9 +2346,12 @@
     const marks=distribute(total,count);
     title.textContent=(type==='matching'?'Per matching pair: ':'Per sub-question: ');
     panel.append(title);
+    const root=panel.closest('.qpe-row')||panel.closest('.bulk-area')||panel.closest('.qpe-modal')||document;
+    const style=type==='multiple_questions'?(root.querySelector('.multiple-questions-marker-style')?.value||root.querySelector('#bulkSubMarkerStyle')?.value||root.querySelector('#editSubMarkerStyle')?.value||'lower-alpha'):'number';
+    const start=type==='multiple_questions'?Math.max(1,Number(root.querySelector('.multiple-questions-marker-start')?.value||root.querySelector('#bulkSubMarkerStart')?.value||root.querySelector('#editSubMarkerStart')?.value)||1):1;
     marks.forEach((value,index)=>{
       const chip=document.createElement('span');chip.className='qpe-mark-chip';
-      chip.textContent=(type==='matching'?(index+1)+'.':numbers(index+1)+'.')+' '+fmt(value)+' mark'+(value===1?'':'s');
+      chip.textContent=(type==='matching'?(index+1)+'.':markerFor(style,start+index))+' '+fmt(value)+' mark'+(value===1?'':'s');
       panel.append(chip);
     });
     const sum=marks.reduce((a,b)=>a+b,0);
@@ -2278,8 +2407,8 @@
       }else panel.hidden=true;
       panel.hidden=!['multiple_questions','matching'].includes(type);
     };
-    [bulkType,bulkMarks,bulkQuestions,bulkOptions].forEach(el=>el.addEventListener('input',update));
-    [bulkType].forEach(el=>el.addEventListener('change',update));update();
+    [bulkType,bulkMarks,bulkQuestions,bulkOptions,document.getElementById('bulkSubMarkerStyle'),document.getElementById('bulkSubMarkerStart')].filter(Boolean).forEach(el=>el.addEventListener('input',update));
+    [bulkType,document.getElementById('bulkSubMarkerStyle'),document.getElementById('bulkSubMarkerStart')].filter(Boolean).forEach(el=>el.addEventListener('change',update));update();
   }
 
   // Edit modal calculators. The modal's matching pair rows are independent
@@ -2291,7 +2420,7 @@
     if(groupPanel){groupPanel.hidden=type!=='multiple_questions';paint(groupPanel,'multiple_questions',total,(editGroup?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).length);}
     if(matchPanel){const count=[...(editMatchRows?.querySelectorAll('.match-builder')||[])].filter(item=>item.querySelector('.match-left')?.value.trim()&&item.querySelector('.match-right')?.value.trim()).length;matchPanel.hidden=type!=='matching';paint(matchPanel,'matching',total,count);}
   };
-  [editType,editMarks,editGroup,editMatchRows].filter(Boolean).forEach(el=>{el.addEventListener('input',updateModal);el.addEventListener('change',updateModal);});
+  [editType,editMarks,editGroup,editMatchRows,document.getElementById('editSubMarkerStyle'),document.getElementById('editSubMarkerStart')].filter(Boolean).forEach(el=>{el.addEventListener('input',updateModal);el.addEventListener('change',updateModal);});
   if(editMatchRows)new MutationObserver(updateModal).observe(editMatchRows,{childList:true,subtree:true});
   const addMatch=document.getElementById('editAddMatch');if(addMatch)addMatch.addEventListener('click',()=>setTimeout(updateModal,0));
   document.querySelectorAll('.btn-edit-single').forEach(btn=>btn.addEventListener('click',()=>setTimeout(updateModal,100)));

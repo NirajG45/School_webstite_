@@ -583,8 +583,9 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
 .qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;justify-content:stretch!important;column-gap:2mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
 .qp-multiple-question-item{display:grid!important;grid-template-columns:max-content minmax(0,1fr) 5mm!important;align-items:start!important;justify-content:stretch!important;column-gap:1mm!important;row-gap:0!important;width:100%;min-width:0;box-sizing:border-box}
 .qp-row-label{display:block!important;min-width:max-content!important;width:auto!important;margin:0!important;padding:0 1mm 0 0!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;text-align:right;font-variant-numeric:tabular-nums;line-height:inherit}
+.qp-row-label.qp-sub-marker-bullet,.qp-row-label.qp-sub-marker-circle,.qp-row-label.qp-sub-marker-square{color:#2563eb;font-weight:900}
 .qp-subquestion-text,.qp-match-item-text{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:normal!important}
-.qp-match-row .qp-row-mark,.qp-multiple-question-item .qp-row-mark{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
+.qp-match-option .qp-row-mark,.qp-multiple-question-item .qp-row-mark{display:block!important;min-width:0!important;width:auto!important;margin:0!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
 .qp-match-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm 7mm!important}
 .qp-match-column{min-width:0!important}
 .qp-match-list{list-style:none!important;list-style-type:none!important;padding:0!important;margin:0!important;counter-reset:none!important}
@@ -617,6 +618,8 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
 .qp-match-row,.qp-match-option{justify-content:start!important;align-items:flex-start!important}
 .qp-match-row{grid-template-columns:max-content minmax(0,1fr)!important;column-gap:1.5mm!important}
 .qp-match-row .qp-row-mark{display:none!important}
+.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important}
+.qp-match-option .qp-row-mark{display:block!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
 .qp-match-item-text,.qp-row-label{line-height:inherit!important}
 .qp-section-heading{line-height:1.25}
 .qp-question{break-inside:avoid;page-break-inside:avoid}
@@ -626,11 +629,11 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
 }
 </style>
 <style id="qp-qpe-final-render-overrides">
-/* Later legacy pagination rules used to hide matching marks again. Keep the
-   split mark at the far edge of Column A, not in the gutter between columns. */
-.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;column-gap:1.5mm!important;align-items:start!important}
-.qp-match-row .qp-row-mark{display:block!important;min-width:6mm!important;width:auto!important;margin:0 0 0 2mm!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
-.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important}
+/* Keep Column A clean and place the distributed mark at Column B's right edge. */
+.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;column-gap:1.5mm!important;align-items:start!important}
+.qp-match-row .qp-row-mark{display:none!important}
+.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;column-gap:2mm!important;align-items:start!important}
+.qp-match-option .qp-row-mark{display:inline-flex!important;min-width:6mm!important;width:auto!important;margin:0 0 0 2mm!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
 .qp-marking-guidance{display:none!important}
 body.qp-show-guidance .qp-marking-guidance{display:block!important}
 </style>
@@ -862,7 +865,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                         {% for q in qs %}
                             {% set numbering.value = numbering.value + 1 %}
                             <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}" data-question-options="{{ (q['options'] or '')|e }}" data-global-number="{{ numbering.value }}" data-section-index="{{ loop.index }}">
-                                <div class="qp-q-num">{{ numbering.value }}.</div>
+                                <div class="qp-q-num">{{ loop.index }}.</div>
                                 <div class="qp-q-content" data-question-id="{{ q['id'] }}"{% if q['print_html'] %} data-print-saved="1"{% endif %}>
                                     {% if q['print_html'] %}
                                         {{ q['print_html']|safe }}
@@ -942,24 +945,57 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         const pairs=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
         let out='';for(const [v,s] of pairs){while(n>=v){out+=s;n-=v;}}return out;
     }
+    function formatQuestionMarker(style,number){
+        const n=Math.max(1,Number(number)||1);
+        if(style==='upper-alpha'||style==='lower-alpha')return alphabeticLabel(n-1,style==='upper-alpha');
+        if(style==='upper-roman'||style==='lower-roman'){
+            const roman=toRomanNumber(n);
+            return (style==='lower-roman'?roman.toLowerCase():roman)+'.';
+        }
+        if(style==='blue-dot')return '●';
+        if(style==='blue-circle')return '○';
+        if(style==='blue-square')return '■';
+        if(style==='dash')return '—';
+        if(style==='none')return '';
+        return n+'.';
+    }
+
+    function sectionDisplayConfig(question){
+        const section=question.closest('.qp-section');
+        const candidates=section?[...section.querySelectorAll(':scope > .qp-question')]:[question];
+        for(const candidate of candidates){
+            const cfg=parseData(candidate.dataset.questionOptions||'')._qpe_display||{};
+            if(cfg.marker_style)return cfg;
+        }
+        return parseData(question.dataset.questionOptions||'')._qpe_display||{};
+    }
+
     function applyQuestionMarker(question){
         const node=question.querySelector('.qp-q-num');if(!node)return;
-        const options=parseData(question.dataset.questionOptions||'');
-        const cfg=options._qpe_display;if(!cfg||!cfg.marker_style)return;
-        const style=cfg.marker_style;
+        const cfg=sectionDisplayConfig(question);
+        const style=cfg.marker_style||'number';
         const number=Math.max(1,Number(cfg.start_number)||1)+Math.max(0,(Number(question.dataset.sectionIndex)||1)-1);
         node.classList.remove('qp-marker-bullet','qp-marker-circle','qp-marker-square');
-        let value=number+'.';
-        if(style==='upper-alpha'||style==='lower-alpha'){
-            value=alphabeticLabel(number-1,style==='upper-alpha');
-        }else if(style==='upper-roman'||style==='lower-roman'){
-            value=toRomanNumber(number);if(style==='lower-roman')value=value.toLowerCase();value+='.';
-        }else if(style==='blue-dot'){value='●';node.classList.add('qp-marker-bullet');}
-        else if(style==='blue-circle'){value='○';node.classList.add('qp-marker-circle');}
-        else if(style==='blue-square'){value='■';node.classList.add('qp-marker-square');}
-        else if(style==='dash'){value='—';}
-        else if(style==='none'){value='';}
-        node.textContent=value;
+        if(style==='blue-dot')node.classList.add('qp-marker-bullet');
+        if(style==='blue-circle')node.classList.add('qp-marker-circle');
+        if(style==='blue-square')node.classList.add('qp-marker-square');
+        node.textContent=formatQuestionMarker(style,number);
+    }
+
+    function applySubQuestionMarkers(question,list){
+        if(!list)return;
+        const cfg=parseData(question.dataset.questionOptions||'')._qpe_display||{};
+        const style=cfg.sub_marker_style||'lower-alpha';
+        const start=Math.max(1,Math.min(999,Number(cfg.sub_start_number)||1));
+        [...list.children].forEach((item,index)=>{
+            let label=item.querySelector('.qp-row-label');
+            if(!label){label=document.createElement('span');label.className='qp-row-label';item.insertBefore(label,item.firstChild);}
+            label.textContent=formatQuestionMarker(style,start+index);
+            label.classList.remove('qp-sub-marker-bullet','qp-sub-marker-circle','qp-sub-marker-square');
+            if(style==='blue-dot')label.classList.add('qp-sub-marker-bullet');
+            if(style==='blue-circle')label.classList.add('qp-sub-marker-circle');
+            if(style==='blue-square')label.classList.add('qp-sub-marker-square');
+        });
     }
 
     function legacyOptions(data){
@@ -1081,7 +1117,6 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                     line.dataset.rowIndex=String(index);
                     add(line,'span','qp-row-label',String(index+1)+'.');
                     add(line,'span','qp-match-item-text',cleanPrintQuestion(pair.left,'matching'));
-                    add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
                 });
 
                 const rightColumn=add(columns,'div','qp-match-column');
@@ -1093,6 +1128,8 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                     line.dataset.rowIndex=String(index);
                     add(line,'span','qp-row-label',alphabeticLabel(index,true));
                     add(line,'span','qp-match-item-text',cleanPrintQuestion(item,'matching'));
+                    // Matching marks belong at the far-right edge of Column B.
+                    add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
                 });
             }
         }
@@ -1106,14 +1143,15 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                 markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const list=add(block,'ol','qp-multiple-question-list');
-                list.type='a';
+                list.style.listStyle='none';
                 items.forEach((child,index)=>{
                     const line=add(list,'li','qp-multiple-question-item');
                     line.dataset.rowIndex=String(index);
-                    add(line,'span','qp-row-label',alphabeticLabel(index,false));
+                    add(line,'span','qp-row-label','');
                     add(line,'span','qp-subquestion-text',child);
                     add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
                 });
+                applySubQuestionMarkers(question,list);
             }
         }
 
@@ -1224,22 +1262,32 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
             const list=question.querySelector('.qp-multiple-question-list');
             if(!list) return;
             const items=[...list.children];
-            if(items.some(item=>item.querySelector('.qp-row-mark'))) return;
-            const values=distributeGroupMarks(marks,items.length);
-            markGroupQuestion(question,marks);
-            items.forEach((item,index)=>{
-                const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,false);
-                const text=document.createElement('span'); text.className='qp-subquestion-text'; text.textContent=item.textContent;
-                const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=formatGroupMark(values[index]);
-                item.textContent=''; item.append(label,text,mark); item.classList.add('qp-multiple-question-item'); item.dataset.rowIndex=String(index);
-            });
+            const hasAnyMarks=items.some(item=>item.querySelector('.qp-row-mark'));
+            if(!hasAnyMarks){
+                const values=distributeGroupMarks(marks,items.length);
+                markGroupQuestion(question,marks);
+                items.forEach((item,index)=>{
+                    const label=item.querySelector('.qp-row-label')||document.createElement('span'); label.className='qp-row-label';
+                    const text=item.querySelector('.qp-subquestion-text')||document.createElement('span'); text.className='qp-subquestion-text';
+                    const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=formatGroupMark(values[index]);
+                    const rawText=text.textContent||item.textContent;
+                    text.textContent=rawText;
+                    item.textContent=''; item.append(label,text,mark); item.classList.add('qp-multiple-question-item'); item.dataset.rowIndex=String(index);
+                });
+            }
+            applySubQuestionMarkers(question,list);
         }else{
             const lists=question.querySelectorAll('.qp-match-list');
-            if(lists.length<2 || !lists[0].children.length) return;
+            if(lists.length<2 || !lists[0].children.length || !lists[1].children.length) return;
             const leftRows=[...lists[0].children];
+            const rightRows=[...lists[1].children];
             const values=distributeGroupMarks(marks,leftRows.length);
-            const hasAnyMarks=leftRows.some(item=>item.querySelector('.qp-row-mark'));
+            const leftMarkTexts=leftRows.map(item=>item.querySelector('.qp-row-mark')?.textContent?.trim()||'');
+            const rightMarkTexts=rightRows.map(item=>item.querySelector('.qp-row-mark')?.textContent?.trim()||'');
+            const hasAnyMarks=leftMarkTexts.some(Boolean)||rightMarkTexts.some(Boolean);
             if(!hasAnyMarks) markGroupQuestion(question,marks);
+
+            // Keep Column A as a clean numbered list with no marks beside it.
             leftRows.forEach((item,index)=>{
                 const oldLabel=item.querySelector('.qp-row-label');
                 const oldText=item.querySelector('.qp-match-item-text');
@@ -1247,22 +1295,25 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                 const rawText=oldText?.textContent ?? [...item.childNodes].filter(child=>child!==oldLabel && child!==oldMark).map(child=>child.textContent||'').join(' ');
                 const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=String(index+1)+'.';
                 const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=cleanPrintQuestion(rawText,'matching');
-                const mark=oldMark||document.createElement('span'); mark.className='qp-row-mark';
-                if(!oldMark) mark.textContent=formatGroupMark(values[index]);
-                item.textContent=''; item.append(label,text,mark); item.classList.add('qp-match-row'); item.dataset.rowIndex=String(index);
+                item.textContent=''; item.append(label,text); item.classList.add('qp-match-row'); item.dataset.rowIndex=String(index);
             });
-            [...lists[1].children].forEach((item,index)=>{
+
+            // Move old marks from Column A, or retain marks already on Column B.
+            rightRows.forEach((item,index)=>{
                 const oldLabel=item.querySelector('.qp-row-label');
                 const oldText=item.querySelector('.qp-match-item-text');
-                const rawText=oldText?.textContent ?? [...item.childNodes].filter(child=>child!==oldLabel).map(child=>child.textContent||'').join(' ');
+                const oldMark=item.querySelector('.qp-row-mark');
+                const rawText=oldText?.textContent ?? [...item.childNodes].filter(child=>child!==oldLabel && child!==oldMark).map(child=>child.textContent||'').join(' ');
                 const label=document.createElement('span'); label.className='qp-row-label'; label.textContent=alphabeticLabel(index,true);
                 const text=document.createElement('span'); text.className='qp-match-item-text'; text.textContent=cleanPrintQuestion(rawText,'matching');
-                item.textContent=''; item.append(label,text); item.classList.add('qp-match-option'); item.dataset.rowIndex=String(index);
+                const markText=rightMarkTexts[index]||leftMarkTexts[index]||formatGroupMark(values[index]??0);
+                const mark=document.createElement('span'); mark.className='qp-row-mark'; mark.textContent=markText;
+                item.textContent=''; item.append(label,text,mark); item.classList.add('qp-match-option'); item.dataset.rowIndex=String(index);
             });
         }
     });
-    // Per-pair marks remain aligned at the far right of Column A. They are not
-    // inserted between columns and are never removed by post-render cleanup.
+    // Matching marks now sit at the far-right edge of Column B, never Column A.
+
     document.querySelectorAll('.qp-match-list').forEach(list=>{
         list.style.listStyle='none';
         list.style.paddingLeft='0';
@@ -2620,4 +2671,16 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
   if(selected)activate(selected.dataset.ribbonTarget,false);
 })();
 </script>
+
+<style id="qp-matching-column-b-mark-placement">
+/* Column A contains only numbered prompts. Marks sit at the far-right edge
+   of each displayed option in Column B, on screen and in print. */
+.qp-match-columns{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:start!important}
+.qp-match-column{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important}
+.qp-match-list{display:flex!important;flex-direction:column!important;width:100%!important;min-width:0!important;list-style:none!important;padding:0!important;margin:0!important}
+.qp-match-row{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;align-items:start!important;justify-content:stretch!important;column-gap:1.5mm!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.qp-match-row .qp-row-mark{display:none!important}
+.qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;align-items:start!important;justify-content:stretch!important;column-gap:1.5mm!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+.qp-match-option .qp-row-mark{display:inline-flex!important;align-items:flex-start!important;justify-self:end!important;min-width:6mm!important;width:auto!important;margin:0!important;padding:0!important;text-align:right!important;white-space:nowrap!important}
+</style>
 {% endblock %}

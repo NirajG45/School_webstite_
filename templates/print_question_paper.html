@@ -773,6 +773,15 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
                 <select id="qp-pages-per-sheet" class="qp-native-setting" aria-hidden="true" tabindex="-1" disabled><option value="1" selected>Single Page (1 copy)</option><option value="2">Double Page (2 copies per sheet)</option></select>
                 <p class="qp-control-hint" id="qp-pages-hint">Two-copy printing is available in Landscape mode.</p>
             </section>
+            <section class="qp-control qp-layout-card" aria-label="Question spacing">
+                <div class="qp-control-label"><i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i> Question spacing</div>
+                <select id="qp-question-density" class="qp-density-select" aria-label="Choose question spacing">
+                    <option value="compact" selected>Compact - more questions per page</option>
+                    <option value="balanced">Balanced - standard spacing</option>
+                    <option value="spacious">Spacious - extra breathing room</option>
+                </select>
+                <p class="qp-control-hint">Compact is the default and reduces gaps between generated sub-questions.</p>
+            </section>
         </div>
     </div>
     <div class="qp-ribbon-panel" id="qp-ribbon-panel-design" role="tabpanel" aria-labelledby="qp-ribbon-tab-design" hidden><section class="qp-watermark-panel no-print" aria-label="Watermark settings">
@@ -1234,6 +1243,14 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         }
     });
 
+    // Enforce one typographic size for all question text/options, regardless of
+    // language or legacy rich-text inline formatting. The toolbar changes the
+    // paper-wide size variable instead of styling only a selected fragment.
+    document.querySelectorAll('#qp-sheet .qp-question .qp-q-content, #qp-sheet .qp-question .qp-q-content *, #qp-sheet .qp-question .qp-q-num, #qp-sheet .qp-question .qp-q-marks').forEach(node=>{
+        if(node.style) node.style.removeProperty('font-size');
+        if(node.getAttribute && !String(node.getAttribute('style')||'').trim()) node.removeAttribute('style');
+    });
+
     document.querySelectorAll('.qp-question-extra').forEach(node=>{
         if(node.closest('.qp-q-content[data-print-saved=\"1\"]')) return;
         renderQuestionExtra(node);
@@ -1265,6 +1282,8 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
 
     const guidanceToggle=document.getElementById('qp-show-marking-guidance');
     if(guidanceToggle){
+        guidanceToggle.checked=true;
+        document.body.classList.remove('qp-hide-guidance');
         guidanceToggle.addEventListener('change',()=>{
             document.body.classList.toggle('qp-hide-guidance',!guidanceToggle.checked);
             if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
@@ -1536,7 +1555,10 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         if(!node || !properties) return;
         const family=properties.fontFamily;
         if(family && QUESTION_PAPER_FONTS.includes(family)) node.style.setProperty('font-family','"'+family.replace(/"/g,'')+'"','important');
-        if(Number.isFinite(Number(properties.fontSize)) && Number(properties.fontSize)>=6 && Number(properties.fontSize)<=36) node.style.setProperty('font-size',Number(properties.fontSize)+'pt','important');
+        if(Number.isFinite(Number(properties.fontSize)) && Number(properties.fontSize)>=6 && Number(properties.fontSize)<=36){
+            const size=Number(properties.fontSize)+'pt';
+            ['qp-sheet','qp-rendered-pages'].forEach(id=>{const root=document.getElementById(id);if(root)root.style.setProperty('--qp-unified-question-font-size',size);});
+        }
         if(/^#[0-9a-f]{6}$/i.test(properties.color||'')) node.style.setProperty('color',properties.color.toLowerCase(),'important');
         if(/^#[0-9a-f]{6}$/i.test(properties.backgroundColor||'')) node.style.setProperty('background-color',properties.backgroundColor.toLowerCase(),'important');
         if(['bold','normal','100','200','300','400','500','600','700','800','900'].includes(String(properties.fontWeight||''))) node.style.setProperty('font-weight',String(properties.fontWeight),'important');
@@ -2049,6 +2071,7 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
     const orientationSelect = document.getElementById('qp-orientation');
     const columnsSelect = document.getElementById('qp-columns');
     const pagesSelect = document.getElementById('qp-pages-per-sheet');
+    const densitySelect = document.getElementById('qp-question-density');
     const pagesHint = document.getElementById('qp-pages-hint');
     const columnsHint = document.getElementById('qp-columns-hint');
     const stage = document.getElementById('qp-print-stage');
@@ -2072,7 +2095,9 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         return {
             orientation,
             twoUp,
-            columns: columnsSelect && columnsSelect.value === '2' ? 2 : 1
+            columns: columnsSelect && columnsSelect.value === '2' ? 2 : 1,
+            questionDensity: densitySelect && ['compact','balanced','spacious'].includes(densitySelect.value)
+                ? densitySelect.value : 'compact'
         };
     }
 
@@ -2114,6 +2139,7 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
             else if(button.dataset.layoutSelect==='qp-pages-per-sheet') window.setQpPagesPerSheet(value);
         });
     });
+    if (densitySelect) densitySelect.addEventListener('change', scheduleRebuild);
 
     function clonePageHeader(target) {
         const header = document.createElement('div');
@@ -2261,6 +2287,8 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         const settings = currentSettings();
         updateControls(settings);
         renderedPages.innerHTML = '';
+        renderedPages.dataset.questionDensity = settings.questionDensity;
+        stage.dataset.questionDensity = settings.questionDensity;
         stage.classList.toggle('qp-layout-two-up', settings.twoUp);
 
         const sourceSections = [...sourceSheet.querySelectorAll('.qp-section')];
@@ -2705,5 +2733,108 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
 .qp-match-row .qp-row-mark{display:none!important}
 .qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;align-items:start!important;justify-content:stretch!important;column-gap:1.5mm!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
 .qp-match-option .qp-row-mark{display:inline-flex!important;align-items:flex-start!important;justify-self:end!important;min-width:6mm!important;width:auto!important;margin:0!important;padding:0!important;text-align:right!important;white-space:nowrap!important}
+</style>
+
+<style id="qp-a4-space-optimization">
+/* A4 page-density controls. Compact is the default, but each user can switch
+   to balanced or spacious spacing in the Layout ribbon. Only generated
+   multiple-question groups are tightened; normal questions keep their style. */
+#qp-ribbon-panel-layout .qp-layout-controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+#qp-ribbon-panel-layout .qp-density-select{display:block;width:100%;min-width:0;min-height:40px;padding:8px 30px 8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033;font:700 12px/1.25 system-ui,sans-serif}
+@media(max-width:1100px){ #qp-ribbon-panel-layout .qp-layout-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){ #qp-ribbon-panel-layout .qp-layout-controls{grid-template-columns:1fr}}
+
+#qp-rendered-pages[data-question-density="compact"] .qp-section-fragment{margin-bottom:5px!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"]{margin-bottom:2px!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-q-text{line-height:1.2!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-extra-block{margin:0!important;padding:0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-list{margin:.55mm 0 .65mm!important;padding:0!important;gap:.45mm!important;line-height:1.18!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-item{grid-template-columns:max-content minmax(0,1fr) 4mm!important;column-gap:.7mm!important;row-gap:0!important;padding:0!important;line-height:1.18!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-subquestion-text,
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-row-label,
+#qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-row-mark{line-height:1.18!important;margin:0!important;padding-top:0!important;padding-bottom:0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-rendered-sheet[data-class-band="early"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-list,
+#qp-rendered-pages[data-question-density="compact"] .qp-half-sheet[data-class-band="early"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-list{line-height:1.28!important;gap:.7mm!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-rendered-sheet[data-class-band="early"] .qp-question[data-question-type="multiple_questions"] .qp-subquestion-text,
+#qp-rendered-pages[data-question-density="compact"] .qp-half-sheet[data-class-band="early"] .qp-question[data-question-type="multiple_questions"] .qp-subquestion-text{line-height:1.28!important}
+
+#qp-rendered-pages[data-question-density="balanced"] .qp-section-fragment{margin-bottom:8px!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"]{margin-bottom:4px!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-extra-block{margin:1px 0 2px!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-list{margin:1mm 0 1.5mm!important;padding:0!important;gap:1.2mm!important;line-height:1.25!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-item{padding:.2mm 0!important;line-height:1.25!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-subquestion-text,
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-row-label,
+#qp-rendered-pages[data-question-density="balanced"] .qp-question[data-question-type="multiple_questions"] .qp-row-mark{line-height:1.25!important}
+
+/* Keep wrapped child questions readable on narrow mobile previews too. */
+#qp-rendered-pages .qp-question[data-question-type="multiple_questions"] .qp-subquestion-text{overflow-wrap:anywhere;word-break:normal}
+@media print{
+  #qp-ribbon-panel-layout{display:none!important}
+  #qp-rendered-pages[data-question-density="compact"] .qp-question[data-question-type="multiple_questions"] .qp-multiple-question-list{gap:.45mm!important}
+}
+
+<style id="qp-unified-question-typography-and-spacing">
+/* One identical point size for Hindi, English, question text and every option.
+   A single paper-wide variable keeps typography stable through pagination. */
+#qp-sheet,#qp-rendered-pages{--qp-unified-question-font-size:11pt}
+#qp-sheet .qp-question .qp-q-text,
+#qp-sheet .qp-question .qp-q-num,
+#qp-sheet .qp-question .qp-q-marks,
+#qp-sheet .qp-question .qp-q-content,
+#qp-sheet .qp-question .qp-q-content *,
+#qp-sheet .qp-question .qp-answer-choices,
+#qp-sheet .qp-question .qp-answer-choices *,
+#qp-sheet .qp-question .qp-multiple-question-list,
+#qp-sheet .qp-question .qp-multiple-question-list *,
+#qp-sheet .qp-question .qp-match-columns,
+#qp-sheet .qp-question .qp-match-columns *,
+#qp-rendered-pages .qp-question .qp-q-text,
+#qp-rendered-pages .qp-question .qp-q-num,
+#qp-rendered-pages .qp-question .qp-q-marks,
+#qp-rendered-pages .qp-question .qp-q-content,
+#qp-rendered-pages .qp-question .qp-q-content *,
+#qp-rendered-pages .qp-question .qp-answer-choices,
+#qp-rendered-pages .qp-question .qp-answer-choices *,
+#qp-rendered-pages .qp-question .qp-multiple-question-list,
+#qp-rendered-pages .qp-question .qp-multiple-question-list *,
+#qp-rendered-pages .qp-question .qp-match-columns,
+#qp-rendered-pages .qp-question .qp-match-columns *{
+  font-size:var(--qp-unified-question-font-size,11pt)!important;
+  line-height:1.28!important;
+}
+/* Compact means evenly spaced, not squeezed or inconsistently sized. */
+#qp-rendered-pages[data-question-density="compact"] .qp-section-fragment{margin-bottom:4px!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question{margin-top:0!important;margin-bottom:3px!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-q-content p{margin:0 0 2px!important;padding:0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-extra-block{margin:1px 0!important;padding:0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-multiple-question-list,
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-match-list{display:flex!important;flex-direction:column!important;gap:.65mm!important;margin:.65mm 0!important;padding:0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-multiple-question-item{padding:0!important;margin:0!important;column-gap:1mm!important;row-gap:0!important;align-items:start!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-answer-choices{column-gap:3mm!important;row-gap:.8mm!important;margin-top:1mm!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-match-columns{gap:1.5mm 4mm!important;margin:1mm 0!important}
+#qp-rendered-pages[data-question-density="compact"] .qp-question .qp-match-list li{padding:0!important;margin:0!important;min-height:0!important}
+/* Density presets alter gaps only; font size and line-height remain identical. */
+#qp-rendered-pages[data-question-density="balanced"] .qp-question{margin-bottom:6px!important}
+#qp-rendered-pages[data-question-density="balanced"] .qp-question .qp-multiple-question-list,
+#qp-rendered-pages[data-question-density="balanced"] .qp-question .qp-match-list{gap:1.2mm!important}
+#qp-rendered-pages[data-question-density="spacious"] .qp-question{margin-bottom:9px!important}
+#qp-rendered-pages[data-question-density="spacious"] .qp-question .qp-multiple-question-list,
+#qp-rendered-pages[data-question-density="spacious"] .qp-question .qp-match-list{gap:2mm!important}
+@media print{
+  #qp-rendered-pages .qp-question .qp-q-text,
+  #qp-rendered-pages .qp-question .qp-q-num,
+  #qp-rendered-pages .qp-question .qp-q-marks,
+  #qp-rendered-pages .qp-question .qp-q-content,
+  #qp-rendered-pages .qp-question .qp-q-content *,
+  #qp-rendered-pages .qp-question .qp-answer-choices,
+  #qp-rendered-pages .qp-question .qp-answer-choices *,
+  #qp-rendered-pages .qp-question .qp-multiple-question-list,
+  #qp-rendered-pages .qp-question .qp-multiple-question-list *,
+  #qp-rendered-pages .qp-question .qp-match-columns,
+  #qp-rendered-pages .qp-question .qp-match-columns *{font-size:var(--qp-unified-question-font-size,11pt)!important;line-height:1.28!important}
+}
+</style>
+
 </style>
 {% endblock %}

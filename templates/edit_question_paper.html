@@ -197,7 +197,7 @@
 .qpe-mark-distribution.qpe-mark-warning{border-color:#fcd34d;background:#fffbeb;color:#92400e}
 .saved-multiple-preview li{display:flex;align-items:flex-start;gap:8px;justify-content:space-between;padding:3px 0}
 .saved-multiple-preview .qpe-saved-row-mark{white-space:nowrap;font-weight:850;color:#334155}
-.qpe-section-number-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 7px;background:#fff;border:1px solid #dbeafe;border-radius:8px}
+.qpe-global-number-tools{margin:0 0 14px;padding:9px 10px;justify-content:flex-start}.qpe-section-number-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 7px;background:#fff;border:1px solid #dbeafe;border-radius:8px}
 .qpe-section-number-tools select,.qpe-section-number-tools input{height:31px;border:1px solid #cbd5e1;border-radius:7px;padding:4px 7px;font:11px system-ui,sans-serif;color:#172033;background:#fff}
 .qpe-section-number-tools input{width:62px;text-align:center}
 .qpe-section-number-tools .qpe-btn{padding:6px 8px;font-size:10px}
@@ -453,6 +453,14 @@
                 <span>Total saved: {{ total_questions }} questions</span>
                 <span>Total marks: {{ saved_marks }}</span>
             </div>
+            <div class="qpe-section-number-tools qpe-global-number-tools" aria-label="Apply numbering to every section">
+                <strong style="font-size:11px;color:#1e3a8a">All sections:</strong>
+                <select id="all-section-number-style" aria-label="Numbering style for all sections">
+                    <option value="lower-alpha" selected>a, b, c…</option><option value="upper-alpha">A, B, C…</option><option value="lower-roman">i, ii, iii…</option><option value="upper-roman">I, II, III…</option><option value="number">1, 2, 3…</option><option value="blue-dot">Blue dot</option><option value="blue-circle">Blue circle</option><option value="blue-square">Blue square</option><option value="dash">Dash</option><option value="none">No marker</option>
+                </select>
+                <label style="font-size:10px;font-weight:700;color:#64748b">Start <input id="all-section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting number for all sections"></label>
+                <button type="button" class="qpe-btn qpe-primary" id="apply-all-section-numbering"><i class="fa-solid fa-list-ol"></i> Apply to all sections</button>
+            </div>
 
             {% if grouped_questions %}
                 {% for section, qs in grouped_questions.items() %}
@@ -468,7 +476,7 @@
                                     <select class="section-number-style" aria-label="Question marker style">
                                         <option value="number">1, 2, 3…</option>
                                         <option value="upper-alpha">A, B, C…</option>
-                                        <option value="lower-alpha">a, b, c…</option>
+                                        <option value="lower-alpha" selected>a, b, c…</option>
                                         <option value="upper-roman">I, II, III…</option>
                                         <option value="lower-roman">i, ii, iii…</option>
                                         <option value="blue-dot">Blue dot</option>
@@ -1710,7 +1718,7 @@
         document.querySelectorAll('.section-group').forEach(group=>{
             const cards=[...group.querySelectorAll('.saved-q-card')];
             const first=cards.find(card=>card.dataset.markerStyle);
-            const style=first?.dataset.markerStyle||'number';
+            const style=first?.dataset.markerStyle||'lower-alpha';
             const start=Number(first?.dataset.markerStart)||1;
             const select=group.querySelector('.section-number-style');
             const input=group.querySelector('.section-number-start');
@@ -1785,6 +1793,35 @@
             finally{button.disabled=false;button.innerHTML=oldLabel;}
         });
     });
+
+    // Apply one numbering style to every question across every section.
+    const applyAllNumbering=document.getElementById('apply-all-section-numbering');
+    if(applyAllNumbering){
+        applyAllNumbering.addEventListener('click',async()=>{
+            const groups=[...document.querySelectorAll('.section-group')];
+            const style=document.getElementById('all-section-number-style').value;
+            const start=Math.max(1,Math.min(999,Number(document.getElementById('all-section-number-start').value)||1));
+            const cards=groups.flatMap(group=>[...group.querySelectorAll('.saved-q-card')].map(card=>({group,card})));
+            if(!cards.length)return;
+            const old=applyAllNumbering.innerHTML;applyAllNumbering.disabled=true;applyAllNumbering.textContent='Applying…';
+            try{
+                for(const {group,card} of cards){
+                    const type=card.dataset.questionType||'normal';
+                    const options=optionsObjectForStorage(card.dataset.options||'',type);
+                    options._qpe_display={...(options._qpe_display||{}),marker_style:style,start_number:start};
+                    const payload={section_name:group.dataset.sectionName||'General',question_type:type,question_text:cleanQuestionText(card.dataset.questionText||'',type),options:JSON.stringify(options),marks:Number(card.dataset.marks)||1,lines:Number(card.dataset.lines)||0};
+                    const response=await fetch('/api/question-papers/question/'+encodeURIComponent(card.dataset.questionId)+'/update',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)});
+                    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to update all-section numbering.');
+                    card.dataset.options=JSON.stringify(options);card.querySelector('.saved-question-options')?.setAttribute('data-options',JSON.stringify(options));
+                    updateSavedCardMarker(card,style,start,[...group.querySelectorAll('.saved-q-card')].indexOf(card)+1);
+                }
+                groups.forEach(group=>{const sel=group.querySelector('.section-number-style'),inp=group.querySelector('.section-number-start');if(sel)sel.value=style;if(inp)inp.value=start;});
+                const status=document.createElement('span');status.className='qpe-tag';status.textContent='All sections updated';applyAllNumbering.parentElement.appendChild(status);
+                setTimeout(()=>status.remove(),3500);
+            }catch(error){alert(error.message+' Earlier successful updates remain saved.');}
+            finally{applyAllNumbering.disabled=false;applyAllNumbering.innerHTML=old;}
+        });
+    }
 
     // Saved question selection and delete APIs
     const apiUrl={{ url_for('api_delete_questions',paper_id=paper['id'])|tojson }};

@@ -99,6 +99,8 @@
 .qp-section{width:100%;margin:0 0 5px;break-inside:auto;page-break-inside:auto}
 .qp-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-weight:800;font-size:9.7pt;line-height:1.15;margin:0 0 3px;padding:0 0 2px;border-bottom:.5px solid #777;break-after:avoid;page-break-after:avoid}
 .qp-section-heading span:last-child{white-space:nowrap;text-align:right;font-size:8.5pt}
+.qp-question[data-question-type="multiple_questions"] .qp-q-text{font-weight:800!important}
+.qp-group-total-marks{flex:0 0 auto;margin-left:auto;padding-left:2mm;font-weight:800;white-space:nowrap;text-align:right;font-size:.9em}
 .qp-question{display:grid;grid-template-columns:6.5mm minmax(0,1fr);align-items:start;column-gap:1.2mm;margin:0 0 4px;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid;}
 .qp-q-num{grid-column:1;font-weight:800;white-space:nowrap;line-height:1.2}
 .qp-q-content{grid-column:2;min-width:0}
@@ -163,6 +165,7 @@
     .qp-control-hint{min-height:0}
 }
 @media screen and (max-width:680px){
+  .qp-page-shell{width:100%;max-width:100%;padding:8px!important;box-sizing:border-box}.qp-toolbar,.qp-ribbon,.qp-rendered-pages{max-width:100%;min-width:0}.qp-toolbar-head,.qp-toolbar-footer{flex-wrap:wrap}.qp-rendered-pages{overflow-x:auto}.qp-ribbon-panels{min-width:0}.qp-image-tools>*{max-width:100%;min-width:0}
     .qp-page-shell{padding:0 0 18px}
     .qp-toolbar{gap:15px;padding:16px;margin:0 0 14px;border-radius:14px}
     .qp-toolbar-head{gap:10px}
@@ -440,6 +443,7 @@
 .qp-edit-btn.qp-edit-primary:hover{background:#115e59}
 .qp-edit-btn:disabled{opacity:.5;cursor:not-allowed}
 .qp-edit-status{margin-left:auto;color:#64748b;font:600 11px/1.4 system-ui,sans-serif}
+.qp-footer-subject-scope{display:flex;align-items:center;gap:8px;margin:8px 0;padding:9px 11px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1e3a8a;font:700 11px system-ui,sans-serif}
 .qp-footer-panel{margin:0 0 14px;padding:14px 16px;background:#fff;border:1px solid #dce5ef;border-radius:13px;box-shadow:0 4px 16px rgba(15,23,42,.05)}
 .qp-footer-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .qp-footer-panel-head strong{font-size:13px;color:#172033}
@@ -480,11 +484,12 @@
 .qp-watermark-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #edf1f6}
 #qp-watermark-status{font:11px/1.45 system-ui,sans-serif;color:#64748b}
 @media(max-width:900px){.qp-watermark-grid{grid-template-columns:1fr}}
-@media(max-width:560px){.qp-watermark-grid,.qp-watermark-controls{grid-template-columns:1fr}.qp-watermark-check{padding-top:0}.qp-image-tools{align-items:flex-start}.qp-image-size-control{flex-wrap:wrap}}
+@media(max-width:560px){.qp-footer-subject-scope{align-items:flex-start}.qp-watermark-grid,.qp-watermark-controls{grid-template-columns:1fr}.qp-watermark-check{padding-top:0}.qp-image-tools{align-items:flex-start}.qp-image-size-control{flex-wrap:wrap}}
 @media print{
   .qp-editor-toolbar,.qp-footer-panel,.qp-watermark-panel{display:none!important}
   .qp-rendered-pages .qp-q-content[contenteditable="true"]{outline:0!important}
   .qp-rendered-pages .qp-q-content img.qp-image-active{outline:0!important}
+  .qp-q-content img.qp-inserted-image{max-width:100%!important;height:auto!important;object-fit:contain;break-inside:avoid;page-break-inside:avoid}
 }
 
 </style>
@@ -550,8 +555,9 @@
 </style>
 
 <style id="qp-qpe-feature-upgrades">
-.qp-marking-guidance{display:none!important;margin:2mm 0 1mm;padding:1.5mm 2mm;border-left:1mm solid #d97706;background:#fffbeb;color:#78350f;font-size:.82em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;page-break-inside:avoid}
-body.qp-show-guidance .qp-marking-guidance{display:block!important}
+.qp-section-heading{flex-wrap:wrap}
+.qp-section-heading>.qp-section-guidance{display:block!important;flex:0 0 100%;width:100%;box-sizing:border-box;margin:1mm 0 0;padding:0;border:0;background:none;color:inherit;font-family:inherit;font-size:inherit;font-weight:400;line-height:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+body.qp-hide-guidance .qp-section-guidance{display:none!important}
 .qp-guidance-toggle{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #fcd34d;border-radius:8px;background:#fffbeb;color:#78350f;font-size:11px;font-weight:700}
 .qp-guidance-toggle input{accent-color:#b45309}
 .qp-match-row{grid-template-columns:max-content minmax(0,1fr) max-content!important}
@@ -634,8 +640,8 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
 .qp-match-row .qp-row-mark{display:none!important}
 .qp-match-option{display:grid!important;grid-template-columns:max-content minmax(0,1fr) max-content!important;column-gap:2mm!important;align-items:start!important}
 .qp-match-option .qp-row-mark{display:inline-flex!important;min-width:6mm!important;width:auto!important;margin:0 0 0 2mm!important;padding:0!important;justify-self:end!important;text-align:right!important;white-space:nowrap!important}
-.qp-marking-guidance{display:none!important}
-body.qp-show-guidance .qp-marking-guidance{display:block!important}
+.qp-section-guidance{display:block!important}
+body.qp-hide-guidance .qp-section-guidance{display:none!important}
 </style>
 <script id="qp-document-title">
 (function(){
@@ -710,7 +716,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         </div>
         
         
-        <label class="qp-guidance-toggle" title="Teacher-only notes are hidden from student copies by default"><input type="checkbox" id="qp-show-marking-guidance"> Teacher copy: include marking guidance</label>
+        <label class="qp-guidance-toggle" title="Show or hide expected answers and marking guidance"><input type="checkbox" id="qp-show-marking-guidance" checked> Include expected answers / marking guidance on paper</label>
         <button type="button" class="qp-edit-btn" id="qp-delete-question" disabled><i class="fa-solid fa-trash"></i> Delete question</button>
         <button type="button" class="qp-edit-btn qp-edit-primary" id="qp-save-edits"><i class="fa-solid fa-floppy-disk"></i> Save preview edits</button>
         <span class="qp-edit-status" id="qp-edit-status" role="status" aria-live="polite">Click question text to edit. Use Ctrl+C / Ctrl+X / Ctrl+V for clipboard.</span>
@@ -804,6 +810,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
     </div>
     <div class="qp-ribbon-panel" id="qp-ribbon-panel-footer" role="tabpanel" aria-labelledby="qp-ribbon-tab-footer" hidden><section class="qp-footer-panel no-print" aria-label="Printed page footer settings">
         <div class="qp-footer-panel-head"><strong><i class="fa-solid fa-message"></i> Footer settings</strong><span class="qp-qpe-count" id="qp-footer-count">{{ footer_messages|length }}/3 saved</span></div>
+        <label class="qp-footer-subject-scope"><input type="checkbox" id="qp-footer-all-subject-classes"> Apply this footer to every class of this subject</label>
         <div class="qp-footer-options">
             <label class="qp-footer-enable"><input type="checkbox" id="qp-footer-enabled" {% if selected_footer_enabled %}checked{% endif %}> Enable footer on printed pages</label>
             <label class="qp-watermark-field" style="min-width:160px">Footer alignment<select id="qp-footer-alignment" class="qp-footer-align-select"><option value="left" {% if selected_footer_alignment == 'left' %}selected{% endif %}>Left</option><option value="center" {% if selected_footer_alignment != 'left' and selected_footer_alignment != 'right' %}selected{% endif %}>Center</option><option value="right" {% if selected_footer_alignment == 'right' %}selected{% endif %}>Right</option></select></label>
@@ -1059,8 +1066,15 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
 
     function markGroupQuestion(question,total){
         if(!question) return;
+        const value=Math.max(0,Number(String(total).replace(/[^0-9.]/g,''))||0);
         question.classList.add('qp-distributed-marks');
-        question.dataset.groupTotalMarks=String(Math.max(0,Number(total)||0));
+        question.dataset.groupTotalMarks=String(value);
+        const top=question.querySelector('.qp-q-top');
+        if(top){
+            let badge=top.querySelector('.qp-group-total-marks');
+            if(!badge){badge=document.createElement('span');badge.className='qp-group-total-marks';top.appendChild(badge);}
+            badge.textContent='('+formatGroupMark(value)+' Marks)';
+        }
     }
 
     function renderQuestionExtra(node){
@@ -1225,30 +1239,34 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         renderQuestionExtra(node);
     });
 
-    // Expected answers/marking guidance are teacher-only by default. They are
-    // sourced from each question's structured options and travel with pagination.
-    function renderQuestionMarkingGuidance(question){
-        const content=question.querySelector('.qp-q-content');
-        if(!content || content.querySelector('.qp-marking-guidance')) return;
-        const data=parseData(question.dataset.questionOptions||'');
-        const note=String(data.marking_guidance??data.expected_answer??data.answer??'').trim();
-        if(!note) return;
+    // Add one plain-text marking-guidance note to the section heading.
+    // Repeated notes from individual questions are collapsed into one note;
+    // no question number or explanatory label is printed.
+    function renderSectionMarkingGuidance(section){
+        if(!section) return;
+        const heading=section.querySelector(':scope > .qp-section-heading');
+        if(!heading || heading.querySelector(':scope > .qp-section-guidance')) return;
+
+        const notes=[...section.querySelectorAll(':scope > .qp-question')].map(question=>{
+            const data=parseData(question.dataset.questionOptions||'');
+            return String(data.marking_guidance??data.expected_answer??data.answer??'').trim();
+        }).filter(Boolean);
+        const uniqueNotes=[...new Set(notes)];
+        if(!uniqueNotes.length) return;
+
         const block=document.createElement('div');
-        block.className='qp-marking-guidance';
+        block.className='qp-section-guidance';
         block.setAttribute('contenteditable','false');
-        const label=document.createElement('strong');
-        label.textContent='Expected answer / marking guidance: ';
-        const text=document.createElement('span');
-        text.textContent=note;
-        block.append(label,text);
-        content.appendChild(block);
+        block.textContent=uniqueNotes.join(' ');
+        // Inside the heading, so the section divider is drawn beneath the note.
+        heading.appendChild(block);
     }
-    document.querySelectorAll('.qp-question').forEach(renderQuestionMarkingGuidance);
+    document.querySelectorAll('.qp-section').forEach(renderSectionMarkingGuidance);
 
     const guidanceToggle=document.getElementById('qp-show-marking-guidance');
     if(guidanceToggle){
         guidanceToggle.addEventListener('change',()=>{
-            document.body.classList.toggle('qp-show-guidance',guidanceToggle.checked);
+            document.body.classList.toggle('qp-hide-guidance',!guidanceToggle.checked);
             if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
         });
     }
@@ -1404,10 +1422,11 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
     let watermarkDirty = false;
     let watermarkPendingSave = null;
     let watermarkSettings = {
-        enabled:false, text:'', show_logo:false, opacity:0.14,
+        enabled:!!WATERMARK_LOGO_URL, text:'', show_logo:!!WATERMARK_LOGO_URL, opacity:0.14,
         font_size:48, logo_size:42, rotation:0, color:'#64748b', font_family:'Times New Roman',
         ...(WATERMARK_INITIAL && typeof WATERMARK_INITIAL === 'object' ? WATERMARK_INITIAL : {})
     };
+    if(WATERMARK_LOGO_URL && !(WATERMARK_INITIAL && Object.keys(WATERMARK_INITIAL).length)){ watermarkSettings.enabled=true; watermarkSettings.show_logo=true; }
 
     function setStatus(message, kind){
         if(!status) return;
@@ -1733,9 +1752,10 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
     imageInput.addEventListener('change', async ()=>{
         const file = imageInput.files && imageInput.files[0];
         if(!file) return;
-        if(!/^image\/(png|jpeg|webp)$/.test(file.type)){
-            setStatus('Choose a PNG, JPG or WEBP image.', 'error'); imageInput.value=''; return;
+        if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)){
+            setStatus('Choose a PNG, JPG, WEBP or GIF image.', 'error'); imageInput.value=''; return;
         }
+        if(file.size>12*1024*1024){setStatus('Image is larger than 12 MB. Please resize it and try again.', 'error');imageInput.value='';return;}
         const formData = new FormData();
         formData.append('image', file);
         imageButton.disabled = true;
@@ -1749,7 +1769,8 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
             const image = document.createElement('img');
             image.src = result.url;
             image.alt = file.name.replace(/\.[^.]+$/, '').slice(0, 100) || 'Inserted question image';
-            image.width = Math.max(80, Math.min(600, result.width > 0 ? Math.round(Math.min(result.width, 300)) : 220));
+            image.width = Math.max(80, Math.min(600, result.width > 0 ? Math.round(Math.min(result.width, 600)) : 220));
+            image.style.maxWidth='100%';image.style.height='auto';image.style.objectFit='contain';
             image.dataset.imageId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID().replace(/-/g,'') : ('img'+Date.now()+Math.random().toString(36).slice(2,8));
             image.dataset.rotate = '0';
             image.className = 'qp-inserted-image';
@@ -1945,7 +1966,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         if(!message){ footerStatus.textContent='Write a footer message first.'; return; }
         footerSave.disabled=true;
         try{
-            const response=await fetch(FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message})});
+            const response=await fetch(FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message, scope:document.getElementById('qp-footer-all-subject-classes')?.checked?'subject_all_classes':'this_paper'})});
             const data=await readJson(response);
             refreshFooterList(data.messages,data.selected);
             window.qpCurrentFooterMessage = data.selected || '';
@@ -1963,7 +1984,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         const del=event.target.closest('.qp-footer-delete');
         try{
             if(use){
-                const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id:Number(use.dataset.id), alignment:footerAlignment.value})});
+                const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id:Number(use.dataset.id), alignment:footerAlignment.value, scope:document.getElementById('qp-footer-all-subject-classes')?.checked?'subject_all_classes':'this_paper'})});
                 const data=await readJson(response);
                 refreshFooterList([...footerList.querySelectorAll('.qp-footer-message')].map(item=>({id:Number(item.dataset.messageId),message:item.querySelector('.qp-footer-message-text').textContent})),data.selected);
                 window.qpCurrentFooterMessage = data.selected || '';
@@ -2000,7 +2021,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
     footerAlignment.addEventListener('change', async ()=>{
         const next=footerAlignment.value;
         try{
-            const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id: selectedFooter ? Number([...footerList.querySelectorAll('.qp-footer-message')].find(x=>x.querySelector('.qp-footer-message-text').textContent===selectedFooter)?.dataset.messageId || 0) : 0, alignment:next, enabled:footerEnabled.checked})});
+            const response=await fetch(SELECT_FOOTER_URL,{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify({message_id: selectedFooter ? Number([...footerList.querySelectorAll('.qp-footer-message')].find(x=>x.querySelector('.qp-footer-message-text').textContent===selectedFooter)?.dataset.messageId || 0) : 0, alignment:next, enabled:footerEnabled.checked, scope:document.getElementById('qp-footer-all-subject-classes')?.checked?'subject_all_classes':'this_paper'})});
             const data=await readJson(response); window.qpFooterAlignment=data.alignment||next;
             if(window.rebuildQuestionPaperPages) window.rebuildQuestionPaperPages();
             footerStatus.textContent='Footer alignment saved.'; footerStatus.style.color='#047857';
@@ -2210,7 +2231,9 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
         const fragment = document.createElement('section');
         fragment.className = 'qp-section-fragment';
         fragment.dataset.sectionIndex = String(sectionIndex);
-        const heading = section.querySelector('.qp-section-heading');
+        const heading = section.querySelector(':scope > .qp-section-heading');
+        // Guidance is part of the heading and is therefore cloned exactly once
+        // with the section title, before the heading's bottom divider.
         if (includeHeading && heading) fragment.appendChild(heading.cloneNode(true));
         return fragment;
     }
@@ -2280,7 +2303,7 @@ body.qp-show-guidance .qp-marking-guidance{display:block!important}
                 getFragment() {
                     if (!this.fragment || !this.fragment.isConnected || !currentColumn().contains(this.fragment)) {
                         this.fragment = makeSectionFragment(this.section, this.sectionIndex,
-                            Boolean(this.section.querySelector('.qp-section-heading')) && !this.headingPlaced);
+                            !this.headingPlaced);
                         currentColumn().appendChild(this.fragment);
                         activeFragment = this.fragment;
                     }

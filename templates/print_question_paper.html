@@ -200,11 +200,9 @@
 .qp-half-sheet .qp-multiple-question-item,.qp-half-sheet .qp-subquestion-text{font-size:inherit!important;line-height:inherit!important}
 </style>
 <style id="qp-final-parity-style">
-/* ============================================================
-   FINAL PRINT/PREVIEW PARITY LAYOUT
-   The visible preview is built as exact A4 page boxes. The same boxes are
-   printed; no browser multi-column pagination or page-height guessing.
-   ============================================================ */
+/* ====================================================================================================================================================================================
+   FINAL PRINT/PREVIEW PARITY LAYOUT The visible preview is built as exact A4 page boxes. The same boxes are printed; no browser multi-column pagination or page-height guessing.
+   ==================================================================================================================================================================================== */
 .qp-print-stage{position:relative;display:block;width:100%;padding:0;background:transparent;border:0;box-shadow:none;box-sizing:border-box}
 .qp-source-sheet{position:absolute!important;left:-100000px!important;top:0!important;visibility:hidden!important;pointer-events:none!important;width:210mm!important;min-height:0!important;height:auto!important;padding:10mm 12mm!important;box-shadow:none!important;overflow:visible!important}
 .qp-rendered-pages{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%;min-width:0;box-sizing:border-box}
@@ -836,7 +834,7 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
 
     <div class="qp-preview-label no-print">
         <span><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Paper preview</span>
-        <span id="qp-preview-status" aria-live="polite">A4 Portrait · Single Column</span>
+        <span id="qp-preview-status" aria-live="polite">A4 Portrait · Single Column · Section-wise numbering</span>
     </div>
 <div class="qp-print-stage" id="qp-print-stage">
     {% set qp_class_name = paper['class_name']|string|lower|trim %}
@@ -867,7 +865,6 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
 
         {% if grouped_questions %}
             <div class="qp-columns qp-single-column" id="qp-question-columns">
-                {% set numbering = namespace(value=0) %}
                 {% for section, qs in grouped_questions.items() %}
                     {% set section_marks = namespace(total=0) %}
                     {% for q in qs %}{% set section_marks.total = section_marks.total + (q['marks']|int) %}{% endfor %}
@@ -879,8 +876,7 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
                             </div>
                         {% endif %}
                         {% for q in qs %}
-                            {% set numbering.value = numbering.value + 1 %}
-                            <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}" data-question-options="{{ (q['options'] or '')|e }}" data-global-number="{{ numbering.value }}" data-section-index="{{ loop.index }}">
+                            <div class="qp-question" data-question-id="{{ q['id'] }}" data-question-type="{{ q['question_type'] or 'normal' }}" data-question-options="{{ (q['options'] or '')|e }}" data-section-index="{{ loop.index }}">
                                 <div class="qp-q-num">{{ loop.index }}.</div>
                                 <div class="qp-q-content" data-question-id="{{ q['id'] }}"{% if q['print_html'] %} data-print-saved="1"{% endif %}>
                                     {% if q['print_html'] %}
@@ -979,18 +975,28 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
     function sectionDisplayConfig(question){
         const section=question.closest('.qp-section');
         const candidates=section?[...section.querySelectorAll(':scope > .qp-question')]:[question];
+        let legacyConfig=null;
         for(const candidate of candidates){
             const cfg=parseData(candidate.dataset.questionOptions||'')._qpe_display||{};
-            if(cfg.marker_style)return cfg;
+            if(Number(cfg.main_marker_version)===2)return cfg;
+            if(!legacyConfig&&(cfg.marker_style||cfg.start_number))legacyConfig=cfg;
         }
-        return parseData(question.dataset.questionOptions||'')._qpe_display||{};
+        return legacyConfig||parseData(question.dataset.questionOptions||'')._qpe_display||{};
     }
 
     function applyQuestionMarker(question){
         const node=question.querySelector('.qp-q-num');if(!node)return;
+        // Main question sequence resets at the start of every section. The
+        // section-local index is emitted by the Jinja loop and survives paging.
         const cfg=sectionDisplayConfig(question);
-        const style=cfg.marker_style||'number';
-        const number=Math.max(1,Number(cfg.start_number)||1)+Math.max(0,(Number(question.dataset.sectionIndex)||1)-1);
+        // Old saved main-marker settings may contain offsets from the former
+        // paper-wide sequence. Use 1 + Arabic numerals by default; honour only
+        // settings explicitly saved by the current section-wise controls.
+        const hasCurrentSettings=Number(cfg.main_marker_version)===2;
+        const style=hasCurrentSettings?(cfg.marker_style||'number'):'number';
+        const start=hasCurrentSettings?Math.max(1,Math.min(999,Number(cfg.start_number)||1)):1;
+        const sectionIndex=Math.max(1,Number(question.dataset.sectionIndex)||1);
+        const number=start+sectionIndex-1;
         node.classList.remove('qp-marker-bullet','qp-marker-circle','qp-marker-square');
         if(style==='blue-dot')node.classList.add('qp-marker-bullet');
         if(style==='blue-circle')node.classList.add('qp-marker-circle');
@@ -2837,4 +2843,26 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
 </style>
 
 </style>
+
+<style id="qp-structural-polish">
+.qp-page-shell{max-width:1600px;margin:0 auto;padding:0 14px 30px}
+.qp-toolbar{border:1px solid #dce4ed;border-radius:16px;box-shadow:0 8px 28px rgba(15,23,42,.07);overflow:hidden}
+.qp-toolbar-head{padding:17px 20px;border-bottom:1px solid #e7edf3;background:linear-gradient(180deg,#fff,#f8fafc)}
+.qp-toolbar-heading{letter-spacing:-.2px}
+.qp-toolbar-subtitle{max-width:850px;line-height:1.55}
+.qp-ribbon{border:0;border-radius:0;box-shadow:none;background:#fff}
+.qp-ribbon-tabs{padding-left:12px;padding-right:12px}
+.qp-ribbon-tab{min-height:44px}
+.qp-ribbon-panels{padding:15px 17px 16px;background:#fff}
+.qp-preview-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 10px;padding:10px 13px;border:1px solid #dfe6ef;border-radius:10px;background:#f8fafc;color:#334155;font:750 12px/1.3 system-ui,sans-serif}
+.qp-preview-label span:first-child{display:flex;align-items:center;gap:8px}
+.qp-print-stage{padding:0 0 18px}
+.qp-rendered-pages{gap:18px}
+.qp-print-note{line-height:1.55}
+.qp-toolbar-footer{padding:12px 17px;border-top:1px solid #edf1f5;background:#fbfcfe}
+.qp-print-btn{min-height:40px;border-radius:9px}
+@media(max-width:760px){.qp-page-shell{padding:0 7px 18px}.qp-toolbar{border-radius:12px}.qp-toolbar-head{padding:13px}.qp-ribbon-panels{padding:10px}.qp-preview-label{margin-top:11px;padding:9px 10px;font-size:11px}.qp-rendered-pages{gap:12px}}
+@media print{.qp-page-shell{max-width:none;padding:0}.qp-toolbar,.qp-preview-label{display:none!important}}
+</style>
+
 {% endblock %}

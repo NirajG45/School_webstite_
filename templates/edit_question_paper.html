@@ -185,6 +185,7 @@
 .saved-multiple-preview{margin:8px 0 4px;padding-left:25px;line-height:1.65;font-size:12px}
 .bulk-group-heading-wrap{grid-column:span 12}
 .bulk-group-heading-wrap input{min-height:42px}
+.qpe-section-input-row{display:flex;gap:6px;align-items:stretch;min-width:0}.qpe-section-input-row input{flex:1;min-width:0}.qpe-section-input-row .qpe-btn{white-space:nowrap}@media(max-width:620px){.qpe-section-input-row{flex-wrap:wrap}.qpe-section-input-row .qpe-btn{width:100%}}
 @media(max-width:760px){.qpe-meta-editor-body{grid-template-columns:1fr 1fr}.qpe-meta-editor-body>*:last-child{grid-column:1/-1}}
 @media(max-width:560px){.qpe-meta-editor-body{grid-template-columns:1fr;padding:12px}.qpe-meta-editor-body>*:last-child{grid-column:auto}.qpe-meta-editor-head{padding:12px}}
 </style>
@@ -339,8 +340,12 @@
                         </div>
 
                         <div class="qpe-field span-3">
-                            <label for="bulkSection">Section name (optional)</label>
-                            <input id="bulkSection" type="text" maxlength="150" placeholder="e.g. Section A">
+                            <label for="bulkSection">Section name</label>
+                            <div class="qpe-section-input-row">
+                                <input id="bulkSection" type="text" maxlength="150" placeholder="e.g. Section A">
+                                <button type="button" class="qpe-btn qpe-outline qpe-btn-small" id="autoSectionName" title="Create the next unused section name">New section (auto)</button>
+                            </div>
+                            <div class="qpe-subhint">Auto creates the next unused Section A, Section B, Section C… name. New question cards use this selected section.</div>
                         </div>
 
                         <div class="qpe-field span-2">
@@ -454,12 +459,13 @@
                 <span>Total marks: {{ saved_marks }}</span>
             </div>
             <div class="qpe-section-number-tools qpe-global-number-tools" aria-label="Apply numbering to every section">
-                <strong style="font-size:11px;color:#1e3a8a">All sections:</strong>
+                <strong style="font-size:11px;color:#1e3a8a">Section-wise numbering:</strong>
                 <select id="all-section-number-style" aria-label="Numbering style for all sections">
-                    <option value="lower-alpha" selected>a, b, c…</option><option value="upper-alpha">A, B, C…</option><option value="lower-roman">i, ii, iii…</option><option value="upper-roman">I, II, III…</option><option value="number">1, 2, 3…</option><option value="blue-dot">Blue dot</option><option value="blue-circle">Blue circle</option><option value="blue-square">Blue square</option><option value="dash">Dash</option><option value="none">No marker</option>
+                    <option value="number" selected>1, 2, 3…</option><option value="lower-alpha">a, b, c…</option><option value="upper-alpha">A, B, C…</option><option value="lower-roman">i, ii, iii…</option><option value="upper-roman">I, II, III…</option><option value="blue-dot">Blue dot</option><option value="blue-circle">Blue circle</option><option value="blue-square">Blue square</option><option value="dash">Dash</option><option value="none">No marker</option>
                 </select>
-                <label style="font-size:10px;font-weight:700;color:#64748b">Start <input id="all-section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting number for all sections"></label>
+                <label style="font-size:10px;font-weight:700;color:#64748b">Start each section at <input id="all-section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting number for each section"></label>
                 <button type="button" class="qpe-btn qpe-primary" id="apply-all-section-numbering"><i class="fa-solid fa-list-ol"></i> Apply to all sections</button>
+                <span class="qpe-numbering-help">Every section restarts from this number. Sub-questions restart within their own question.</span>
             </div>
 
             {% if grouped_questions %}
@@ -474,9 +480,9 @@
                             <div class="section-management-actions">
                                 <div class="qpe-section-number-tools" aria-label="Section question numbering settings">
                                     <select class="section-number-style" aria-label="Question marker style">
-                                        <option value="number">1, 2, 3…</option>
+                                        <option value="number" selected>1, 2, 3…</option>
                                         <option value="upper-alpha">A, B, C…</option>
-                                        <option value="lower-alpha" selected>a, b, c…</option>
+                                        <option value="lower-alpha">a, b, c…</option>
                                         <option value="upper-roman">I, II, III…</option>
                                         <option value="lower-roman">i, ii, iii…</option>
                                         <option value="blue-dot">Blue dot</option>
@@ -485,7 +491,7 @@
                                         <option value="dash">Dash</option>
                                         <option value="none">No marker</option>
                                     </select>
-                                    <label style="font-size:10px;font-weight:700;color:#64748b">Start <input class="section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting question number"></label>
+                                    <label style="font-size:10px;font-weight:700;color:#64748b">Start <input class="section-number-start" type="number" min="1" max="999" value="1" aria-label="Starting number for this section"></label>
                                     <button type="button" class="qpe-btn qpe-primary" data-numbering-apply><i class="fa-solid fa-list-ol"></i> Apply to section</button>
                                 </div>
                                 {% if section and section|string|lower not in ['general','none',''] %}
@@ -942,8 +948,8 @@
 
     function updateCount(){
         const rows=[...container.querySelectorAll('.qpe-row')];
-        let total=0;
         const sectionCounts=new Map();
+        let total=0;
 
         rows.forEach(row=>{
             const rawSection=(row.querySelector('[name="section[]"]')?.value||'').trim();
@@ -953,7 +959,7 @@
             sectionCounts.set(key,next);
             const badge=row.querySelector('.qpe-row-badge');
             if(badge)badge.textContent=sectionName+' · Q'+next;
-            total+=Math.max(0,Number(row.querySelector('[name="marks[]"]').value)||0);
+            total+=Math.max(0,Number(row.querySelector('[name="marks[]"]')?.value)||0);
         });
 
         $('rowCount').textContent=rows.length;
@@ -962,6 +968,43 @@
         $('marksFooter').textContent=total;
         const emptyState=$('questionRowsEmpty');
         if(emptyState) emptyState.hidden=rows.length>0;
+    }
+
+    function alphaSectionName(index){
+        let n=Math.max(1,Number(index)||1),out='';
+        while(n>0){n--;out=String.fromCharCode(65+(n%26))+out;n=Math.floor(n/26);}
+        return out;
+    }
+
+    function nextAutoSectionName(){
+        const usedNames=new Set();
+        const usedLetters=new Set();
+        const remember=name=>{
+            const clean=String(name||'').trim();
+            if(!clean)return;
+            usedNames.add(clean.toLocaleLowerCase());
+            // Recognize both "Section A" and existing headings such as "A. Answer…".
+            const match=clean.match(/^(?:section\s+)?([a-z]{1,2})(?=\s|[.):\-–—]|$)/i);
+            if(match)usedLetters.add(match[1].toUpperCase());
+        };
+        document.querySelectorAll('.section-group').forEach(group=>remember(group.dataset.sectionName));
+        container.querySelectorAll('[name="section[]"]').forEach(input=>remember(input.value));
+        remember($('bulkSection')?.value||'');
+        for(let index=1;index<=18278;index++){
+            const letter=alphaSectionName(index);
+            const candidate='Section '+letter;
+            if(!usedNames.has(candidate.toLocaleLowerCase())&&!usedLetters.has(letter))return candidate;
+        }
+        return 'Section '+Date.now();
+    }
+
+    const autoSectionButton=$('autoSectionName');
+    if(autoSectionButton){
+        autoSectionButton.addEventListener('click',()=>{
+            $('bulkSection').value=nextAutoSectionName();
+            $('bulkSection').dispatchEvent(new Event('change',{bubbles:true}));
+            $('bulkSection').focus();
+        });
     }
 
     function makeOptionRow(target,value=''){
@@ -1304,7 +1347,7 @@
 
         type.value=data.type||'normal';
         row.querySelector('[name="question[]"]').value=cleanQuestionText(data.question||'',type.value);
-        row.querySelector('[name="section[]"]').value=data.section||'';
+        row.querySelector('[name="section[]"]').value=(data.section!==undefined?data.section:($('bulkSection')?.value||'').trim())||'';
         row.querySelector('[name="marks[]"]').value=data.marks??1;
         row.querySelector('[name="lines[]"]').value=data.lines??0;
 
@@ -1692,8 +1735,9 @@
     function updateSavedCardMarker(card,style,start,index){
         const marker=card.querySelector('.q-num');
         if(!marker)return;
+        const value=Math.max(1,Math.min(999,Number(start)||1))+Math.max(0,Number(index)||1)-1;
         marker.classList.remove('marker-bullet','marker-circle','marker-square');
-        marker.textContent=displayMarker(style,start+index-1);
+        marker.textContent=displayMarker(style,value);
         if(style==='blue-dot')marker.classList.add('marker-bullet');
         if(style==='blue-circle')marker.classList.add('marker-circle');
         if(style==='blue-square')marker.classList.add('marker-square');
@@ -1711,23 +1755,37 @@
             if(preview&&guidance){preview.hidden=false;preview.textContent='Expected answer / marking guidance (teacher note): '+guidance;}
             const display=data._qpe_display||{};
             card.dataset.markerStyle=display.marker_style||'';
-            card.dataset.markerStart=display.start_number||'';
+            card.dataset.markerStart=display.start_number||'1';
             card.dataset.subMarkerStyle=display.sub_marker_style||'lower-alpha';
             card.dataset.subMarkerStart=display.sub_start_number||'1';
         });
+
         document.querySelectorAll('.section-group').forEach(group=>{
             const cards=[...group.querySelectorAll('.saved-q-card')];
-            const first=cards.find(card=>card.dataset.markerStyle);
-            const style=first?.dataset.markerStyle||'lower-alpha';
-            const start=Number(first?.dataset.markerStart)||1;
+            if(!cards.length)return;
+            let firstDisplay=null;
+            for(const card of cards){
+                const candidate=optionsObjectForStorage(card.dataset.options||'',card.dataset.questionType||'normal')._qpe_display||{};
+                if(Number(candidate.main_marker_version)===2){firstDisplay=candidate;break;}
+                if(!firstDisplay&&(candidate.marker_style||candidate.start_number))firstDisplay=candidate;
+            }
+            firstDisplay=firstDisplay||{};
+            // Ignore legacy paper-wide offsets/styles once; defaults are numeric
+            // and restart at 1. Explicitly re-applied settings are versioned.
+            const hasCurrentSettings=Number(firstDisplay.main_marker_version)===2;
+            const style=hasCurrentSettings?(firstDisplay.marker_style||'number'):'number';
+            const start=hasCurrentSettings?Math.max(1,Math.min(999,Number(firstDisplay.start_number)||1)):1;
             const select=group.querySelector('.section-number-style');
             const input=group.querySelector('.section-number-start');
             if(select)select.value=style;
             if(input)input.value=start;
-            // Numbering restarts at the first question in every section, even when
-            // that section has never had a custom style explicitly applied.
+
+            // The index is local to this section. It deliberately restarts at 1
+            // in every .section-group, regardless of how many earlier sections exist.
             cards.forEach((card,index)=>updateSavedCardMarker(card,style,start,index+1));
 
+            // Each grouped question owns a separate child sequence, so a/b/c or
+            // i/ii/iii restarts for every Multiple Questions / Matching group.
             cards.forEach(card=>{
                 const list=card.querySelector('.saved-multiple-preview');
                 if(!list)return;
@@ -1751,14 +1809,14 @@
     }
     initializeSavedCards();
 
-    // Apply a numbering/marker style to every saved question in a section in one action.
+    // Apply the selected main-question sequence to one section only.
     document.querySelectorAll('[data-numbering-apply]').forEach(button=>{
         button.addEventListener('click',async()=>{
             const group=button.closest('.section-group');
             const cards=[...group.querySelectorAll('.saved-q-card')];
             if(!cards.length)return;
-            const style=group.querySelector('.section-number-style').value;
-            const start=Math.max(1,Math.min(999,Number(group.querySelector('.section-number-start').value)||1));
+            const style=group.querySelector('.section-number-style')?.value||'number';
+            const start=Math.max(1,Math.min(999,Number(group.querySelector('.section-number-start')?.value)||1));
             const oldLabel=button.innerHTML;
             button.disabled=true;
             button.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Applying…';
@@ -1766,7 +1824,7 @@
                 for(const [index,card] of cards.entries()){
                     const type=card.dataset.questionType||'normal';
                     const options=optionsObjectForStorage(card.dataset.options||'',type);
-                    options._qpe_display={...(options._qpe_display||{}),marker_style:style,start_number:start};
+                    options._qpe_display={...(options._qpe_display||{}),main_marker_version:2,marker_style:style,start_number:start};
                     const payload={
                         section_name:group.dataset.sectionName||'General',
                         question_type:type,
@@ -1786,38 +1844,47 @@
                     const body=card.querySelector('.saved-question-body');if(body)body.textContent=payload.question_text;
                     updateSavedCardMarker(card,style,start,index+1);
                 }
-                const status=document.createElement('span');status.className='qpe-tag';status.textContent=cards.length+' questions updated';
-                group.querySelector('.section-management-actions').appendChild(status);
+                initializeSavedCards();
+                const status=document.createElement('span');status.className='qpe-tag';status.textContent='This section now starts at '+start+'.';
+                group.querySelector('.section-management-actions')?.appendChild(status);
                 window.setTimeout(()=>status.remove(),3000);
             }catch(error){alert(error.message+' Applied changes before the error remain saved.');}
             finally{button.disabled=false;button.innerHTML=oldLabel;}
         });
     });
 
-    // Apply one numbering style to every question across every section.
+    // Apply one style and the same starting number independently to every section.
     const applyAllNumbering=document.getElementById('apply-all-section-numbering');
     if(applyAllNumbering){
         applyAllNumbering.addEventListener('click',async()=>{
             const groups=[...document.querySelectorAll('.section-group')];
-            const style=document.getElementById('all-section-number-style').value;
-            const start=Math.max(1,Math.min(999,Number(document.getElementById('all-section-number-start').value)||1));
-            const cards=groups.flatMap(group=>[...group.querySelectorAll('.saved-q-card')].map(card=>({group,card})));
-            if(!cards.length)return;
+            const style=document.getElementById('all-section-number-style')?.value||'number';
+            const start=Math.max(1,Math.min(999,Number(document.getElementById('all-section-number-start')?.value)||1));
             const old=applyAllNumbering.innerHTML;applyAllNumbering.disabled=true;applyAllNumbering.textContent='Applying…';
             try{
-                for(const {group,card} of cards){
-                    const type=card.dataset.questionType||'normal';
-                    const options=optionsObjectForStorage(card.dataset.options||'',type);
-                    options._qpe_display={...(options._qpe_display||{}),marker_style:style,start_number:start};
-                    const payload={section_name:group.dataset.sectionName||'General',question_type:type,question_text:cleanQuestionText(card.dataset.questionText||'',type),options:JSON.stringify(options),marks:Number(card.dataset.marks)||1,lines:Number(card.dataset.lines)||0};
-                    const response=await fetch('/api/question-papers/question/'+encodeURIComponent(card.dataset.questionId)+'/update',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)});
-                    const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'Unable to update all-section numbering.');
-                    card.dataset.options=JSON.stringify(options);card.querySelector('.saved-question-options')?.setAttribute('data-options',JSON.stringify(options));
-                    updateSavedCardMarker(card,style,start,[...group.querySelectorAll('.saved-q-card')].indexOf(card)+1);
+                for(const group of groups){
+                    const cards=[...group.querySelectorAll('.saved-q-card')];
+                    for(const [index,card] of cards.entries()){
+                        const type=card.dataset.questionType||'normal';
+                        const options=optionsObjectForStorage(card.dataset.options||'',type);
+                        options._qpe_display={...(options._qpe_display||{}),main_marker_version:2,marker_style:style,start_number:start};
+                        const payload={section_name:group.dataset.sectionName||'General',question_type:type,question_text:cleanQuestionText(card.dataset.questionText||'',type),options:JSON.stringify(options),marks:Number(card.dataset.marks)||1,lines:Number(card.dataset.lines)||0};
+                        const response=await fetch('/api/question-papers/question/'+encodeURIComponent(card.dataset.questionId)+'/update',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF_TOKEN},body:JSON.stringify(payload)});
+                        const result=await response.json();
+                        if(!response.ok||!result.success)throw new Error(result.error||'Unable to update all-section numbering.');
+                        card.dataset.options=JSON.stringify(options);
+                        card.querySelector('.saved-question-options')?.setAttribute('data-options',JSON.stringify(options));
+                        updateSavedCardMarker(card,style,start,index+1);
+                    }
+                    const select=group.querySelector('.section-number-style');
+                    const input=group.querySelector('.section-number-start');
+                    if(select)select.value=style;
+                    if(input)input.value=start;
                 }
-                groups.forEach(group=>{const sel=group.querySelector('.section-number-style'),inp=group.querySelector('.section-number-start');if(sel)sel.value=style;if(inp)inp.value=start;});
-                const status=document.createElement('span');status.className='qpe-tag';status.textContent='All sections updated';applyAllNumbering.parentElement.appendChild(status);
-                setTimeout(()=>status.remove(),3500);
+                initializeSavedCards();
+                const status=document.createElement('span');status.className='qpe-tag';status.textContent='All sections restart at '+start+'.';
+                applyAllNumbering.parentElement.appendChild(status);
+                window.setTimeout(()=>status.remove(),3500);
             }catch(error){alert(error.message+' Earlier successful updates remain saved.');}
             finally{applyAllNumbering.disabled=false;applyAllNumbering.innerHTML=old;}
         });
@@ -2465,5 +2532,47 @@
   updateModal();
 })();
 </script>
+
+
+<style id="qpe-structural-polish">
+.qpe-wrapper{max-width:1440px;padding:0 14px 42px}
+.qpe-hero{border:1px solid #dce5f1;border-left:5px solid var(--q-primary);border-radius:16px;box-shadow:0 8px 24px rgba(23,32,51,.06)}
+.qpe-panel{border:1px solid #dfe6f0;border-radius:16px;box-shadow:0 7px 22px rgba(23,32,51,.045);margin-bottom:22px}
+.qpe-panel-head{padding:16px 20px;background:linear-gradient(180deg,#fbfdff,#f5f8fc);gap:14px}
+.qpe-panel-body{padding:20px}
+.qpe-meta-editor{border-color:#dfe6f0;border-radius:16px;box-shadow:0 7px 22px rgba(23,32,51,.045)}
+.qpe-meta-editor-head{padding:15px 20px;background:linear-gradient(180deg,#fbfdff,#f5f8fc)}
+.qpe-meta-editor-body{padding:18px 20px;gap:14px}
+.bulk-area{padding:18px;border:1px solid #dbe6f6;border-top:3px solid #7ba2ee;border-radius:13px;background:#f8faff}
+.bulk-area h4{display:flex;align-items:center;gap:8px;margin-bottom:15px}
+.builder-head{padding:13px 15px;border:1px solid #dfe7f2;background:#f7f9fd;border-radius:12px}
+.qpe-row{border:1px solid #dce5ef;border-radius:13px;padding:17px;margin-bottom:12px;box-shadow:0 3px 12px rgba(15,23,42,.035)}
+.qpe-row-top{padding-bottom:10px;border-bottom:1px solid #edf1f6;margin-bottom:12px}
+.qpe-global-number-tools{display:flex;align-items:center;gap:10px 12px;padding:12px 14px;margin:0 0 17px;border:1px solid #d9e4f3;border-radius:12px;background:#f6f9fe}
+.qpe-numbering-help{flex:1 1 100%;margin-left:0;color:#64748b;font-size:11px;line-height:1.45}
+.qpe-global-number-tools label,.qpe-section-number-tools label{display:inline-flex;align-items:center;gap:6px}
+.qpe-section-number-tools{padding:7px 8px;border:1px solid #dce5f0;border-radius:9px;background:#fff}
+.section-group{padding:13px 13px 5px;margin:0 0 18px;border:1px solid #dce5ef;border-radius:14px;background:#fbfcfe;box-shadow:0 3px 12px rgba(15,23,42,.025)}
+.section-heading-row{padding:11px 12px;margin-bottom:12px;border:1px solid #dce6f4;border-radius:10px;background:#f1f6fd}
+.section-heading{font-size:13px;padding:7px 11px;border-radius:7px;letter-spacing:.1px}
+.section-management-actions{gap:7px}
+.saved-q-card{display:grid;grid-template-columns:19px minmax(0,1fr) auto;gap:12px;padding:13px 14px;margin-bottom:9px;border:1px solid #e1e7ef;border-radius:11px;box-shadow:0 2px 8px rgba(15,23,42,.025)}
+.saved-q-checkbox{grid-column:1;grid-row:1;margin-top:3px}
+.saved-q-content{grid-column:2;min-width:0}
+.saved-q-top{gap:12px;align-items:flex-start}
+.saved-q-text{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.saved-q-actions{grid-column:3;grid-row:1;align-self:start}
+.saved-q-marks{flex:none;margin-top:1px}
+.saved-multiple-preview{margin:7px 0 4px}
+.saved-multiple-preview li{gap:10px;padding:3px 0;line-height:1.45}
+.qpe-sticky{border-color:#d8e2ee;border-radius:13px;box-shadow:0 9px 26px rgba(15,23,42,.09)}
+.qpe-btn{min-height:36px}
+.qpe-btn:focus-visible,.qpe-field input:focus-visible,.qpe-field select:focus-visible,.qpe-field textarea:focus-visible{outline:3px solid rgba(36,87,214,.18);outline-offset:1px}
+.qpe-section-input-row{display:flex;gap:6px;align-items:stretch;min-width:0}
+.qpe-section-input-row input{flex:1;min-width:0}
+.qpe-section-input-row .qpe-btn{white-space:nowrap}
+@media(max-width:850px){.qpe-wrapper{padding-left:9px;padding-right:9px}.qpe-panel-body{padding:14px}.section-heading-row{align-items:flex-start}.section-management-actions{width:100%}}
+@media(max-width:620px){.qpe-wrapper{padding-left:6px;padding-right:6px}.qpe-hero{padding:15px}.qpe-panel-head{padding:13px 14px}.qpe-panel-body{padding:11px}.qpe-global-number-tools{align-items:stretch}.qpe-global-number-tools>*{max-width:100%}.qpe-section-input-row{flex-wrap:wrap}.qpe-section-input-row .qpe-btn{width:100%}.section-group{padding:9px 8px 3px}.section-heading-row{padding:9px}.saved-q-card{grid-template-columns:18px minmax(0,1fr);gap:8px;padding:10px}.saved-q-content{grid-column:2}.saved-q-actions{grid-column:2;grid-row:2;justify-self:end}.saved-q-top{flex-wrap:wrap}.saved-q-marks{margin-left:auto}.qpe-sticky{padding:10px}}
+</style>
 
 {% endblock %}

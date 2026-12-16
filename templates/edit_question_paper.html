@@ -309,14 +309,14 @@
                         <div>
                             <span class="qpe-smart-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> SMART PAPER IMPORT</span>
                             <h4 id="smartPasteTitle">Paste a complete question paper</h4>
-                            <p>Mixed questions, sections, options, matching columns and sub-questions are detected together. Review the detected structure before adding it to the builder.</p>
+                            <p>Paste a complete paper in Hindi or English. The importer cleans copied Markdown escapes, preserves every section and Word Bank, detects question types and extracts options / matching pairs. Review uncertain items before importing.</p>
                         </div>
                         <span class="qpe-smart-version"><i class="fa-solid fa-shield-check"></i> Review before save</span>
                     </div>
                     <label class="qpe-smart-label" for="smartPaperPaste">Complete paper text</label>
                     <textarea id="smartPaperPaste" rows="9" maxlength="60000" placeholder="Paste the complete paper here…\n\nA. Answer all the questions. (1 × 50 = 50)\n1. Answer the following questions:\na. How many family members were there?\nb. Why did Ishita go to the jungle?\n\nB. Fill in the blanks:\n2. Ishita was an ______ girl.\n\nC. Match the following:\n1. Boy | A. Milk"></textarea>
                     <div class="qpe-smart-toolbar">
-                        <span class="qpe-smart-hint"><i class="fa-regular fa-circle-info"></i> Supports numbered questions, a/b/c sub-parts, MCQ options, True/False, blanks and matching rows. Detection is editable.</span>
+                        <span class="qpe-smart-hint"><i class="fa-regular fa-circle-info"></i> Supports Q1 / 1. / प्रश्न 1, unnumbered question lines, a/b/c and i/ii/iii sub-parts, Hindi/English type cues, MCQ options and two-column matching. Review all detected fields before import.</span>
                         <div class="inline-actions">
                             <button type="button" class="qpe-btn qpe-outline" id="smartPasteClear"><i class="fa-solid fa-eraser"></i> Clear</button>
                             <button type="button" class="qpe-btn qpe-primary" id="smartAnalyzePaper"><i class="fa-solid fa-magnifying-glass-chart"></i> Detect question structure</button>
@@ -336,7 +336,7 @@
                             </div>
                         </div>
                         <div class="qpe-smart-list" id="smartDetectedList"></div>
-                        <div class="qpe-smart-footnote"><i class="fa-solid fa-circle-exclamation"></i> Auto-detection is a starting point. Check each card's type, section, marks, options and matching pairs before saving the paper.</div>
+                        <div class="qpe-smart-footnote"><i class="fa-solid fa-circle-exclamation"></i> Detection is a reviewable draft, not a final answer key. Check ambiguous types, section names, marks, options and matching pairs before importing.</div>
                     </div>
                 </section>
 
@@ -956,13 +956,18 @@
     }
 
     function cleanQuestionText(value,type='normal'){
-        let text=String(value??'').replace(/\r\n?/g,'\n');
-        if(['true_false','matching','fill_blank'].includes(type)) text=removeBracketAnnotations(text);
-        return text.split('\n')
-            .map(line=>stripLeadingQuestionLabel(line).replace(/[\t\u00a0 ]+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim())
-            .filter(Boolean)
-            .join('\n')
-            .trim();
+        // Clean only transport whitespace and a leading top-level question number.
+        // Keep (a), [brackets], fractions, slashes, bars, units and all real content.
+        const lines=String(value??'').replace(/\r\n?/g,'\n').split('\n')
+            .map(line=>line.replace(/[\t\u00a0 ]+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim())
+            .filter(Boolean);
+        if(lines.length){
+            lines[0]=lines[0]
+                .replace(/^(?:question|ques|q)\s*#?\s*\d{1,3}\s*[.):\-–—]\s*/i,'')
+                .replace(/^प्रश्न\s*[०-९\d]{1,3}\s*[.):\-–—]?\s*/,'')
+                .replace(/^\(?\s*\d{1,3}\s*\)?\s*[.):\-–—]\s*/,'');
+        }
+        return lines.filter(Boolean).join('\n').trim();
     }
 
     function alphaLabel(index){
@@ -1727,12 +1732,6 @@
                 }
             }
 
-            if(type==='fill_blank' && !question.includes('____') && !question.includes('______')){
-                event.preventDefault();
-                alert('Fill in the Blanks question '+(i+1)+' should contain a blank such as ______.');
-                row.scrollIntoView({behavior:'smooth',block:'center'});
-                return;
-            }
         }
 
         const btn=$('saveQuestions');
@@ -2513,9 +2512,14 @@
 
 
     // =============================================================
-    // SMART MIXED-PAPER PARSER
-    // Detects common school-paper structure, but always exposes an
-    // editable review step before any rows are added or saved.
+    // SMART MIXED-PAPER PARSER v2
+    // Multi-stage, non-destructive parsing:
+    // 1) Normalise pasted Markdown / escaped text safely.
+    // 2) Detect section boundaries before question boundaries.
+    // 3) Preserve instructions / word banks as question context.
+    // 4) Extract question bodies, options, sub-parts and matching pairs.
+    // 5) Classify using explicit structure first, then language cues.
+    // 6) Keep uncertain items and expose them for human review.
     // =============================================================
     const smartPaste=$('smartPaperPaste');
     const smartAnalyze=$('smartAnalyzePaper');
@@ -2528,302 +2532,500 @@
     let smartDrafts=[];
 
     const smartTypeOptions=Object.entries(TYPE_LABELS).map(([value,label])=>`<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('');
-    const smartCleanLine=value=>String(value??'').replace(/\u200b/g,'').replace(/[\t\u00a0]+/g,' ').replace(/\s+/g,' ').trim();
+
+    function smartCleanLine(value){
+        return String(value??'')
+            .replace(/[\u200b\u200c\u200d\ufeff]/g,'')
+            .replace(/\u00a0/g,' ')
+            .replace(/[\t ]+/g,' ')
+            .trim();
+    }
+
+    function smartNormaliseLine(value){
+        let line=String(value??'').replace(/\r/g,'').replace(/[\u200b\u200c\u200d\ufeff]/g,'').replace(/\u00a0/g,' ');
+        line=line.trimEnd();
+        // A single trailing backslash is a copied line-break escape, not question content.
+        const trailing=line.match(/(\\+)$/);
+        if(trailing && trailing[1].length%2===1) line=line.slice(0,-1);
+        // Undo Markdown escapes only. A backslash before a letter (for example \\frac)
+        // is retained; underscores used for fill-in blanks are retained as well.
+        line=line.replace(/\\([^\w\s])/g,'$1');
+        // Underscore is a word character in JavaScript regexes, but copied Markdown
+        // often escapes fill-in blanks as \_\_\_. Preserve the underscores themselves.
+        line=line.replace(/\\_/g,'_');
+        // Heading markers are formatting, not part of the section title.
+        line=line.replace(/^\s{0,3}#{1,6}\s*/,'');
+        // Remove paired Markdown emphasis markers without touching blank underscores.
+        line=line.replace(/\*\*([\s\S]*?)\*\*/g,'$1');
+        line=line.replace(/(^|\s)\*([^*\n]+)\*(?=\s|$)/g,'$1$2');
+        line=line.replace(/__(?!_)([^_\n]+?)__(?!_)/g,'$1');
+        // Blockquote prefix is layout; the content is retained.
+        line=line.replace(/^\s*>\s?/,'');
+        if(/^(?:[-=_*]\s*){3,}$/.test(line.trim())) return '';
+        return line.trim();
+    }
+
+    function smartNormalisePaper(raw){
+        return String(raw??'')
+            .replace(/\r\n?/g,'\n')
+            .replace(/\f/g,'\n')
+            .split('\n')
+            .map(smartNormaliseLine)
+            .filter(line=>line && !/^(?:page\s+\d+(?:\s+of\s+\d+)?|continued on next page|\d+\s*\/\s*\d+)$/i.test(line));
+    }
+
     function smartStripLabel(value){
         let text=smartCleanLine(value),previous='',guard=0;
         const patterns=[
             /^(?:question|ques|q)\s*#?\s*\d{1,3}\s*[.):\-–—]\s*/i,
-            /^\(?\s*\d{1,3}\s*\)?\s*[.):\-–—]\s*/,
-            /^\[\s*\d{1,3}\s*\]\s*[.):\-–—]?\s*/,
-            /^\(\s*[a-zA-Z]\s*\)\s*/,
-            /^[a-zA-Z]\s*[.)]\s*/
+            /^प्रश्न\s*[०-९\d]{1,3}\s*[.):\-–—]?\s*/,
+            /^\(?\s*[०-९\d]{1,3}\s*\)?\s*[.):\-–—]\s*/,
+            /^\[\s*[०-९\d]{1,3}\s*\]\s*[.):\-–—]?\s*/,
+            /^\(\s*[a-zA-Zक-ह]\s*\)\s*/,
+            /^[a-zA-Zक-ह]\s*[.)]\s*/,
+            /^\(\s*(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*\)\s*/i,
+            /^(?:i{1,3}|iv|v|vi{0,3}|ix|x)\s*[.)]\s*/i
         ];
-        while(text!==previous&&guard++<6){previous=text;for(const pattern of patterns){if(pattern.test(text)){text=text.replace(pattern,'').trim();break;}}}
+        while(text!==previous && guard++<8){
+            previous=text;
+            for(const pattern of patterns){
+                if(pattern.test(text)){text=text.replace(pattern,'').trim();break;}
+            }
+        }
         return text;
     }
-    function smartExtractMarks(text){
-        let value=String(text||'').trim(),marks=null;
-        const explicit=value.match(/\(\s*(\d+(?:\.\d+)?)\s*(?:marks?)?\s*\)\s*$/i);
-        if(explicit){marks=Math.max(1,Math.round(Number(explicit[1])));value=value.slice(0,explicit.index).trim();}
-        else {
-            const formula=value.match(/\(\s*\d+\s*[x×*]\s*\d+\s*=\s*(\d+(?:\.\d+)?)\s*\)\s*$/i);
-            if(formula){marks=Math.max(1,Math.round(Number(formula[1])));value=value.slice(0,formula.index).trim();}
-            else {
-                const trailing=value.match(/\s+(\d{1,3}(?:\.\d{1,2})?)\s*$/);
-                if(trailing){marks=Math.max(1,Math.round(Number(trailing[1])));value=value.slice(0,trailing.index).trim();}
+
+    function smartExtractMarks(value){
+        let text=String(value??'').trim(),marks=null;
+        const patterns=[
+            /\(\s*(\d+(?:\.\d+)?)\s*(?:marks?|mark|अंक)\s*\)\s*$/i,
+            /\[\s*(\d+(?:\.\d+)?)\s*(?:marks?|mark|अंक)?\s*\]\s*$/i,
+            /\(\s*(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*\)\s*$/i
+        ];
+        for(const re of patterns){
+            const match=text.match(re);
+            if(match){
+                marks=Math.max(0.5,Number(match[2]&&re===patterns[2]?match[2]:match[1]));
+                text=text.slice(0,match.index).trim();
+                break;
             }
         }
-        return {text:value,marks};
-    }
-    function smartIsSectionHeading(line,hasCurrent=false){
-        const m=String(line||'').match(/^\s*(?:SECTION\s+)?([A-H])\s*[.):\-]\s*(.+)$/i);
-        if(!m)return null;
-        let body=m[2].trim();
-        // Marks formula belongs to the section summary, not its title.
-        body=body.replace(/\s*\(\s*\d+\s*[x×*]\s*\d+\s*=\s*\d+(?:\.\d+)?\s*\)\s*$/i,'').trim();
-        if(body.length<2)return null;
-        // A-D are also common MCQ option labels. While a question is open,
-        // only accept a new section heading when its wording strongly looks
-        // like a section instruction/title or it carries a section mark formula.
-        const clearSection=/\b(answer all|answer the following|give (?:the )?answer|fill (?:in )?(?:the )?blanks?|fill with (?:the )?(?:correct )?(?:word|words)|true\s*(?:\/|or)?\s*false|match(?:ing)?(?:\s+the following|\s+the pairs)|translate|comprehension|grammar|writing|objective|subjective|multiple choice|multiple questions|assertion\s*(?:and|&)\s*reason|case study|source based|data based|sequence|arrange|section|write (?:five|\d+|the)|masculine|singular|plural)\b|\(\s*\d+\s*[x×*]\s*\d+\s*=/i.test(body);
-        if(hasCurrent && !clearSection)return null;
-        if(/^(?:what|which|who|where|when|why|how|is|are|do|does|did|name)\b/i.test(body) && !clearSection)return null;
-        return {letter:m[1].toUpperCase(),title:body};
-    }
-    function smartDetectType(text,section,optionsCount,childrenCount){
-        const hay=(String(section||'')+' '+String(text||'')).toLowerCase();
-        if(childrenCount>=2)return 'multiple_questions';
-        if(optionsCount>=2){
-            if(/choose all|select all|multiple select/.test(hay))return 'multi_select';
-            if(/odd one out|does not belong|different from/.test(hay))return 'odd_one_out';
-            return 'mcq';
+        // PDF text sometimes puts marks in a far-right column separated by wide spacing.
+        // Only recognise this layout when the source line contains at least 3 spaces.
+        if(marks===null){
+            const farRight=text.match(/^(.*\S)\s{3,}(\d{1,3}(?:\.\d{1,2})?)\s*$/);
+            if(farRight && farRight[1].length>8){marks=Math.max(0.5,Number(farRight[2]));text=farRight[1].trim();}
         }
-        if(/match(?:ing)? the following|match the pairs|उचित मिलान|मिलान कीजिए/.test(hay))return 'matching';
-        if(/true\s*(?:\/|or|and)?\s*false|सही\s*या\s*गलत/.test(hay))return 'true_false';
-        if(/fill\s*(?:in)?\s*the\s*blanks?|complete the blanks|रिक्त स्थान|खाली स्थान/.test(hay)||/_{2,}/.test(text))return 'fill_blank';
-        if(/assertion|reason\s*\(r\)|कथन\s*एवं\s*कारण/.test(hay))return 'assertion_reason';
-        if(/arrange|sequence|correct order|क्रम में|सही क्रम/.test(hay))return 'sequencing';
-        if(/case study|case-based/.test(hay))return 'case_study';
-        if(/comprehension|passage|read the following/.test(hay))return 'comprehension';
-        if(/source based|data based|table below|chart below/.test(hay))return 'source_based';
-        if(/internal choice|attempt either|or question/.test(hay))return 'internal_choice';
-        if(/map work|locate.*map|मानचित्र/.test(hay))return 'map_based';
-        if(/diagram|draw.*figure|चित्र बनाइए/.test(hay))return 'diagram_based';
-        if(/picture|image|identify the image|चित्र पहचान/.test(hay))return 'picture_based';
-        if(/one word|very short/.test(hay))return 'short_answer';
-        if(/long answer|in detail|describe|explain/.test(hay))return 'long_answer';
-        if(/short answer/.test(hay))return 'short_answer';
-        if(/true|false/.test(hay))return 'true_false';
+        return {text,marks};
+    }
+
+    function smartSectionFormula(body){
+        const match=String(body||'').match(/\(\s*(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*\)\s*$/i);
+        if(!match)return {title:String(body||'').trim(),marks:null,count:null};
+        // In a formula like (4 × 5 = 20), the second factor is marks per question.
+        return {title:String(body||'').slice(0,match.index).trim(),marks:Number(match[2]),count:Number(match[1])};
+    }
+
+    function smartSectionCue(body){
+        const text=String(body||'').toLowerCase();
+        return /\b(?:tick|choose|select|correct option|multiple choice|mcq|multiple questions|objective|subjective|fill|blank|blanks|fill[ -]?ups?|write\s+t\s+for\s+true|true\s*(?:\/|or|and)\s*false|match|matching|pairs?|answer all|answer the following|answer the questions|short answer|long answer|very short|one word|translation|translate|grammar|writing|comprehension|passage|assertion|reason|sequence|arrange|odd one out|case study|source based|data based|map work|diagram|picture|internal choice|or questions?)\b|रिक्त स्थान|खाली स्थान|सही विकल्प|सही उत्तर|सही या गलत|सत्य असत्य|मिलान|सुमेलित|अनुवाद|व्याकरण|लेखन|लघु उत्तरीय|दीर्घ उत्तरीय|एक शब्द|गद्यांश|अपठित|कथन|कारण|सही क्रम|बेजोड़|मानचित्र|चित्र|अथवा|निम्नलिखित प्रश्नों के उत्तर/i.test(text);
+    }
+
+    function smartParseSectionHeading(line,hasCurrent){
+        const value=String(line||'').trim();
+        let letter='',body='',explicit=false;
+        let match=value.match(/^(?:SECTION|खंड)\s+([A-Hक-घ])\s*(?:[.):\-–—]\s*)?(.*)$/i);
+        if(match){letter=match[1];body=(match[2]||'').trim();explicit=true;}
+        else{
+            match=value.match(/^([A-Hक-घ])\s*[.):\-–—]\s*(.+)$/i);
+            if(!match)return null;
+            letter=match[1];body=match[2].trim();
+        }
+        if(!body)return null;
+        const formula=smartSectionFormula(body);
+        const cue=smartSectionCue(formula.title);
+        // A lettered option such as "A. Bills" must never split an open MCQ.
+        // With a live question, only a strong heading cue or explicit SECTION is accepted.
+        if(hasCurrent && !cue && !explicit && formula.marks===null)return null;
+        // At the beginning of a paper allow a clear lettered title even if the wording is unusual.
+        if(!hasCurrent && !cue && !explicit && formula.marks===null && formula.title.length<5)return null;
+        const cleanTitle=formula.title.replace(/[\s:;]+$/,'');
+        return {
+            name:String(letter).toUpperCase()+'. '+cleanTitle,
+            hint:body,
+            marks:formula.marks,
+            count:formula.count,
+            explicit:true
+        };
+    }
+
+    function smartExtractInlineOptions(text){
+        const value=String(text||'');
+        const re=/(?:\(([A-Da-d])\)|\b([A-Da-d])[.)])\s+/g;
+        const found=[];let match;
+        while((match=re.exec(value))!==null)found.push({index:match.index,end:re.lastIndex});
+        if(found.length<2)return null;
+        const stem=value.slice(0,found[0].index).trim();
+        const options=found.map((item,index)=>value.slice(item.end,found[index+1]?.index??value.length).trim()).filter(Boolean);
+        return options.length>=2?{question:stem,options}:null;
+    }
+
+    function smartDetectType(text,section,optionsCount,childrenCount,context=''){
+        const stem=String(text||'').toLowerCase();
+        const cues=(String(section||'')+' '+String(context||'')+' '+stem).toLowerCase();
+        if(/match(?:ing)?\s+(?:the following|the pairs)|column\s*a|column\s*b|pair the following|मिलान|सुमेलित|जोड़ी मिलाइए/.test(cues))return 'matching';
+        if(/assertion|reason\s*\(?r\)?|कथन\s*(?:एवं|और|तथा)\s*कारण|अभिकथन/.test(cues))return 'assertion_reason';
+        if(/case study|case-based|प्रकरण अध्ययन|केस अध्ययन/.test(cues))return 'case_study';
+        if(/comprehension|passage|read the following|unseen passage|गद्यांश|अपठित|पठित गद्यांश/.test(cues))return 'comprehension';
+        if(/source based|data based|table below|chart below|graph below|स्रोत आधारित|आंकड़ों के आधार पर|तालिका के आधार पर/.test(cues))return 'source_based';
+        if(/arrange|sequence|correct order|chronological order|क्रम में|सही क्रम|क्रमबद्ध|घटनाओं को सजाइए/.test(cues))return 'sequencing';
+        if(/internal choice|attempt either|अथवा|या में से|either.{0,50}\bor\b|\bor\b.{0,50}(?:choose|attempt|answer)/.test(cues))return 'internal_choice';
+        if(/map work|locate.{0,30}map|मानचित्र|नक्शे में/.test(cues))return 'map_based';
+        if(/diagram|draw.{0,30}(?:figure|diagram)|label the figure|चित्र बनाइए|रेखाचित्र|आरेख/.test(cues))return 'diagram_based';
+        if(/picture|image|identify the image|look at the picture|चित्र पहचान|चित्र देखकर/.test(cues))return 'picture_based';
+        if(/choose all|select all|multiple select|more than one correct|सभी सही विकल्प|एक से अधिक सही/.test(cues))return 'multi_select';
+        if(/odd one out|does not belong|which is different|बेजोड़|अलग शब्द|असंगत शब्द/.test(cues))return 'odd_one_out';
+        if(/true\s*(?:\/|or|and)\s*false|write\s+t\s+for\s+true|write\s+true\s+or\s+false|state whether.*true|सही\s*(?:या|अथवा)\s*गलत|सत्य\s*असत्य|सत्य अथवा असत्य/.test(cues))return 'true_false';
+        // MCQ is checked before blank markers because an MCQ stem may itself contain ______.
+        if(optionsCount>=2 || /tick.{0,35}correct option|choose.{0,35}correct option|select.{0,35}correct option|multiple choice|\bmcq\b|सही विकल्प चुनें|सही उत्तर चुनें|सही विकल्प पर/.test(cues))return 'mcq';
+        if(/fill\s*(?:in\s*)?(?:the\s*)?blanks?|fill[ -]?ups?|complete the blanks|complete using|use the word bank|रिक्त स्थान|खाली स्थान|रिक्त स्थानों की पूर्ति|उपयुक्त शब्द से भरें/.test(cues) || /_{2,}|\.{3,}|…{2,}|\[\s*blank\s*\]/i.test(stem))return 'fill_blank';
+        if(childrenCount>=2)return 'multiple_questions';
+        if(/long answer|in detail|describe|explain|discuss|elaborate|essay|write a note|विस्तार से|सविस्तार|दीर्घ उत्तरीय|वर्णन कीजिए|समझाइए|निबंध|टिप्पणी लिखिए/.test(cues))return 'long_answer';
+        if(/short answer|briefly|one word|very short|संक्षेप में|लघु उत्तरीय|एक शब्द में|अति लघु/.test(cues))return 'short_answer';
+        if(/^(?:what|who|where|when|why|how|define|name|list|write|कौन|क्या|कब|कहाँ|कहां|क्यों|कैसे|परिभाषा|लिखिए|बताइए)/i.test(stem))return 'short_answer';
         return 'normal';
     }
+
     function smartParsePaper(raw){
-        const lines=String(raw||'').replace(/\r\n?/g,'\n').replace(/\f/g,'\n').split('\n').map(x=>String(x).replace(/\u200b/g,'').trim()).filter(Boolean);
-        const drafts=[];let section='General',sectionHint='',current=null,matchMode=false,matchSide='',columnA=[],columnB=[];
-        const startCurrent=(text,marks=null)=>{current={section,sectionHint,text:smartStripLabel(text),marks:marks||null,children:[],options:[],pairs:[],columnA:[],columnB:[],passage:'',assertion:'',reason:'',details:[],kind:''};matchMode=/match(?:ing)? the following|match the pairs|column\s*a.*column\s*b|उचित मिलान|मिलान कीजिए/i.test(text);matchSide='';};
+        const lines=smartNormalisePaper(raw);
+        const drafts=[];
+        const typeSectionNames={
+            mcq:'Multiple Choice (MCQ)',multi_select:'Multiple Select',odd_one_out:'Odd One Out',true_false:'True / False',
+            fill_blank:'Fill in the Blanks',matching:'Match the Following',short_answer:'Short Answer',long_answer:'Long Answer',
+            multiple_questions:'Multiple Questions',assertion_reason:'Assertion & Reason',case_study:'Case Study',
+            comprehension:'Comprehension',source_based:'Source Based',sequencing:'Sequencing',internal_choice:'Internal Choice',
+            diagram_based:'Diagram Based',map_based:'Map Work',picture_based:'Picture Based',normal:'General Questions'
+        };
+        const questionMarker=/^(?:(?:question|ques|q)\s*#?\s*|प्रश्न\s*)?([0-9०-९]{1,3})\s*[.):\-–—]\s*(.*)$/i;
+        const alphaMarker=/^\(?([a-zक-ह])\)?[.)]\s+(.+)$/i;
+        const romanMarker=/^\(?([ivxlcdm]{1,7})\)?[.)]\s+(.+)$/i;
+        const administrative=/^(?:class|standard|std\.?|subject|sub\.?|time|maximum marks|full marks|f\.?m\.?|name|roll\s*no\.?|date|section\s*[:–-]|school|examination\s*[—:-]|res\.?\s+shanti|teacher is requested|teacher is requested to explain|answer all the questions\s*$)/i;
+
+        let section='General';
+        let sectionHint='';
+        let sectionDefaultMarks=1;
+        let sectionMarksExplicit=false;
+        let sectionWasExplicit=false;
+        let sectionNotes=[];
+        let sectionNoteApplied=false;
+        let current=null;
+        let matchMode=false;
+        let matchSide='';
+
+        const addSectionNote=note=>{
+            const cleaned=smartCleanLine(note);
+            if(!cleaned)return;
+            const full='Word Bank: '+cleaned;
+            const existing=drafts.find(item=>item.section===section);
+            if(existing){
+                if(!existing.question.startsWith(full))existing.question=full+'\n'+existing.question;
+                sectionNoteApplied=true;
+            }else sectionNotes.push(full);
+        };
+
+        const start=(text,marks=null)=>{
+            const extracted=smartExtractMarks(text);
+            const stem=extracted.text;
+            const inlineChoice=String(stem||'').match(/^(.*?)\s+(?:\bOR\b|अथवा)\s+([\s\S]+)$/);
+            current={
+                section,
+                sectionHint,
+                text:smartStripLabel(inlineChoice?inlineChoice[1]:stem),
+                marks:marks!==null?marks:(extracted.marks!==null?extracted.marks:sectionDefaultMarks),
+                marksExplicit:marks!==null || extracted.marks!==null || sectionMarksExplicit,
+                children:[],options:[],pairs:[],colA:[],colB:[],details:[],passage:'',assertion:'',reason:'',
+                alternativeQuestion:inlineChoice?smartStripLabel(inlineChoice[2]):'',
+                typeHint:sectionHint
+            };
+            matchMode=/match|column\s*a|column\s*b|मिलान|सुमेलित|जोड़ी मिलाइए/i.test(sectionHint+' '+stem);
+            matchSide=matchMode?'a':'';
+            const inline=smartExtractInlineOptions(current.text);
+            if(inline){
+                current.text=inline.question;
+                current.options=inline.options.map((value,index)=>({label:String.fromCharCode(65+index),text:value}));
+            }
+        };
+
         const finish=()=>{
             if(!current)return;
-            if(current.columnA.length&&current.columnB.length){current.pairs=current.columnA.map((left,i)=>({left,right:current.columnB[i]||''})).filter(p=>p.left&&p.right);}
-            if(current.children.length>=2){
-                current.type='multiple_questions';
-                current.optionsData={questions:current.children.map(x=>x.text),_qpe_display:{sub_marker_style:'lower-alpha',sub_start_number:1}};
-                current.marks=current.marks||current.children.reduce((sum,x)=>sum+(x.marks||0),0)||1;
-            }else if(current.pairs.length){
-                current.type='matching';current.optionsData={pairs:current.pairs};current.marks=current.marks||current.pairs.length;
-            }else if(current.options.length>=2){
-                current.type=smartDetectType(current.text,current.sectionHint,current.options.length,0);
-                current.optionsData={options:current.options.map(x=>x.text)};current.marks=current.marks||1;
-            }else{
-                current.type=smartDetectType(current.text,current.sectionHint,0,0);
-                if(current.type==='assertion_reason'){
-                    const inlineAssertion=current.text.match(/^\s*Assertion\s*[:：-]\s*(.+)$/i);
-                    const inlineReason=current.text.match(/^\s*Reason\s*[:：-]\s*(.+)$/i);
-                    const detailAssertion=current.details.find(x=>/^assertion\s*:/i.test(x));
-                    const detailReason=current.details.find(x=>/^reason\s*:/i.test(x));
-                    current.assertion=current.assertion||inlineAssertion?.[1]?.trim()||detailAssertion?.replace(/^assertion\s*:/i,'').trim()||'';
-                    current.reason=current.reason||inlineReason?.[1]?.trim()||detailReason?.replace(/^reason\s*:/i,'').trim()||'';
-                }
-                current.optionsData={};
-                if(current.type==='assertion_reason'&&current.assertion&&current.reason){
-                    current.optionsData={assertion:current.assertion,reason:current.reason};
-                    current.text='Choose the correct option based on the following Assertion and Reason.';
-                }
-                if(['case_study','comprehension','source_based'].includes(current.type)&&current.passage)current.optionsData={passage:current.passage};
-                if(current.type==='internal_choice'&&current.details.length)current.optionsData={alternative_question:current.details.join(' ')};
-                if(current.type==='sequencing'&&current.details.length>=2)current.optionsData={options:current.details};
-                if(current.type==='fill_blank'&&current.details.length)current.optionsData={answer:current.details.join('\n')};
-                current.marks=current.marks||1;
+            if(current.colA.length && current.colB.length){
+                current.pairs=current.colA.map((left,index)=>({left,right:current.colB[index]||''})).filter(pair=>pair.left&&pair.right);
             }
-            current.question=smartCleanLine(current.text);
-            if(current.question){
-                if(current.type==='true_false')current.question=cleanQuestionText(current.question,'true_false');
-                if(current.type==='matching')current.question=cleanQuestionText(current.question,'matching');
-                if(current.type==='fill_blank')current.question=cleanQuestionText(current.question,'fill_blank');
-                drafts.push({type:current.type,section:current.section||'General',question:current.question,marks:Math.max(1,Math.min(1000,Number(current.marks)||1)),lines:0,optionsData:current.optionsData||{},details:current.details||[],markingGuidance:String(current.optionsData?.marking_guidance||''),confidence:current.type==='normal'?'Review type':'Detected'});
+            const hint=current.typeHint||current.sectionHint||'';
+            let type=smartDetectType(current.text,hint,current.options.length,current.children.length,current.details.join(' '));
+            if(current.alternativeQuestion)type='internal_choice';
+            if(current.pairs.length)type='matching';
+            else if(current.children.length>=2 && !['sequencing','assertion_reason','case_study','comprehension','source_based'].includes(type))type='multiple_questions';
+            else if(current.options.length>=2)type=smartDetectType(current.text,hint,current.options.length,0,current.details.join(' '));
+
+            let optionsData={};
+            if(type==='matching')optionsData={pairs:current.pairs};
+            else if(type==='multiple_questions')optionsData={questions:current.children.map(child=>child.text),_qpe_display:{sub_marker_style:'lower-alpha',sub_start_number:1}};
+            else if(['mcq','multi_select','odd_one_out'].includes(type))optionsData={options:current.options.map(option=>option.text)};
+            else if(type==='assertion_reason'){
+                const inlineAssertion=current.text.match(/(?:Assertion|कथन)\s*[:：-]\s*([\s\S]*?)(?=\n|$)/i);
+                const inlineReason=current.text.match(/(?:Reason|कारण)\s*[:：-]\s*([\s\S]*?)(?=\n|$)/i);
+                const assertion=current.assertion||inlineAssertion?.[1]?.trim()||current.details.find(item=>/^(?:assertion|कथन)\s*:/i.test(item))?.replace(/^(?:assertion|कथन)\s*:/i,'').trim()||'';
+                const reason=current.reason||inlineReason?.[1]?.trim()||current.details.find(item=>/^(?:reason|कारण)\s*:/i.test(item))?.replace(/^(?:reason|कारण)\s*:/i,'').trim()||'';
+                optionsData={assertion,reason};
+                if(assertion&&reason)current.text='Choose the correct option based on the following Assertion and Reason.';
+            }else if(['case_study','comprehension','source_based'].includes(type))optionsData={passage:[current.passage,...current.details].filter(Boolean).join('\n')};
+            else if(type==='sequencing')optionsData={options:current.children.map(child=>child.text).concat(current.details)};
+            else if(type==='internal_choice')optionsData={alternative_question:current.alternativeQuestion||current.details.join('\n')};
+            else if(type==='fill_blank'&&current.details.length)optionsData={answer:current.details.join('\n')};
+
+            if(!current.text && current.details.length)current.text=current.details.shift();
+            let question=String(current.text||'').trim();
+            if(question){
+                if(sectionNotes.length && !sectionNoteApplied){
+                    question=sectionNotes.join('\n')+'\n'+question;
+                    sectionNoteApplied=true;
+                }
+                question=cleanQuestionText(question,type);
+                const confidence=(type==='normal')?'Review type':
+                    (type==='mcq'&&current.options.length<2)?'Review options':
+                    (type==='matching'&&current.pairs.length<1)?'Review pairs':
+                    (type==='fill_blank'&&!/_{2,}|\.{3,}|…{2,}|\[\s*blank\s*\]/i.test(question))?'Review blank marker':'Detected';
+                drafts.push({
+                    type:type||'normal',section:current.section||'General',sectionHint:current.sectionHint||'',
+                    question,marks:Number(current.marks)||1,marksDetected:Boolean(current.marksExplicit),lines:0,
+                    optionsData,details:current.details.slice(),markingGuidance:'',confidence,
+                    sourceSection:sectionWasExplicit
+                });
+            }else if(current.children.length>=2){
+                // Retain a grouped instruction even if its heading text was blank.
+                drafts.push({
+                    type:'multiple_questions',section:current.section||'General',sectionHint:current.sectionHint||'',
+                    question:'Answer the following questions:',marks:Number(current.marks)||1,
+                    marksDetected:Boolean(current.marksExplicit),lines:0,
+                    optionsData:{questions:current.children.map(child=>child.text),_qpe_display:{sub_marker_style:'lower-alpha',sub_start_number:1}},
+                    details:[],markingGuidance:'',confidence:'Detected',sourceSection:sectionWasExplicit
+                });
             }
             current=null;matchMode=false;matchSide='';
         };
-        const extractInlineOptions=(text)=>{
-            const re=/(?:\(([A-F])\)|\b([A-F])[.)])\s*/g;let matches=[],m;
-            while((m=re.exec(text))!==null)matches.push({index:m.index,label:(m[1]||m[2]).toUpperCase(),end:re.lastIndex});
-            if(matches.length<2)return null;
-            const first=text.slice(0,matches[0].index).trim();
-            const opts=matches.map((item,i)=>text.slice(item.end,matches[i+1]?.index??text.length).trim()).filter(Boolean);
-            return {question:first||'Choose the correct option.',options:opts};
+
+        const appendText=value=>{
+            const cleaned=String(value??'').trim();
+            if(!cleaned)return;
+            if(!current.text)current.text=cleaned;
+            else current.text+='\n'+cleaned;
         };
-        const extractLetteredTaskItems=(text)=>{
-            const raw=String(text||'');
-            const re=/\(([A-Z])\)\s*|(?:^|[\s,;])([A-Z])[.)]\s*/g;
-            const found=[];let match;
-            while((match=re.exec(raw))!==null){
-                found.push({index:match.index,end:re.lastIndex,label:(match[1]||match[2]||'').toUpperCase()});
-                if(found.length>=26)break;
-            }
-            if(found.length<5)return null;
-            const expected='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0,found.length).split('');
-            if(!found.every((item,index)=>item.label===expected[index]))return null;
-            const stem=raw.slice(0,found[0].index).replace(/[\s:–—-]+$/,'').trim();
-            const cue=/masculine|feminine|make sentences|singular|plural|write (?:five|\d+|the)|name(?:s)? of|list (?:five|the)|days\b|pet animals|vegetables|fruits|birds|months|states|capitals|translate/i;
-            if(!cue.test(stem))return null;
-            const items=found.map((item,index)=>raw.slice(item.end,found[index+1]?.index??raw.length).trim()).filter(Boolean);
-            return items.length>=5?{question:stem||'Answer the following items:',items}:null;
-        };
-        for(let i=0;i<lines.length;i++){
-            let line=lines[i].trim();
-            if(!line||/^(?:page\s+\d+(?:\s+of\s+\d+)?|continued on next page)$/i.test(line))continue;
-            if(current && /column\s*a\b.*column\s*b\b/i.test(line)){
-                matchMode=true;matchSide='paired';continue;
-            }
-            if(/^column\s*a\b/i.test(line)){if(current){matchMode=true;matchSide='a';}continue;}
-            if(/^column\s*b\b/i.test(line)){if(current){matchMode=true;matchSide='b';}continue;}
-            const sec=smartIsSectionHeading(line,Boolean(current));
-            if(sec){
+
+        for(let index=0;index<lines.length;index++){
+            const line=lines[index].trim();
+            if(!line)continue;
+            if(administrative.test(line))continue;
+
+            // Section boundaries are evaluated before numbered questions and option labels.
+            const sectionHeading=smartParseSectionHeading(line,Boolean(current));
+            if(sectionHeading){
                 finish();
-                section=sec.letter+'. '+sec.title;
-                sectionHint=sec.title;
+                section=sectionHeading.name;
+                sectionHint=sectionHeading.hint;
+                sectionDefaultMarks=sectionHeading.marks!==null?sectionHeading.marks:1;
+                sectionMarksExplicit=sectionHeading.marks!==null;
+                sectionWasExplicit=true;
+                sectionNotes=[];
+                sectionNoteApplied=false;
                 continue;
             }
-            if(current && /^(?:column\s*a|column\s*b)\b/i.test(line)){matchMode=true;matchSide=/column\s*b/i.test(line)?'b':'a';continue;}
-            if(current && /\b(?:match the following|match the pairs|उचित मिलान|मिलान कीजिए)\b/i.test(line)){
-                const parsed=smartExtractMarks(line);current.text=parsed.text||line;current.marks=current.marks||parsed.marks;matchMode=true;matchSide='';continue;
+
+            // Common section notes are context, never standalone questions.
+            const wordBank=line.match(/^(?:[-*+•]\s*)?(?:word\s*bank|शब्द\s*भंडार|शब्दावली)\s*[:：\-–—]\s*(.*)$/i);
+            if(wordBank){addSectionNote(wordBank[1]);continue;}
+
+            // Separate Column A / Column B labels for matching questions.
+            if(/^column\s*a\b|^स्तम्भ\s*अ\b|^कॉलम\s*ए\b/i.test(line)){
+                if(!current)start('Match the following');
+                matchMode=true;matchSide='a';continue;
             }
+            if(/^column\s*b\b|^स्तम्भ\s*ब\b|^कॉलम\s*बी\b/i.test(line)){
+                if(!current)start('Match the following');
+                matchMode=true;matchSide='b';continue;
+            }
+
+            // Matching entries are consumed before normal question numbering.
             if(current && matchMode){
                 if(line.includes('|')){
-                    const bits=line.split('|');
-                    const left=smartStripLabel(bits.shift()||'');const right=smartStripLabel(bits.join('|'));
-                    if(left&&right)current.pairs.push({left,right});
-                    continue;
-                }
-                // Common PDF text extraction: "1. Boy     2 A. Milk" or
-                // "1. Boy     A. Milk" with both columns on one text line.
-                const numberedPair=line.match(/^\s*\d+[.)]?\s*(.*?)\s{2,}(?:\d+\s*)?(?:\(?[A-Z]\)?[.)]\s*)?(.+?)\s*$/);
-                if(numberedPair&&numberedPair[1]&&numberedPair[2]){
-                    const left=smartStripLabel(numberedPair[1]);
-                    const right=smartStripLabel(numberedPair[2]);
+                    const parts=line.split('|');
+                    const left=smartStripLabel(parts.shift()||'');
+                    const right=smartStripLabel(parts.join('|'));
                     if(left&&right){current.pairs.push({left,right});continue;}
                 }
-                const labelledPair=line.match(/^\s*\d+[.)]?\s*(.*?)\s+(?:\d+\s+)?([A-Z])[.)]\s*(.*?)\s*$/);
-                if(labelledPair&&labelledPair[1]&&labelledPair[3]){
-                    current.pairs.push({left:smartStripLabel(labelledPair[1]),right:smartStripLabel(labelledPair[3])});continue;
+                const bulletless=line.replace(/^\s*[-*+•▪◦]\s+/,'');
+                const aligned=bulletless.split(/\t+|\s{2,}(?=\(?[A-Za-z][.)]\s)/).filter(Boolean);
+                if(aligned.length>=2){
+                    current.pairs.push({left:smartStripLabel(aligned[0]),right:smartStripLabel(aligned.slice(1).join(' '))});continue;
                 }
                 if(matchSide==='a'){
-                    const left=line.match(/^\s*\d+[.)]\s*(.+)$/);
-                    if(left){current.columnA.push(smartStripLabel(left[1]));continue;}
-                }
-                if(matchSide==='b'){
-                    const right=line.match(/^\s*(?:\(?([A-Z])\)?[.)])\s*(.+)$/i);
-                    if(right){current.columnB.push(smartStripLabel(right[2]));continue;}
-                }
-                if(matchSide==='paired'){
-                    const cells=line.split(/\s{2,}/).map(cell=>smartCleanLine(cell)).filter(Boolean);
-                    if(cells.length>=2){
-                        const left=smartStripLabel(cells[0]);
-                        const right=smartStripLabel(cells.slice(1).join(' '));
-                        if(left&&right){current.pairs.push({left,right});continue;}
-                    }
-                }
-                // A new numbered question after the matching block starts the next item.
-                if(/^\s*\d{1,3}[.)]\s+/.test(line) && (current.pairs.length||current.columnA.length||current.columnB.length)){
-                    finish();
-                }else if(!/^\s*(?:\d+[.)]|[A-Z][.)])/.test(line)){
-                    current.details.push(line);
-                    continue;
+                    const left=bulletless.match(/^\s*(?:\d{1,3}[.)]|\(?[a-z]\)?[.)])\s*(.+)$/i);
+                    if(left){current.colA.push(smartStripLabel(left[1]));continue;}
+                    const right=bulletless.match(/^\s*\(?([A-Z])\)?[.)]\s+(.+)$/);
+                    if(right){matchSide='b';current.colB.push(smartStripLabel(right[2]));continue;}
+                }else if(matchSide==='b'){
+                    const right=bulletless.match(/^\s*\(?[A-Z]\)?[.)]\s*(.+)$/);
+                    if(right){current.colB.push(smartStripLabel(right[1]));continue;}
                 }
             }
-            const top=line.match(/^\s*(\d{1,3})[.)]\s+(.+)$/);
-            if(top){
-                if(current)finish();
-                const extracted=smartExtractMarks(top[2]);
-                startCurrent(extracted.text,extracted.marks);
-                const letteredItems=extractLetteredTaskItems(current.text);
-                if(letteredItems){
-                    current.text=letteredItems.question;
-                    current.children=letteredItems.items.map(text=>({text:smartStripLabel(text),marks:null}));
-                    current.kind='lettered-list';
-                }else{
-                    const inline=extractInlineOptions(current.text);
-                    if(inline){current.text=inline.question;current.options=inline.options.map(text=>({text}));}
+
+            // Numbered top-level questions. Preserve Hindi and English numbering.
+            const numberMatch=line.match(questionMarker);
+            if(numberMatch){
+                const number=numberMatch[1].replace(/[०-९]/g,d=>String('०१२३४५६७८९'.indexOf(d)));
+                const rest=numberMatch[2]||'';
+                // A numbered matching-column row without a pipe belongs to Column A.
+                if(current && matchMode && matchSide==='a' && rest.trim() && !/^match(?:ing)?\b/i.test(rest)){
+                    current.colA.push(smartStripLabel(rest));continue;
                 }
+                finish();
+                const extracted=smartExtractMarks(rest);
+                start(extracted.text,extracted.marks);
                 continue;
             }
+
             if(!current){
-                // Ignore cover/header metadata, but retain a detected instruction as section hint.
-                if(/^(?:class\s*[–-]|sub\s*[–-]|f\.?m\.?\s*[–-]|time\s*[–-]|name:|roll\s*no|date:|answer all the questions|teacher is requested)/i.test(line))continue;
-                if(/^(?:true\s*\/\s*false|fill\s*(?:in)?\s*the\s*blanks?|match(?:ing)? the following|choose the correct|multiple choice|multiple questions|assertion\s*(?:and|&)\s*reason|odd one out)/i.test(line)){
-                    sectionHint=line;section=section==='General'?line:section;continue;
-                }
-                continue;
-            }
-            // Detect long inline word/task lists even when the stem and A–I
-            // items are on separate text-extraction lines. Do this before MCQ parsing.
-            if(current&&!matchMode&&current.kind!=='lettered-list'){
-                const combinedList=extractLetteredTaskItems(current.text+' '+line);
-                if(combinedList){
-                    current.text=combinedList.question;
-                    current.children=combinedList.items.map(text=>({text:smartStripLabel(text),marks:null}));
-                    current.kind='lettered-list';
+                // Standalone instructions alter classification but are not questions.
+                if(/^(?:instructions?|निर्देश)\s*[:：]/i.test(line) || /^(?:answer|attempt|choose|select|tick|fill|complete|match|state whether|write|read|translate|identify|arrange|name|define|explain|describe|निम्नलिखित|नीचे दिए|किसी भी|सभी प्रश्न|प्रत्येक प्रश्न|एक शब्द|संक्षेप|विस्तार|गद्यांश|पठित|सुमेलित|सही|रिक्त|लिखिए|बताइए|समझाइए)/i.test(line)){
+                    sectionHint=(sectionHint?sectionHint+' ':'')+line;
+                    if(section==='General'&&!sectionWasExplicit){
+                        const inferred=smartDetectType('',line,0,0);
+                        section=typeSectionNames[inferred]||'General Questions';
+                    }
                     continue;
                 }
-            }
-            // Uppercase A–Z items in known word-list tasks remain sub-questions;
-            // they must not be misread as four MCQ options.
-            if(current.kind==='lettered-list'){
-                const expectedLetter=String.fromCharCode(65+current.children.length);
-                const wrappedItem=line.match(/^\s*\(?([A-Z])\)?[.)]\s*(.+)$/);
-                if(wrappedItem&&wrappedItem[1]===expectedLetter){current.children.push({text:smartStripLabel(wrappedItem[2]),marks:null});continue;}
-            }
-            // Lowercase alphabetic sub-parts form a common-instruction group.
-            const child=line.match(/^\s*(?:\(([a-z])\)|([a-z])[.)])\s*(.+)$/);
-            if(child && !matchMode){
-                const content=smartExtractMarks(child[3]);
-                // If a previous child already exists, remain inside that group.
-                current.children.push({text:smartStripLabel(content.text),marks:content.marks});
+                // Header/administrative lines are filtered above. Any remaining content
+                // inside a section is preserved as a question, even when unnumbered.
+                if(sectionHint || section!=='General' || /[?？]$/.test(line) || /^(?:what|who|where|when|why|how|which|define|name|explain|describe|write|कौन|क्या|कब|कहाँ|कहां|क्यों|कैसे|लिखिए|बताइए|समझाइए)/i.test(line)){
+                    start(line);
+                    continue;
+                }
+                // Do not silently throw away a line that looks like content. Keep it as
+                // a low-confidence item so it can be reviewed in the preview.
+                if(line.length>=8 && !/^(?:options?|marks?|total|maximum)\s*[:：]/i.test(line)){
+                    start(line);
+                    continue;
+                }
                 continue;
             }
-            // Uppercase A-D lines are MCQ options.
-            const inlineChoices=extractInlineOptions(line);
-            if(inlineChoices && !matchMode){
-                if(inlineChoices.question&&inlineChoices.question!=='Choose the correct option.')current.text=(current.text+' '+inlineChoices.question).trim();
-                inlineChoices.options.forEach(text=>current.options.push({text}));
+
+            // An instruction line found while a question is open belongs to the section
+            // context. It is not appended to the previous question's wording.
+            if(/^(?:instructions?|निर्देश)\s*[:：]/i.test(line)){
+                current.typeHint+=' '+line;continue;
+            }
+
+            const bulletless=line.replace(/^\s*[-*+•▪◦‣]\s+/,'').trim();
+            const mcqCue=/tick|choose|select|correct option|multiple choice|\bmcq\b|options?|विकल्प|सही उत्तर|सही विकल्प/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
+            const labelled=bulletless.match(/^\(?([a-zA-Z])\)?[.)]\s+(.+)$/);
+            const roman=bulletless.match(romanMarker);
+
+            if(labelled){
+                const label=labelled[1];
+                const body=smartExtractMarks(labelled[2]);
+                const isOption=mcqCue || current.options.length>0 || /^[A-D]$/.test(label);
+                const groupedCue=/answer the following|following questions|sub.questions|parts?\s*[a-z]|arrange|sequence|correct order|क्रम|निम्नलिखित प्रश्न|प्रश्नों के उत्तर|उत्तर दीजिए|भागों में/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
+                if(isOption && !groupedCue){
+                    current.options.push({label:label.toUpperCase(),text:smartStripLabel(body.text)});continue;
+                }
+                if(current.children.length>0 || groupedCue){
+                    current.children.push({text:smartStripLabel(body.text),marks:body.marks});continue;
+                }
+            }
+            if(roman && (/answer the following|following questions|sub.questions|भागों में/i.test(current.text+' '+current.sectionHint+' '+current.typeHint) || current.children.length>0)){
+                const body=smartExtractMarks(roman[2]);
+                current.children.push({text:smartStripLabel(body.text),marks:body.marks});continue;
+            }
+
+            // A bullet-only option list is common in copied MCQs; keep it as options.
+            const hadBullet=/^\s*[-*+•▪◦‣]\s+/.test(line);
+            if(hadBullet && mcqCue && bulletless.length){
+                current.options.push({label:String.fromCharCode(65+current.options.length),text:smartStripLabel(bulletless)});continue;
+            }
+
+            // Inline options such as "(A) ... (B) ... (C) ...".
+            const inline=smartExtractInlineOptions(line);
+            if(inline && (mcqCue || current.options.length)){
+                if(inline.question)appendText(inline.question);
+                inline.options.forEach((value,index)=>current.options.push({label:String.fromCharCode(65+index),text:smartStripLabel(value)}));
                 continue;
             }
-            const option=line.match(/^\s*(?:\(([A-F])\)|([A-F])[.)])\s*(.+)$/);
-            if(option && !matchMode){
-                current.options.push({label:option[1]||option[2],text:smartStripLabel(option[3])});
+
+            // Assertion and Reason may appear as separate lines after a question stem.
+            const assertionReason=line.match(/^(assertion|reason|कथन|कारण)\s*[:：\-–—]\s*(.+)$/i);
+            if(assertionReason){
+                const kind=assertionReason[1].toLowerCase();
+                const value=smartCleanLine(assertionReason[2]);
+                current.details.push(assertionReason[1]+': '+value);
+                if(kind==='assertion'||kind==='कथन')current.assertion=value;else current.reason=value;
                 continue;
             }
-            const assertion=line.match(/^\s*(Assertion|Reason)\s*[:：-]\s*(.+)$/i);
-            if(assertion){
-                const cleanAssertion=smartExtractMarks(assertion[2]);
-                const assertionText=cleanAssertion.text.trim();
-                if(!current.marks&&cleanAssertion.marks)current.marks=cleanAssertion.marks;
-                current.details.push(assertion[1]+': '+assertionText);
-                if(assertion[1].toLowerCase()==='assertion')current.assertion=assertionText;else current.reason=assertionText;
+
+            // A separate OR / अथवा line is the alternative question, not a new item.
+            const alternativeLine=line.match(/^(?:OR|अथवा)\s*[:：-]?\s*(.+)$/i);
+            if(alternativeLine){current.alternativeQuestion=smartCleanLine(alternativeLine[1]);continue;}
+
+            // Passage/source labels are metadata for the current prompt, not new questions.
+            if(/^(?:passage|case study|source|data|गद्यांश|स्रोत)\s*[:：]/i.test(line)){
+                const value=line.replace(/^[^:：]+[:：]\s*/,'').trim();
+                current.passage=current.passage?current.passage+'\n'+value:value;
                 continue;
             }
-            const explicitMarks=smartExtractMarks(line);
-            const continuation=smartCleanLine(explicitMarks.text);
-            if(continuation){
-                if(/^(?:options?|passage|case study|source)\s*:/i.test(continuation)){current.passage=continuation.replace(/^[^:]+:/,'').trim();continue;}
-                if(current.text && /_{2,}/.test(current.text) && current.type==='fill_blank')current.details.push(continuation);
-                else current.text=(current.text+' '+continuation).trim();
-                if(!current.marks&&explicitMarks.marks)current.marks=explicitMarks.marks;
+
+            // In an unnumbered True/False or fill-blank block, each complete line can be
+            // a separate statement. Split on clear next-statement starts, not arbitrary text.
+            const inheritedType=smartDetectType('',current.sectionHint||current.typeHint,0,0);
+            const previousComplete=/[.!?？।]$/.test(current.text||'');
+            const statementType=['true_false','fill_blank'].includes(inheritedType);
+            const looksLikeNewStatement=/^(?:the\b|a\b|an\b|computers?\b|we\b|it\b|he\b|she\b|they\b|this\b|that\b|what\b|who\b|where\b|when\b|why\b|how\b|[A-Z][a-z]+\b|कंप्यूटर|भारत|सूर्य|पृथ्वी|जल|पानी|हम|यह|वे|निम्नलिखित)/i.test(line);
+            if(statementType && current.text && (previousComplete||looksLikeNewStatement)){
+                finish();start(line);continue;
             }
+
+            // Everything else is kept as a continuation of the current question.
+            // Do not delete punctuation, brackets, slash, mathematical symbols or units.
+            const withMarks=smartExtractMarks(line);
+            appendText(withMarks.text);
+            if(withMarks.marks!==null && !current.marksExplicit){current.marks=withMarks.marks;current.marksExplicit=true;}
         }
         finish();
-        // A section with a True/False or fill-blank instruction applies its type to each statement.
+
+        if(!sectionWasExplicit){
+            drafts.forEach(draft=>{
+                if(!draft.section||draft.section==='General')draft.section=typeSectionNames[draft.type]||'General Questions';
+            });
+        }else{
+            drafts.forEach(draft=>{if(!draft.section||draft.section==='General')draft.section='General Questions';});
+        }
+
+        // Re-classify only from each draft's own saved section context. Never use the
+        // last section heading for every item in the document.
         drafts.forEach(draft=>{
-            const hint=(draft.section||'').toLowerCase();
-            if(draft.type==='normal'&&/true\s*(?:\/|or)?\s*false/.test(hint))draft.type='true_false';
-            if(draft.type==='normal'&&/fill\s*(?:in)?\s*the\s*blanks?|रिक्त स्थान/.test(hint))draft.type='fill_blank';
-            if(draft.type==='normal'&&/odd one out/.test(hint))draft.type='odd_one_out';
-            if(draft.type==='normal'&&/short answer/.test(hint))draft.type='short_answer';
+            if(draft.type==='normal'){
+                const inferred=smartDetectType(draft.question,draft.sectionHint,Number(draft.optionsData?.options?.length)||0,Number(draft.optionsData?.questions?.length)||0);
+                if(inferred!=='normal'){draft.type=inferred;draft.confidence='Review type';}
+            }
+            if(draft.type==='fill_blank'&&!/_{2,}|\.{3,}|…{2,}|\[\s*blank\s*\]/i.test(draft.question))draft.confidence='Review blank marker';
+            if(draft.type==='mcq' && (draft.optionsData?.options||[]).length<2)draft.confidence='Review options';
+            if(draft.type==='matching' && !(draft.optionsData?.pairs||[]).length)draft.confidence='Review pairs';
         });
         return drafts;
     }
+
     function smartDetailsText(draft){
         const data=draft.optionsData||{};
         if(draft.type==='multiple_questions')return (data.questions||[]).join('\n');
-        if(draft.type==='matching')return (data.pairs||[]).map(p=>p.left+' | '+p.right).join('\n');
+        if(draft.type==='matching')return (data.pairs||[]).map(pair=>pair.left+' | '+pair.right).join('\n');
         if(['mcq','multi_select','odd_one_out'].includes(draft.type))return (data.options||[]).join('\n');
         if(['case_study','comprehension','source_based'].includes(draft.type))return data.passage||'';
         if(draft.type==='assertion_reason')return 'Assertion: '+(data.assertion||'')+'\nReason: '+(data.reason||'');
@@ -2832,15 +3034,20 @@
         if(draft.type==='fill_blank')return data.answer||'';
         return draft.details?.join('\n')||'';
     }
+
     function smartBuildOptions(type,raw){
-        const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
+        const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n').map(value=>value.trim()).filter(Boolean);
         if(['mcq','multi_select','odd_one_out'].includes(type))return {options:lines.map(smartStripLabel).filter(Boolean)};
-        if(type==='matching')return {pairs:lines.map(line=>{const i=line.indexOf('|');return {left:cleanQuestionText(i<0?line:line.slice(0,i),'matching'),right:cleanQuestionText(i<0?'':line.slice(i+1),'matching')};}).filter(p=>p.left&&p.right)};
+        if(type==='matching')return {pairs:lines.map(line=>{
+            const index=line.indexOf('|');
+            return {left:cleanQuestionText(index<0?line:line.slice(0,index),'matching'),right:cleanQuestionText(index<0?'':line.slice(index+1),'matching')};
+        }).filter(pair=>pair.left&&pair.right)};
         if(type==='multiple_questions')return {questions:lines.map(item=>cleanQuestionText(item,'multiple_questions')).filter(Boolean),_qpe_display:{sub_marker_style:'lower-alpha',sub_start_number:1}};
         if(['case_study','comprehension','source_based'].includes(type))return {passage:String(raw||'').trim()};
         if(type==='assertion_reason'){
-            const a=String(raw||'').match(/^\s*Assertion\s*[:：-]\s*(.*)$/im),r=String(raw||'').match(/^\s*Reason\s*[:：-]\s*(.*)$/im);
-            return {assertion:a?.[1]?.trim()||'',reason:r?.[1]?.trim()||''};
+            const assertion=String(raw||'').match(/^\s*(?:Assertion|कथन)\s*[:：-]\s*(.*)$/im);
+            const reason=String(raw||'').match(/^\s*(?:Reason|कारण)\s*[:：-]\s*(.*)$/im);
+            return {assertion:assertion?.[1]?.trim()||'',reason:reason?.[1]?.trim()||''};
         }
         if(type==='sequencing')return {options:lines.map(smartStripLabel).filter(Boolean)};
         if(type==='internal_choice')return {alternative_question:String(raw||'').trim()};
@@ -2848,10 +3055,52 @@
         if(type==='true_false')return {options:['True','False']};
         return {};
     }
+
     function smartDetailCaption(type){
-        return ({mcq:'Options · one per line',multi_select:'Selectable options · one per line',odd_one_out:'Items / options · one per line',matching:'Matching pairs · Column A | Column B',multiple_questions:'Sub-questions · one per line',case_study:'Case-study passage',comprehension:'Reading passage',source_based:'Source / data text',assertion_reason:'Assertion: … then Reason: …',sequencing:'Items to arrange · one per line',internal_choice:'Alternative question after OR',fill_blank:'Expected answer (optional)'})[type]||'Additional type-specific details (optional)';
+        return ({
+            mcq:'Options · one per line',multi_select:'Selectable options · one per line',odd_one_out:'Items / options · one per line',
+            matching:'Matching pairs · Column A | Column B',multiple_questions:'Sub-questions · one per line',
+            case_study:'Case-study passage',comprehension:'Reading passage',source_based:'Source / data text',
+            assertion_reason:'Assertion: … then Reason: …',sequencing:'Items to arrange · one per line',
+            internal_choice:'Alternative question after OR',fill_blank:'Expected answer (optional)'
+        })[type]||'Additional type-specific details (optional)';
     }
-    window.qpeSmartParsePaper = smartParsePaper;
+
+    window.qpeSmartParsePaper=smartParsePaper;
+
+    function smartAllocateMarks(drafts){
+        const maxNode=document.querySelector('[data-paper-max-marks]');
+        const total=Math.max(0,Number(String(maxNode?.textContent||'').replace(/[^\d.]/g,''))||0);
+        if(!total||!drafts.length)return {total:0,assigned:0,auto:0};
+        const explicit=drafts.filter(d=>d.marksDetected);
+        const automatic=drafts.filter(d=>!d.marksDetected);
+        const fixed=explicit.reduce((sum,d)=>sum+(Number(d.marks)||0),0);
+        if(!automatic.length)return {total,assigned:fixed,auto:0};
+        const remaining=Math.max(0,total-fixed);
+        const weight=d=>{
+            const count=(d.optionsData?.questions||d.optionsData?.pairs||[]).length||1;
+            if(d.type==='long_answer'||d.type==='essay')return 5;
+            if(d.type==='short_answer'||d.type==='normal')return 2;
+            if(d.type==='fill_blank'||d.type==='true_false'||d.type==='mcq'||d.type==='multi_select'||d.type==='odd_one_out')return 1;
+            if(['case_study','comprehension','source_based'].includes(d.type))return 4;
+            if(['diagram_based','map_based','picture_based','sequencing','assertion_reason'].includes(d.type))return 3;
+            if(d.type==='multiple_questions')return Math.max(2,count);
+            if(d.type==='matching')return Math.max(1,count);
+            return 1;
+        };
+        const weights=automatic.map(weight),sum=weights.reduce((a,b)=>a+b,0);
+        if(remaining<automatic.length){
+            automatic.forEach(d=>{d.marks=1;d.marksAutoAssigned=true;});
+            return {total,assigned:fixed+automatic.length,auto:automatic.length,warning:'Full marks are lower than the number of unmarked questions; each was set to 1 mark.'};
+        }
+        const pool=remaining-automatic.length;
+        const raw=weights.map(w=>pool*w/sum),base=raw.map(v=>1+Math.floor(v));
+        let left=remaining-base.reduce((a,b)=>a+b,0);
+        raw.map((v,i)=>({i,frac:v-Math.floor(v)})).sort((a,b)=>b.frac-a.frac).forEach(x=>{if(left>0){base[x.i]++;left--;}});
+        automatic.forEach((d,i)=>{d.marks=base[i];d.marksAutoAssigned=true;});
+        return {total,assigned:fixed+base.reduce((a,b)=>a+b,0),auto:automatic.length,warning:fixed>total?'Explicit marks already exceed the paper maximum; review the marks manually.':''};
+    }
+
     function renderSmartDrafts(){
         smartList.innerHTML='';
         smartDrafts.forEach((draft,index)=>{
@@ -2909,10 +3158,11 @@
         smartAnalyze.disabled=true;smartAnalyze.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Analysing…';
         try{
             smartDrafts=smartParsePaper(raw);
+            const allocation=smartAllocateMarks(smartDrafts);
             renderSmartDrafts();
             smartStatus.hidden=false;
-            smartStatus.className='qpe-smart-status '+(smartDrafts.length?'success':'error');
-            smartStatus.textContent=smartDrafts.length?'Detected '+smartDrafts.length+' editable item(s). Check section/type/marks and use Add selected to builder.':'No reliable question pattern was detected. Try pasting text with numbered questions and clear section headings.';
+            smartStatus.className='qpe-smart-status '+(smartDrafts.length?(allocation.warning?'warning':'success'):'error');
+            smartStatus.textContent=smartDrafts.length?'Detected '+smartDrafts.length+' editable item(s) across '+new Set(smartDrafts.map(d=>d.section)).size+' section(s). '+(allocation.auto?'Auto-allocated '+allocation.assigned+' of '+allocation.total+' full marks across '+allocation.auto+' unmarked question(s). ':'')+(allocation.warning||'Review the detected type, section, marks and structured details before adding.'):'No reliable question pattern was detected. Try pasting text with numbered questions and clear section headings.';
         }catch(error){smartStatus.hidden=false;smartStatus.className='qpe-smart-status error';smartStatus.textContent='Could not analyse this text: '+error.message;}
         finally{smartAnalyze.disabled=false;smartAnalyze.innerHTML='<i class="fa-solid fa-magnifying-glass-chart"></i> Detect question structure';}
     });
@@ -2953,14 +3203,12 @@
                 options._qpe_display.sub_start_number=Math.max(1,Math.min(999,Number(card.querySelector('.smart-draft-sub-marker-start')?.value)||1));
             }
             if(markingGuidance)options.marking_guidance=markingGuidance;
-            if(['mcq','multi_select','odd_one_out'].includes(type)&&(!options.options||options.options.length<2)){skipped.push(question+': add at least two options in the preview.');return;}
-            if(type==='matching'&&(!options.pairs||!options.pairs.length||options.pairs.some(p=>!p.left||!p.right))){skipped.push(question+': complete all Column A | Column B pairs.');return;}
-            if(type==='multiple_questions'&&(!options.questions||options.questions.length<2||options.questions.length>50)){skipped.push(question+': add 2–50 sub-questions.');return;}
-            if(['case_study','comprehension','source_based'].includes(type)&&!options.passage){skipped.push(question+': passage/source text is required.');return;}
-            if(type==='assertion_reason'&&(!options.assertion||!options.reason)){skipped.push(question+': add both Assertion and Reason.');return;}
-            if(type==='sequencing'&&(!options.options||options.options.length<2)){skipped.push(question+': add at least two sequence items.');return;}
-            if(type==='internal_choice'&&!options.alternative_question){skipped.push(question+': alternative question is required.');return;}
-            if(type==='fill_blank'&&!/_{2,}/.test(question)){skipped.push(question+': insert underscores where the blank should appear.');return;}
+            // Keep the question even when a type-specific detail could not be parsed.
+            // addRow opens the matching editor; the teacher can complete missing details.
+            // The final Save validation still prevents incomplete MCQ / matching / groups.
+            if(type==='multiple_questions'&&(!options.questions||options.questions.length<1||options.questions.length>50)){
+                options.questions=options.questions||[];
+            }
             addRow({type,section,question,options,marks,lines});added++;
             card.classList.add('imported');card.querySelector('.smart-draft-selected').checked=false;
         });

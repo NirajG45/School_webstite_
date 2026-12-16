@@ -637,6 +637,7 @@ def init_db():
             lines INTEGER NOT NULL DEFAULT 0,
             question_type TEXT NOT NULL DEFAULT 'normal',
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            sort_order INTEGER NOT NULL DEFAULT 0,
             FOREIGN KEY(paper_id) REFERENCES exam_papers(id) ON DELETE CASCADE
         )''')
 
@@ -659,6 +660,21 @@ def init_db():
             )
         if 'print_html' not in _question_cols:
             db.execute("ALTER TABLE exam_questions ADD COLUMN print_html TEXT")
+        if 'sort_order' not in _question_cols:
+            db.execute("ALTER TABLE exam_questions ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
+            # Backfill stable order per paper, preserving the historical id order.
+            _order_rows = db.execute(
+                'SELECT id, paper_id FROM exam_questions ORDER BY paper_id, id'
+            ).fetchall()
+            _order_counts = {}
+            for _order_row in _order_rows:
+                _pid = int(_order_row['paper_id'])
+                _order_counts[_pid] = _order_counts.get(_pid, 0) + 1
+                db.execute(
+                    'UPDATE exam_questions SET sort_order = ? WHERE id = ?',
+                    (_order_counts[_pid], int(_order_row['id']))
+                )
+        db.execute('CREATE INDEX IF NOT EXISTS idx_exam_questions_paper_order ON exam_questions(paper_id, sort_order, id)')
 
         # Rich question-paper preview: save formatted question content and
         # the paper-specific footer selection without rebuilding existing data.
@@ -5788,19 +5804,19 @@ def edit_question_paper(paper_id):
             ))
 
         try:
+            _last_order = db.execute(
+                'SELECT COALESCE(MAX(sort_order), 0) FROM exam_questions WHERE paper_id = ?',
+                (paper_id,)
+            ).fetchone()[0]
+            ordered_rows = [tuple(row) + (int(_last_order) + index + 1,) for index, row in enumerate(rows)]
             db.executemany("""
                 INSERT INTO exam_questions
                 (
-                    paper_id,
-                    section_name,
-                    question_text,
-                    options,
-                    marks,
-                    lines,
-                    question_type
+                    paper_id, section_name, question_text, options,
+                    marks, lines, question_type, sort_order
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            """, rows)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, ordered_rows)
 
             db.commit()
 
@@ -5839,7 +5855,7 @@ def edit_question_paper(paper_id):
             question_type
         FROM exam_questions
         WHERE paper_id = ?
-        ORDER BY id
+        ORDER BY sort_order, id
     """, (paper_id,)).fetchall()
 
     grouped_questions = {}
@@ -6038,6 +6054,55 @@ def api_delete_questions(paper_id):
 # Route: Editing ke liye ek question ka complete data fetch karna.
 # ------------------------------------------------------------
 
+@app.route('/question-papers/<int:paper_id>/api/reorder-questions', methods=['POST'])
+@login_required
+def api_reorder_question_paper_questions(paper_id):
+    """Persist the exact question order for one accessible paper."""
+    db = get_db()
+    user = get_user_by_id(session.get('user_id'))
+    paper = _get_accessible_question_paper(db, user, paper_id)
+    if not paper:
+        return jsonify({'success': False, 'error': 'Unauthorized access.'}), 403
+
+    payload = request.get_json(silent=True)
+    question_ids = payload.get('question_ids') if isinstance(payload, dict) else None
+    if not isinstance(question_ids, list) or len(question_ids) > 500:
+        return jsonify({'success': False, 'error': 'Send a valid ordered list of up to 500 question IDs.'}), 400
+    try:
+        ids = [int(value) for value in question_ids]
+        if any(value <= 0 for value in ids) or len(ids) != len(set(ids)):
+            raise ValueError
+    except (TypeError, ValueError):
+        return jsonify({'success': False, 'error': 'Question IDs must be unique positive integers.'}), 400
+
+    try:
+        existing_rows = db.execute(
+            'SELECT id FROM exam_questions WHERE paper_id = ? ORDER BY sort_order, id',
+            (paper_id,)
+        ).fetchall()
+        existing = {int(row['id']) for row in existing_rows}
+        if set(ids) != existing or len(ids) != len(existing):
+            return jsonify({'success': False, 'error': 'The order list must contain every saved question in this paper exactly once. Refresh and try again.'}), 409
+
+        # Temporary negative positions avoid unique-order collisions if an index is added later.
+        for index, q_id in enumerate(ids, start=1):
+            db.execute(
+                'UPDATE exam_questions SET sort_order = ? WHERE id = ? AND paper_id = ?',
+                (-index, q_id, paper_id)
+            )
+        for index, q_id in enumerate(ids, start=1):
+            db.execute(
+                'UPDATE exam_questions SET sort_order = ? WHERE id = ? AND paper_id = ?',
+                (index, q_id, paper_id)
+            )
+        db.commit()
+        return jsonify({'success': True, 'message': 'Question order saved.', 'count': len(ids)})
+    except Exception:
+        db.rollback()
+        app.logger.exception('Question reorder failed for paper_id=%s', paper_id)
+        return jsonify({'success': False, 'error': 'Unable to save question order.'}), 500
+
+
 @app.route('/api/question-papers/question/<int:q_id>', methods=['GET'])
 @login_required
 def api_get_question(q_id):
@@ -6222,7 +6287,7 @@ def print_question_paper(paper_id):
             print_html
         FROM exam_questions
         WHERE paper_id = ?
-        ORDER BY id
+        ORDER BY sort_order, id
     """, (paper_id,)).fetchall()
     
     questions = [
@@ -7982,7 +8047,7 @@ def api_update_question(q_id):
 
     try:
         marks = int(data.get('marks', 1))
-        lines = int(data.get('lines', 1))
+        lines = int(data.get('lines', 0))
 
     except (TypeError, ValueError):
         return jsonify({
@@ -7996,7 +8061,7 @@ def api_update_question(q_id):
             'error': 'Question text is required.'
         }), 400
 
-    if len(question_text) > 2000 or len(section_name) > 120:
+    if len(question_text) > 2000 or len(section_name) > 150:
         return jsonify({
             'success': False,
             'error': 'Question text or section name is too long.'
@@ -8048,7 +8113,12 @@ def api_update_question(q_id):
 
         return jsonify({
             'success': True,
-            'message': 'Question updated successfully.'
+            'message': 'Question updated successfully.',
+            'question_id': q_id,
+            'marks': marks,
+            'lines': lines,
+            'section_name': section_name,
+            'question_type': question_type
         })
 
     except ValueError as exc:

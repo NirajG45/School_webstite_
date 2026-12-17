@@ -131,6 +131,11 @@
 .qp-map-space{height:38mm;border:1px dashed #777;margin:5px 0 6px;display:flex;align-items:center;justify-content:center;color:#777;font-size:8.2pt;text-transform:uppercase;letter-spacing:.4px}
 .qp-sequence-list{margin:2px 0 3px;padding-left:18px}
 .qp-sequence-list li{padding:1px 0;line-height:1.18}
+.qp-sequence-list .qp-sequence-row{display:grid;grid-template-columns:6mm minmax(0,1fr) max-content;gap:1.5mm;align-items:start;padding:1px 0;break-inside:avoid;page-break-inside:avoid}
+.qp-sequence-row .qp-row-label{font-weight:800;white-space:nowrap}
+.qp-sequence-row .qp-sequence-text{min-width:0;overflow-wrap:anywhere}
+.qp-sequence-row .qp-row-mark{font-weight:800;white-space:nowrap;text-align:right}
+.qp-half-sheet .qp-sequence-list .qp-sequence-row{grid-template-columns:5mm minmax(0,1fr) max-content;gap:.8mm}
 @media print{
     .qp-stimulus{break-inside:avoid!important;page-break-inside:avoid!important}
     .qp-answer-choices,.qp-sequence-list,.qp-diagram-space,.qp-map-space{break-inside:avoid!important;page-break-inside:avoid!important}
@@ -647,6 +652,13 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
     if (suggestedTitle) document.title = suggestedTitle;
 })();
 </script>
+<style id="qp-smart-import-structured-print">
+.qp-word-bank{display:flex;align-items:flex-start;gap:2mm;flex-wrap:wrap;margin:1.5mm 0 2.2mm;padding:1.6mm 2mm;border:.35mm solid #aab6c4;border-radius:1.2mm;background:#f7f9fc;break-inside:avoid;page-break-inside:avoid;font-size:.92em;line-height:1.25}
+.qp-word-bank-label{flex:0 0 auto;font-weight:900;white-space:nowrap}
+.qp-word-bank-items{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.qp-section-heading .qp-section-mark-summary{white-space:nowrap;text-align:right;font-weight:800}
+@media print{.qp-word-bank{background:#f7f9fc!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
 <div class="qp-page-shell">
     <section class="qp-toolbar no-print" aria-label="Question paper print settings">
         <div class="qp-toolbar-head">
@@ -1097,6 +1109,20 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         const data=parseData(node.dataset.options||'');
         node.innerHTML='';
 
+        if(type==='fill_blank' && data.word_bank){
+            const wordBank=Array.isArray(data.word_bank)?data.word_bank.map(String).filter(Boolean).join(', '):String(data.word_bank||'').trim();
+            if(wordBank){
+                const bank=add(node,'div','qp-word-bank');
+                add(bank,'strong','qp-word-bank-label','Word Bank:');
+                add(bank,'span','qp-word-bank-items',wordBank);
+                // Move the bank before the first blank's stem while keeping it
+                // inside the same question card so pagination never separates it.
+                const content=node.closest('.qp-q-content');
+                const questionTop=content?.querySelector('.qp-q-top');
+                if(content && questionTop) content.insertBefore(bank,questionTop);
+            }
+        }
+
         if(['case_study','comprehension','source_based'].includes(type)&&data.passage){
             const block=add(node,'div','qp-extra-block');
             const label=type==='case_study'?'CASE STUDY':type==='comprehension'?'PASSAGE':'SOURCE / DATA';
@@ -1130,7 +1156,10 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
             if(pairs.length){
                 const question=node.closest('.qp-question');
                 const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
-                const rowMarks=distributeGroupMarks(markText,pairs.length);
+                const configuredPairMarks=data?._qpe_display?.matching_item_marks;
+                const rowMarks=Array.isArray(configuredPairMarks)&&configuredPairMarks.length===pairs.length
+                    ? configuredPairMarks.map(Number)
+                    : distributeGroupMarks(markText,pairs.length);
                 markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const columns=add(block,'div','qp-match-columns');
@@ -1168,7 +1197,10 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
             if(items.length){
                 const question=node.closest('.qp-question');
                 const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
-                const rowMarks=distributeGroupMarks(markText,items.length);
+                const configuredSubMarks=data?._qpe_display?.subquestion_marks;
+                const rowMarks=Array.isArray(configuredSubMarks)&&configuredSubMarks.length===items.length
+                    ? configuredSubMarks.map(Number)
+                    : distributeGroupMarks(markText,items.length);
                 markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const list=add(block,'ol','qp-multiple-question-list');
@@ -1216,9 +1248,24 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         if(type==='sequencing'){
             const steps=legacyOptions(data);
             if(steps.length){
+                const question=node.closest('.qp-question');
+                const markText=question?.querySelector('.qp-q-marks')?.textContent||'0';
+                const configuredMarks=data?._qpe_display?.sequence_item_marks;
+                const savedMarks=Array.isArray(configuredMarks)?configuredMarks:null;
+                const hasChildMarks=steps.length>1 && (configuredMarks===true || Array.isArray(configuredMarks));
+                const rowMarks=hasChildMarks?(savedMarks&&savedMarks.length===steps.length?savedMarks.map(Number):distributeGroupMarks(markText,steps.length)):[];
+                if(hasChildMarks)markGroupQuestion(question,markText);
                 const block=add(node,'div','qp-extra-block');
                 const list=add(block,'ol','qp-sequence-list');
-                steps.slice().reverse().forEach(step=>add(list,'li','',step));
+                if(hasChildMarks){list.style.listStyle='none';list.style.paddingLeft='0';}
+                steps.forEach((step,index)=>{
+                    const line=add(list,'li',hasChildMarks?'qp-sequence-row':'',undefined);
+                    if(hasChildMarks){
+                        add(line,'span','qp-row-label',alphabeticLabel(index,false));
+                        add(line,'span','qp-sequence-text',cleanPrintQuestion(step,'sequencing'));
+                        add(line,'span','qp-row-mark',formatGroupMark(rowMarks[index]));
+                    }else add(line,'span','qp-sequence-text',cleanPrintQuestion(step,'sequencing'));
+                });
             }
         }
 
@@ -1261,6 +1308,56 @@ body.qp-hide-guidance .qp-section-guidance{display:none!important}
         if(node.closest('.qp-q-content[data-print-saved=\"1\"]')) return;
         renderQuestionExtra(node);
     });
+
+    // Section summaries count real child questions, not just parent cards.
+    // This makes grouped MCQ/answer, matching and jumbled-word sections show
+    // the correct item count and mark totals after their rows are rendered.
+    function questionUnitMarks(question){
+        const type=question.dataset.questionType||'normal';
+        const data=parseData(question.dataset.questionOptions||'');
+        const total=Number(String(question.querySelector('.qp-q-marks')?.textContent||'0').replace(/[^0-9.]/g,''))||0;
+        if(type==='multiple_questions'){
+            const count=Array.isArray(data.questions)?data.questions.length:0;
+            const saved=data?._qpe_display?.subquestion_marks;
+            return count?(Array.isArray(saved)&&saved.length===count?saved.map(Number):distributeGroupMarks(total,count)):[total];
+        }
+        if(type==='matching'){
+            const count=Array.isArray(data.pairs)?data.pairs.length:0;
+            const saved=data?._qpe_display?.matching_item_marks;
+            return count?(Array.isArray(saved)&&saved.length===count?saved.map(Number):distributeGroupMarks(total,count)):[total];
+        }
+        if(type==='sequencing'){
+            const steps=Array.isArray(data.options)?data.options.length:0;
+            const configured=data?._qpe_display?.sequence_item_marks;
+            if(steps>1 && (configured===true || Array.isArray(configured))){
+                const saved=Array.isArray(configured)&&configured.length===steps?configured.map(Number):null;
+                return saved||distributeGroupMarks(total,steps);
+            }
+        }
+        return [total];
+    }
+    function formatSectionMark(value){
+        const number=Math.round((Number(value)||0)*100)/100;
+        return Number.isInteger(number)?String(number):String(number).replace(/0+$/,'').replace(/\.$/,'');
+    }
+    function updateSectionMarkSummaries(){
+        document.querySelectorAll('.qp-section').forEach(section=>{
+            const heading=section.querySelector(':scope > .qp-section-heading');
+            const summary=heading?.querySelector(':scope > span:last-child');
+            if(!summary)return;
+            const questions=[...section.querySelectorAll(':scope > .qp-question')];
+            const unitMarks=questions.flatMap(question=>questionUnitMarks(question));
+            if(!unitMarks.length){summary.textContent='';return;}
+            const total=unitMarks.reduce((sum,value)=>sum+(Number(value)||0),0);
+            const first=Number(unitMarks[0])||0;
+            const equal=unitMarks.every(value=>Math.abs((Number(value)||0)-first)<0.005);
+            summary.className='qp-section-mark-summary';
+            summary.textContent=equal
+                ? '('+unitMarks.length+' × '+formatSectionMark(first)+' = '+formatSectionMark(total)+')'
+                : '('+unitMarks.length+' Qs = '+formatSectionMark(total)+' Marks)';
+        });
+    }
+    updateSectionMarkSummaries();
 
     // Add one plain-text marking-guidance note to the section heading.
     // Repeated notes from individual questions are collapsed into one note;

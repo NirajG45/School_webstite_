@@ -309,7 +309,7 @@
                         <div>
                             <span class="qpe-smart-kicker"><i class="fa-solid fa-wand-magic-sparkles"></i> SMART PAPER IMPORT</span>
                             <h4 id="smartPasteTitle">Paste a complete question paper</h4>
-                            <p>Paste a complete paper in Hindi or English. The importer cleans copied Markdown escapes, preserves every section and Word Bank, detects question types and extracts options / matching pairs. Review uncertain items before importing.</p>
+                            <p>Paste a complete paper in Hindi or English. The importer detects A–L (and later) section headings, separates mixed question types, keeps Word Banks as separate print blocks, and extracts MCQ options, jumbled-word tasks, matching pairs and sub-questions. Review uncertain items before importing.</p>
                         </div>
                         <span class="qpe-smart-version"><i class="fa-solid fa-shield-check"></i> Review before save</span>
                     </div>
@@ -1200,7 +1200,13 @@
         const guidance=row.querySelector('.expected-answer')?.value.trim()||'';
         const existing=optionsObjectForStorage(row.querySelector('[name="options[]"]')?.value||'',type);
         const display={...(existing._qpe_display||{})};
+        // Keep import metadata that is not represented by a visible type editor.
+        // In particular, Word Bank must survive the first syncOptions() call after
+        // Smart Add and any later edits to the answer / question fields.
         let data={};
+        if(existing.word_bank!==undefined && existing.word_bank!==null && String(existing.word_bank).trim()){
+            data.word_bank=existing.word_bank;
+        }
         if(['mcq','multi_select','odd_one_out'].includes(type)){
             data.options=optionValues(row.querySelector('.option-list'));
         }else if(type==='matching'){
@@ -2530,6 +2536,7 @@
     const smartSummary=$('smartDetectedSummary');
     const smartAdd=$('smartAddSelected');
     let smartDrafts=[];
+    let smartSectionMarkWarnings=[];
 
     const smartTypeOptions=Object.entries(TYPE_LABELS).map(([value,label])=>`<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`).join('');
 
@@ -2620,24 +2627,38 @@
     }
 
     function smartSectionFormula(body){
-        const match=String(body||'').match(/\(\s*(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*\)\s*$/i);
-        if(!match)return {title:String(body||'').trim(),marks:null,count:null};
-        // In a formula like (4 × 5 = 20), the second factor is marks per question.
-        return {title:String(body||'').slice(0,match.index).trim(),marks:Number(match[2]),count:Number(match[1])};
+        const value=String(body||'').trim();
+        const perQuestion=value.match(/\(\s*(\d+)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*=\s*(\d+(?:\.\d+)?)\s*\)\s*$/i);
+        if(perQuestion){
+            return {
+                title:value.slice(0,perQuestion.index).trim(),
+                marks:Number(perQuestion[2]),count:Number(perQuestion[1]),
+                totalMarks:Number(perQuestion[3]),mode:'per-question'
+            };
+        }
+        const sectionTotal=value.match(/\(\s*(\d+)\s*(?:q(?:s)?|questions?)\s*=\s*(\d+(?:\.\d+)?)\s*(?:marks?|अंक)\s*\)\s*$/i);
+        if(sectionTotal){
+            return {
+                title:value.slice(0,sectionTotal.index).trim(),
+                marks:null,count:Number(sectionTotal[1]),
+                totalMarks:Number(sectionTotal[2]),mode:'section-total'
+            };
+        }
+        return {title:value,marks:null,count:null,totalMarks:null,mode:''};
     }
 
     function smartSectionCue(body){
         const text=String(body||'').toLowerCase();
-        return /\b(?:tick|choose|select|correct option|multiple choice|mcq|multiple questions|objective|subjective|fill|blank|blanks|fill[ -]?ups?|write\s+t\s+for\s+true|true\s*(?:\/|or|and)\s*false|match|matching|pairs?|answer all|answer the following|answer the questions|short answer|long answer|very short|one word|translation|translate|grammar|writing|comprehension|passage|assertion|reason|sequence|arrange|odd one out|case study|source based|data based|map work|diagram|picture|internal choice|or questions?)\b|रिक्त स्थान|खाली स्थान|सही विकल्प|सही उत्तर|सही या गलत|सत्य असत्य|मिलान|सुमेलित|अनुवाद|व्याकरण|लेखन|लघु उत्तरीय|दीर्घ उत्तरीय|एक शब्द|गद्यांश|अपठित|कथन|कारण|सही क्रम|बेजोड़|मानचित्र|चित्र|अथवा|निम्नलिखित प्रश्नों के उत्तर/i.test(text);
+        return /\b(?:tick|choose|select|correct option|multiple choice|mcq|multiple questions|objective|subjective|fill|blank|blanks|fill[ -]?ups?|write\s+t\s+for\s+true|true\s*(?:\/|or|and)\s*false|match|matching|pairs?|answer all|answer the following|answer the questions|short answer|long answer|very short|one word|translation|translate|grammar|writing|comprehension|passage|assertion|reason|sequence|arrange|rearrange|jumbled|scrambled|unscramble|odd one out|case study|source based|data based|map work|diagram|picture|internal choice|or questions?)\b|रिक्त स्थान|खाली स्थान|सही विकल्प|सही उत्तर|सही या गलत|सत्य असत्य|मिलान|सुमेलित|अनुवाद|व्याकरण|लेखन|लघु उत्तरीय|दीर्घ उत्तरीय|एक शब्द|गद्यांश|अपठित|कथन|कारण|सही क्रम|बेजोड़|मानचित्र|चित्र|अथवा|निम्नलिखित प्रश्नों के उत्तर/i.test(text);
     }
 
     function smartParseSectionHeading(line,hasCurrent){
         const value=String(line||'').trim();
         let letter='',body='',explicit=false;
-        let match=value.match(/^(?:SECTION|खंड)\s+([A-Hक-घ])\s*(?:[.):\-–—]\s*)?(.*)$/i);
+        let match=value.match(/^(?:SECTION|खंड)\s+([A-Lक-घ])\s*(?:[.):\-–—]\s*)?(.*)$/i);
         if(match){letter=match[1];body=(match[2]||'').trim();explicit=true;}
         else{
-            match=value.match(/^([A-Hक-घ])\s*[.):\-–—]\s*(.+)$/i);
+            match=value.match(/^([A-L])\s*[.):\-–—]\s*(.+)$/);
             if(!match)return null;
             letter=match[1];body=match[2].trim();
         }
@@ -2655,6 +2676,8 @@
             hint:body,
             marks:formula.marks,
             count:formula.count,
+            totalMarks:formula.totalMarks,
+            mode:formula.mode,
             explicit:true
         };
     }
@@ -2678,7 +2701,7 @@
         if(/case study|case-based|प्रकरण अध्ययन|केस अध्ययन/.test(cues))return 'case_study';
         if(/comprehension|passage|read the following|unseen passage|गद्यांश|अपठित|पठित गद्यांश/.test(cues))return 'comprehension';
         if(/source based|data based|table below|chart below|graph below|स्रोत आधारित|आंकड़ों के आधार पर|तालिका के आधार पर/.test(cues))return 'source_based';
-        if(/arrange|sequence|correct order|chronological order|क्रम में|सही क्रम|क्रमबद्ध|घटनाओं को सजाइए/.test(cues))return 'sequencing';
+        if(/arrange|rearrange|jumbled words?|scrambled words?|unscramble|sequence|correct order|chronological order|क्रम में|सही क्रम|क्रमबद्ध|घटनाओं को सजाइए/.test(cues))return 'sequencing';
         if(/internal choice|attempt either|अथवा|या में से|either.{0,50}\bor\b|\bor\b.{0,50}(?:choose|attempt|answer)/.test(cues))return 'internal_choice';
         if(/map work|locate.{0,30}map|मानचित्र|नक्शे में/.test(cues))return 'map_based';
         if(/diagram|draw.{0,30}(?:figure|diagram)|label the figure|चित्र बनाइए|रेखाचित्र|आरेख/.test(cues))return 'diagram_based';
@@ -2691,8 +2714,8 @@
         if(/fill\s*(?:in\s*)?(?:the\s*)?blanks?|fill[ -]?ups?|complete the blanks|complete using|use the word bank|रिक्त स्थान|खाली स्थान|रिक्त स्थानों की पूर्ति|उपयुक्त शब्द से भरें/.test(cues) || /_{2,}|\.{3,}|…{2,}|\[\s*blank\s*\]/i.test(stem))return 'fill_blank';
         if(childrenCount>=2)return 'multiple_questions';
         if(/long answer|in detail|describe|explain|discuss|elaborate|essay|write a note|विस्तार से|सविस्तार|दीर्घ उत्तरीय|वर्णन कीजिए|समझाइए|निबंध|टिप्पणी लिखिए/.test(cues))return 'long_answer';
-        if(/short answer|briefly|one word|very short|संक्षेप में|लघु उत्तरीय|एक शब्द में|अति लघु/.test(cues))return 'short_answer';
-        if(/^(?:what|who|where|when|why|how|define|name|list|write|कौन|क्या|कब|कहाँ|कहां|क्यों|कैसे|परिभाषा|लिखिए|बताइए)/i.test(stem))return 'short_answer';
+        if(/short answer|briefly|one word|very short|mention|संक्षेप में|लघु उत्तरीय|एक शब्द में|अति लघु|उल्लेख कीजिए/.test(cues))return 'short_answer';
+        if(/^(?:what|who|where|when|why|how|define|name|list|write|mention|describe|explain|कौन|क्या|कब|कहाँ|कहां|क्यों|कैसे|परिभाषा|लिखिए|बताइए|उल्लेख)/i.test(stem))return 'short_answer';
         return 'normal';
     }
 
@@ -2715,6 +2738,9 @@
         let sectionHint='';
         let sectionDefaultMarks=1;
         let sectionMarksExplicit=false;
+        let sectionFormulaCount=null;
+        let sectionFormulaTotalMarks=null;
+        let sectionFormulaMode='';
         let sectionWasExplicit=false;
         let sectionNotes=[];
         let sectionNoteApplied=false;
@@ -2725,12 +2751,21 @@
         const addSectionNote=note=>{
             const cleaned=smartCleanLine(note);
             if(!cleaned)return;
-            const full='Word Bank: '+cleaned;
-            const existing=drafts.find(item=>item.section===section);
+            // Word Bank is structured metadata, not part of the first blank's
+            // question sentence. Attach it to the first eligible item in this section.
+            if(current && current.section===section){
+                current.wordBank=[...(current.wordBank||[]),cleaned];
+                return;
+            }
+            const existing=[...drafts].reverse().find(item=>item.section===section && item.type==='fill_blank');
             if(existing){
-                if(!existing.question.startsWith(full))existing.question=full+'\n'+existing.question;
-                sectionNoteApplied=true;
-            }else sectionNotes.push(full);
+                const options={...(existing.optionsData||{})};
+                const previous=String(options.word_bank||'').trim();
+                options.word_bank=[previous,cleaned].filter(Boolean).join(', ');
+                existing.optionsData=options;
+            }else{
+                sectionNotes.push(cleaned);
+            }
         };
 
         const start=(text,marks=null)=>{
@@ -2743,7 +2778,8 @@
                 text:smartStripLabel(inlineChoice?inlineChoice[1]:stem),
                 marks:marks!==null?marks:(extracted.marks!==null?extracted.marks:sectionDefaultMarks),
                 marksExplicit:marks!==null || extracted.marks!==null || sectionMarksExplicit,
-                children:[],options:[],pairs:[],colA:[],colB:[],details:[],passage:'',assertion:'',reason:'',
+                sectionFormulaCount,sectionFormulaTotalMarks,sectionFormulaMode,
+                children:[],options:[],pairs:[],colA:[],colB:[],details:[],passage:'',assertion:'',reason:'',wordBank:[],
                 alternativeQuestion:inlineChoice?smartStripLabel(inlineChoice[2]):'',
                 typeHint:sectionHint
             };
@@ -2780,15 +2816,20 @@
                 optionsData={assertion,reason};
                 if(assertion&&reason)current.text='Choose the correct option based on the following Assertion and Reason.';
             }else if(['case_study','comprehension','source_based'].includes(type))optionsData={passage:[current.passage,...current.details].filter(Boolean).join('\n')};
-            else if(type==='sequencing')optionsData={options:current.children.map(child=>child.text).concat(current.details)};
+            else if(type==='sequencing')optionsData={
+                options:current.children.length?current.children.map(child=>child.text):current.details,
+                _qpe_display:{sequence_item_marks:current.children.length>1}
+            };
             else if(type==='internal_choice')optionsData={alternative_question:current.alternativeQuestion||current.details.join('\n')};
             else if(type==='fill_blank'&&current.details.length)optionsData={answer:current.details.join('\n')};
 
             if(!current.text && current.details.length)current.text=current.details.shift();
             let question=String(current.text||'').trim();
             if(question){
-                if(sectionNotes.length && !sectionNoteApplied){
-                    question=sectionNotes.join('\n')+'\n'+question;
+                const wordBankParts=[...(sectionNoteApplied?[]:sectionNotes),...(current.wordBank||[])].filter(Boolean);
+                if(wordBankParts.length){
+                    optionsData={...(optionsData||{}),word_bank:wordBankParts.join(', ')};
+                    sectionNotes=[];
                     sectionNoteApplied=true;
                 }
                 question=cleanQuestionText(question,type);
@@ -2800,6 +2841,9 @@
                     type:type||'normal',section:current.section||'General',sectionHint:current.sectionHint||'',
                     question,marks:Number(current.marks)||1,marksDetected:Boolean(current.marksExplicit),lines:0,
                     optionsData,details:current.details.slice(),markingGuidance:'',confidence,
+                    sectionFormulaCount:current.sectionFormulaCount,
+                    sectionFormulaTotalMarks:current.sectionFormulaTotalMarks,
+                    sectionFormulaMode:current.sectionFormulaMode,
                     sourceSection:sectionWasExplicit
                 });
             }else if(current.children.length>=2){
@@ -2835,6 +2879,9 @@
                 sectionHint=sectionHeading.hint;
                 sectionDefaultMarks=sectionHeading.marks!==null?sectionHeading.marks:1;
                 sectionMarksExplicit=sectionHeading.marks!==null;
+                sectionFormulaCount=sectionHeading.count;
+                sectionFormulaTotalMarks=sectionHeading.totalMarks;
+                sectionFormulaMode=sectionHeading.mode||'';
                 sectionWasExplicit=true;
                 sectionNotes=[];
                 sectionNoteApplied=false;
@@ -2887,6 +2934,17 @@
                 // A numbered matching-column row without a pipe belongs to Column A.
                 if(current && matchMode && matchSide==='a' && rest.trim() && !/^match(?:ing)?\b/i.test(rest)){
                     current.colA.push(smartStripLabel(rest));continue;
+                }
+                // Jumbled-word tasks share one instruction and carry independent child marks.
+                // Keep every scrambled word in the sequencing options instead of flattening it
+                // into a fill-blank question or creating an empty sequencing card.
+                const jumbledSection=/\b(?:rearrange|jumbled words?|scrambled words?|unscramble)\b/i.test(sectionHint);
+                if(jumbledSection){
+                    if(!current)start(sectionHint);
+                    const child=smartExtractMarks(rest);
+                    const childText=smartStripLabel(child.text);
+                    if(childText)current.children.push({text:childText,marks:child.marks});
+                    continue;
                 }
                 finish();
                 const extracted=smartExtractMarks(rest);
@@ -3008,6 +3066,107 @@
             drafts.forEach(draft=>{if(!draft.section||draft.section==='General')draft.section='General Questions';});
         }
 
+        // Apply marks embedded in section captions. If an old generated PDF had
+        // combined adjacent sections (for example B + C or H + I + J + K + L),
+        // its old declared question count can be recovered across the adjacent
+        // headings after those headings have been correctly separated.
+        function smartQuestionUnitCount(draft){
+            const data=draft.optionsData||{};
+            if(draft.type==='multiple_questions')return Math.max(1,(data.questions||[]).length);
+            if(draft.type==='matching')return Math.max(1,(data.pairs||[]).length);
+            if(draft.type==='sequencing'&&data._qpe_display?.sequence_item_marks)return Math.max(1,(data.options||[]).length);
+            return 1;
+        }
+        function smartSplitSectionMarks(total,count){
+            const safeCount=Math.max(1,Number(count)||1);
+            const units=Math.round(Number(total)||0);
+            const base=Math.floor(units/safeCount),remainder=units-base*safeCount;
+            return Array.from({length:safeCount},(_,index)=>base+(index<remainder?1:0));
+        }
+        function smartApplySectionFormulaMarks(items,sectionNames){
+            const bySection=new Map();
+            items.forEach(item=>{if(!bySection.has(item.section))bySection.set(item.section,[]);bySection.get(item.section).push(item);});
+            const sections=[...bySection.keys()];
+            const processed=new Set();
+            const warnings=[];
+            sections.forEach((name,sectionIndex)=>{
+                if(processed.has(name))return;
+                const sectionItems=bySection.get(name)||[];
+                const formulaItem=sectionItems.find(item=>item.sectionFormulaMode&&Number(item.sectionFormulaTotalMarks)>0);
+                if(!formulaItem)return;
+                const declared=Math.max(1,Number(formulaItem.sectionFormulaCount)||1);
+                const total=Math.max(1,Math.round(Number(formulaItem.sectionFormulaTotalMarks)||0));
+                const mode=formulaItem.sectionFormulaMode;
+                let selectedSections=[name];
+                let selectedItems=[...sectionItems];
+                let unitCount=selectedItems.reduce((sum,item)=>sum+smartQuestionUnitCount(item),0);
+
+                if(mode==='section-total' && unitCount<declared){
+                    // Include following section(s) only until the declared question count
+                    // is reached, or until another explicit marks formula begins.
+                    for(let next=sectionIndex+1;next<sections.length && unitCount<declared;next++){
+                        const nextName=sections[next],nextItems=bySection.get(nextName)||[];
+                        if(nextItems.some(item=>item.sectionFormulaMode&&Number(item.sectionFormulaTotalMarks)>0))break;
+                        selectedSections.push(nextName);
+                        selectedItems.push(...nextItems);
+                        unitCount=selectedItems.reduce((sum,item)=>sum+smartQuestionUnitCount(item),0);
+                    }
+                }
+
+                if(mode==='per-question'){
+                    const sectionCardCount=sectionItems.length;
+                    if(sectionCardCount===declared){
+                        // The formula is already per-question and exactly matches the cards.
+                        sectionItems.forEach(item=>{item.marks=Number(item.marks)||Number(formulaItem.marks)||1;item.marksDetected=true;item.sectionFormulaApplied=true;});
+                        processed.add(name);
+                        return;
+                    }
+                    if(declared===1 && sectionCardCount>1){
+                        // A one-question section total must not become 6 marks on each
+                        // of three separate MCQs / short-answer prompts.
+                        selectedItems=[...sectionItems];unitCount=selectedItems.reduce((sum,item)=>sum+smartQuestionUnitCount(item),0);
+                    }else{
+                        const note='Section formula count ('+declared+') does not match '+sectionCardCount+' detected question card(s); full-paper marks allocation will be used.';
+                        sectionItems.forEach(item=>item.markAllocationNote=note);warnings.push(name+': '+note);processed.add(name);return;
+                    }
+                }
+
+                if(mode==='section-total' || (mode==='per-question'&&declared===1&&sectionItems.length>1)){
+                    if(unitCount>0){
+                        const allocation=smartSplitSectionMarks(total,unitCount);
+                        let cursor=0;
+                        selectedItems.forEach(item=>{
+                            const count=smartQuestionUnitCount(item);
+                            const childMarks=allocation.slice(cursor,cursor+count);cursor+=count;
+                            const groupTotal=childMarks.reduce((sum,value)=>sum+value,0);
+                            item.marks=groupTotal;
+                            item.marksDetected=true;
+                            item.marksAutoAssigned=false;
+                            item.sectionFormulaApplied=true;
+                            if(item.type==='sequencing'&&count>1){
+                                const data={...(item.optionsData||{})};
+                                data._qpe_display={...(data._qpe_display||{}),sequence_item_marks:childMarks};
+                                item.optionsData=data;
+                            }
+                        });
+                        selectedSections.forEach(value=>processed.add(value));
+                        if(mode==='section-total'&&selectedSections.length>1){
+                            const note='Section total ('+total+' marks) was safely distributed across '+selectedSections.join(', ')+' because the pasted PDF had combined those sections.';
+                            selectedItems.forEach(item=>item.markAllocationNote=note);
+                            warnings.push(note);
+                        }
+                        if(mode==='section-total'&&unitCount!==declared){
+                            const note='Source formula listed '+declared+' question units, but '+unitCount+' actual question/sub-question units were detected after removing instruction-only lines. All '+total+' marks were distributed across the real answerable items; review this difference before saving.';
+                            selectedItems.forEach(item=>item.markAllocationNote=[item.markAllocationNote,note].filter(Boolean).join(' '));
+                            warnings.push(note);
+                        }
+                    }
+                }
+            });
+            return warnings;
+        }
+        smartSectionMarkWarnings=smartApplySectionFormulaMarks(drafts);
+
         // Re-classify only from each draft's own saved section context. Never use the
         // last section heading for every item in the document.
         drafts.forEach(draft=>{
@@ -3056,6 +3215,24 @@
         return {};
     }
 
+    function smartApplyImportedChildMarks(options,type,parentMarks){
+        const config={
+            multiple_questions:{list:options.questions,key:'subquestion_marks'},
+            matching:{list:options.pairs,key:'matching_item_marks'},
+            sequencing:{list:options.options,key:'sequence_item_marks'}
+        }[type];
+        if(!config || !Array.isArray(config.list) || config.list.length<2)return;
+        const count=config.list.length;
+        const display={...(options._qpe_display||{})};
+        const existing=display[config.key];
+        const valid=Array.isArray(existing)&&existing.length===count&&existing.every(value=>Number.isFinite(Number(value)))&&existing.reduce((sum,value)=>sum+(Number(value)||0),0)===parentMarks;
+        if(valid)return;
+        const total=Math.max(count,Math.round(Number(parentMarks)||count));
+        const base=Math.floor(total/count),remainder=total-base*count;
+        display[config.key]=Array.from({length:count},(_,index)=>base+(index<remainder?1:0));
+        options._qpe_display=display;
+    }
+
     function smartDetailCaption(type){
         return ({
             mcq:'Options · one per line',multi_select:'Selectable options · one per line',odd_one_out:'Items / options · one per line',
@@ -3070,35 +3247,129 @@
 
     function smartAllocateMarks(drafts){
         const maxNode=document.querySelector('[data-paper-max-marks]');
-        const total=Math.max(0,Number(String(maxNode?.textContent||'').replace(/[^\d.]/g,''))||0);
-        if(!total||!drafts.length)return {total:0,assigned:0,auto:0};
-        const explicit=drafts.filter(d=>d.marksDetected);
-        const automatic=drafts.filter(d=>!d.marksDetected);
-        const fixed=explicit.reduce((sum,d)=>sum+(Number(d.marks)||0),0);
-        if(!automatic.length)return {total,assigned:fixed,auto:0};
-        const remaining=Math.max(0,total-fixed);
-        const weight=d=>{
-            const count=(d.optionsData?.questions||d.optionsData?.pairs||[]).length||1;
-            if(d.type==='long_answer'||d.type==='essay')return 5;
-            if(d.type==='short_answer'||d.type==='normal')return 2;
-            if(d.type==='fill_blank'||d.type==='true_false'||d.type==='mcq'||d.type==='multi_select'||d.type==='odd_one_out')return 1;
-            if(['case_study','comprehension','source_based'].includes(d.type))return 4;
-            if(['diagram_based','map_based','picture_based','sequencing','assertion_reason'].includes(d.type))return 3;
-            if(d.type==='multiple_questions')return Math.max(2,count);
-            if(d.type==='matching')return Math.max(1,count);
+        const total=Math.max(0,Math.round(Number(String(maxNode?.textContent||'').replace(/[^\d.]/g,''))||0));
+        if(!total||!drafts.length)return {total:0,assigned:0,auto:0,units:0};
+
+        function groupCount(draft){
+            const data=draft.optionsData||{};
+            if(draft.type==='multiple_questions')return Math.max(1,(data.questions||[]).length);
+            if(draft.type==='matching')return Math.max(1,(data.pairs||[]).length);
+            if(draft.type==='sequencing' && (data._qpe_display?.sequence_item_marks===true || Array.isArray(data._qpe_display?.sequence_item_marks)))return Math.max(1,(data.options||[]).length);
             return 1;
-        };
-        const weights=automatic.map(weight),sum=weights.reduce((a,b)=>a+b,0);
-        if(remaining<automatic.length){
-            automatic.forEach(d=>{d.marks=1;d.marksAutoAssigned=true;});
-            return {total,assigned:fixed+automatic.length,auto:automatic.length,warning:'Full marks are lower than the number of unmarked questions; each was set to 1 mark.'};
         }
-        const pool=remaining-automatic.length;
-        const raw=weights.map(w=>pool*w/sum),base=raw.map(v=>1+Math.floor(v));
-        let left=remaining-base.reduce((a,b)=>a+b,0);
-        raw.map((v,i)=>({i,frac:v-Math.floor(v)})).sort((a,b)=>b.frac-a.frac).forEach(x=>{if(left>0){base[x.i]++;left--;}});
-        automatic.forEach((d,i)=>{d.marks=base[i];d.marksAutoAssigned=true;});
-        return {total,assigned:fixed+base.reduce((a,b)=>a+b,0),auto:automatic.length,warning:fixed>total?'Explicit marks already exceed the paper maximum; review the marks manually.':''};
+        function unitWeight(draft){
+            if(draft.type==='long_answer')return 5;
+            if(draft.type==='short_answer'||draft.type==='normal')return 2;
+            if(draft.type==='case_study'||draft.type==='comprehension'||draft.type==='source_based')return 4;
+            if(draft.type==='assertion_reason'||draft.type==='diagram_based'||draft.type==='map_based'||draft.type==='picture_based')return 3;
+            return 1;
+        }
+        function displayMarksKey(type){
+            if(type==='multiple_questions')return 'subquestion_marks';
+            if(type==='matching')return 'matching_item_marks';
+            if(type==='sequencing')return 'sequence_item_marks';
+            return '';
+        }
+        function splitIntegerMarks(target,count){
+            const n=Math.max(1,Number(count)||1),whole=Math.max(n,Math.round(Number(target)||0));
+            const base=Math.floor(whole/n),remainder=whole-base*n;
+            return Array.from({length:n},(_,index)=>base+(index<remainder?1:0));
+        }
+        function weightedSplit(entries,target){
+            const n=entries.length;
+            if(!n)return [];
+            if(target<n)return Array(n).fill(1);
+            const pool=target-n;
+            const weights=entries.map(entry=>Math.max(1,Number(entry.weight)||1));
+            const weightTotal=weights.reduce((sum,value)=>sum+value,0);
+            const raw=weights.map(value=>pool*value/weightTotal);
+            const result=raw.map(value=>1+Math.floor(value));
+            let left=target-result.reduce((sum,value)=>sum+value,0);
+            raw.map((value,index)=>({index,remainder:value-Math.floor(value)}))
+                .sort((a,b)=>b.remainder-a.remainder||a.index-b.index)
+                .forEach(entry=>{if(left>0){result[entry.index]++;left--;}});
+            return result;
+        }
+        function savedChildMarks(draft,count){
+            const key=displayMarksKey(draft.type);
+            const configured=key?draft.optionsData?._qpe_display?.[key]:null;
+            if(Array.isArray(configured)&&configured.length===count){
+                const values=configured.map(value=>Math.max(0,Math.round(Number(value)||0)));
+                if(values.reduce((sum,value)=>sum+value,0)===(Number(draft.marks)||0))return values;
+            }
+            return null;
+        }
+        function setChildMarks(draft,values){
+            const key=displayMarksKey(draft.type);
+            if(!key||values.length<2)return;
+            const data={...(draft.optionsData||{})};
+            data._qpe_display={...(data._qpe_display||{}),[key]:values.slice()};
+            draft.optionsData=data;
+        }
+
+        const fixedDrafts=drafts.filter(draft=>draft.marksDetected);
+        const automaticDrafts=drafts.filter(draft=>!draft.marksDetected);
+        const fixedTotal=fixedDrafts.reduce((sum,draft)=>sum+(Number(draft.marks)||0),0);
+        const remaining=Math.max(0,total-fixedTotal);
+        const automaticUnits=[];
+        automaticDrafts.forEach(draft=>{
+            const count=groupCount(draft);
+            for(let index=0;index<count;index++)automaticUnits.push({draft,index,weight:unitWeight(draft)});
+        });
+        const allUnits=[];
+        drafts.forEach(draft=>{
+            const count=groupCount(draft);
+            for(let index=0;index<count;index++)allUnits.push({draft,index,weight:unitWeight(draft)});
+        });
+
+        const mustRebalance=fixedTotal>total || (automaticUnits.length>0 && remaining<automaticUnits.length) || (automaticUnits.length===0 && fixedTotal!==total);
+        if(mustRebalance){
+            const allocated=weightedSplit(allUnits,total);
+            const grouped=new Map();
+            allUnits.forEach((unit,index)=>{
+                if(!grouped.has(unit.draft))grouped.set(unit.draft,[]);
+                grouped.get(unit.draft).push(allocated[index]);
+            });
+            grouped.forEach((values,draft)=>{
+                draft.marks=values.reduce((sum,value)=>sum+value,0);
+                draft.marksDetected=true;
+                draft.marksAutoAssigned=true;
+                setChildMarks(draft,values);
+            });
+            const assigned=allocated.reduce((sum,value)=>sum+value,0);
+            const warning=total<allUnits.length
+                ? 'The paper maximum is lower than the number of detected question / sub-question units; at least 1 mark per unit is required, so the total cannot equal F.M.'
+                : 'The supplied section formulas conflict with the paper maximum. Marks were rebalanced across question and sub-question units to keep the paper total exactly '+total+'. Review the marks before importing.';
+            return {total,assigned,auto:automaticDrafts.length,units:allUnits.length,warning};
+        }
+
+        // Preserve imported/explicit section marks. For grouped items, ensure a
+        // child-level split is saved so the print page never invents fractional
+        // mark values from a parent total unless that total genuinely requires it.
+        fixedDrafts.forEach(draft=>{
+            const count=groupCount(draft);
+            if(count>1 && !savedChildMarks(draft,count))setChildMarks(draft,splitIntegerMarks(draft.marks,count));
+        });
+
+        if(!automaticUnits.length)return {total,assigned:fixedTotal,auto:0,units:allUnits.length};
+        const unitMarks=weightedSplit(automaticUnits,remaining);
+        const groupedAuto=new Map();
+        automaticUnits.forEach((unit,index)=>{
+            if(!groupedAuto.has(unit.draft))groupedAuto.set(unit.draft,[]);
+            groupedAuto.get(unit.draft).push(unitMarks[index]);
+        });
+        groupedAuto.forEach((values,draft)=>{
+            draft.marks=values.reduce((sum,value)=>sum+value,0);
+            draft.marksDetected=true;
+            draft.marksAutoAssigned=true;
+            setChildMarks(draft,values);
+        });
+        return {
+            total,
+            assigned:fixedTotal+unitMarks.reduce((sum,value)=>sum+value,0),
+            auto:automaticDrafts.length,
+            units:allUnits.length
+        };
     }
 
     function renderSmartDrafts(){
@@ -3124,6 +3395,8 @@
             const questionInput=document.createElement('textarea');questionInput.className='smart-draft-question-text';questionInput.rows=2;questionInput.maxLength=2000;questionInput.value=draft.question||'';questionField.appendChild(questionInput);
             const detailsField=document.createElement('label');detailsField.className='smart-draft-details';detailsField.textContent=smartDetailCaption(draft.type);
             const detailsInput=document.createElement('textarea');detailsInput.className='smart-draft-details-text';detailsInput.rows=3;detailsInput.value=smartDetailsText(draft);detailsField.appendChild(detailsInput);
+            const wordBankField=document.createElement('label');wordBankField.className='smart-draft-word-bank';wordBankField.textContent='Word Bank (shown separately above the blanks)';
+            const wordBankInput=document.createElement('textarea');wordBankInput.className='smart-draft-word-bank-text';wordBankInput.rows=2;wordBankInput.maxLength=2000;wordBankInput.value=String(draft.optionsData?.word_bank||draft.wordBank||'');wordBankField.appendChild(wordBankInput);
             const markerField=document.createElement('label');markerField.textContent='Main question marker';
             const markerSelect=document.createElement('select');markerSelect.className='smart-draft-marker-style';
             markerSelect.innerHTML='<option value="default">Automatic paper numbering</option><option value="number">1, 2, 3…</option><option value="upper-alpha">A, B, C…</option><option value="lower-alpha">a, b, c…</option><option value="upper-roman">I, II, III…</option><option value="lower-roman">i, ii, iii…</option><option value="blue-dot">Blue dot</option><option value="blue-circle">Blue circle</option><option value="blue-square">Blue square</option><option value="dash">Dash</option><option value="none">No marker</option>';
@@ -3139,11 +3412,13 @@
             const guidanceField=document.createElement('label');guidanceField.className='smart-draft-guidance';guidanceField.textContent='Expected answer / marking guidance (optional)';
             const guidanceInput=document.createElement('textarea');guidanceInput.className='smart-draft-guidance-text';guidanceInput.rows=2;guidanceInput.maxLength=2000;guidanceInput.value=draft.markingGuidance||'';guidanceField.appendChild(guidanceInput);
             const refreshSubMarker=()=>{const show=typeSelect.value==='multiple_questions';subMarkerField.hidden=!show;subStartField.hidden=!show;};
-            typeSelect.addEventListener('change',()=>{questionField.firstChild.textContent=typeSelect.value==='multiple_questions'?'Common instruction / heading':'Question text';detailsField.firstChild.textContent=smartDetailCaption(typeSelect.value);refreshSubMarker();});
-            grid.append(sectionField,typeField,marksField,linesField,questionField,detailsField,markerField,markerStartField,subMarkerField,subStartField,guidanceField);
+            const refreshWordBank=()=>{wordBankField.hidden=typeSelect.value!=='fill_blank'&&!wordBankInput.value.trim();};
+            typeSelect.addEventListener('change',()=>{questionField.firstChild.textContent=typeSelect.value==='multiple_questions'?'Common instruction / heading':'Question text';detailsField.firstChild.textContent=smartDetailCaption(typeSelect.value);refreshSubMarker();refreshWordBank();});
+            refreshWordBank();
+            grid.append(sectionField,typeField,marksField,linesField,questionField,detailsField,wordBankField,markerField,markerStartField,subMarkerField,subStartField,guidanceField);
             refreshSubMarker();
             const bottom=document.createElement('div');bottom.className='qpe-smart-draft-bottom';
-            const hint=document.createElement('span');hint.textContent='Review wording, detected type and marks. Options and sub-parts remain editable.';
+            const hint=document.createElement('span');hint.textContent='Review wording, detected type and marks. Options and sub-parts remain editable.'+(draft.markAllocationNote?' '+draft.markAllocationNote:'');
             const remove=document.createElement('button');remove.type='button';remove.className='qpe-btn qpe-danger qpe-btn-small';remove.innerHTML='<i class="fa-solid fa-xmark"></i> Exclude';remove.addEventListener('click',()=>{check.checked=false;card.classList.add('excluded');check.dispatchEvent(new Event('change',{bubbles:true}));});
             check.addEventListener('change',()=>card.classList.toggle('excluded',!check.checked));
             bottom.append(hint,remove);card.append(top,grid,bottom);smartList.appendChild(card);
@@ -3162,7 +3437,7 @@
             renderSmartDrafts();
             smartStatus.hidden=false;
             smartStatus.className='qpe-smart-status '+(smartDrafts.length?(allocation.warning?'warning':'success'):'error');
-            smartStatus.textContent=smartDrafts.length?'Detected '+smartDrafts.length+' editable item(s) across '+new Set(smartDrafts.map(d=>d.section)).size+' section(s). '+(allocation.auto?'Auto-allocated '+allocation.assigned+' of '+allocation.total+' full marks across '+allocation.auto+' unmarked question(s). ':'')+(allocation.warning||'Review the detected type, section, marks and structured details before adding.'):'No reliable question pattern was detected. Try pasting text with numbered questions and clear section headings.';
+            smartStatus.textContent=smartDrafts.length?'Detected '+smartDrafts.length+' editable item(s) across '+new Set(smartDrafts.map(d=>d.section)).size+' section(s). '+(allocation.auto?'Auto-allocated '+allocation.assigned+' of '+allocation.total+' full marks across '+(allocation.units||allocation.auto)+' question / sub-question unit(s). ':'')+(allocation.warning||'Review the detected type, section, marks and structured details before adding.')+(smartSectionMarkWarnings.length?' '+smartSectionMarkWarnings.join(' '):''):'No reliable question pattern was detected. Try pasting text with numbered questions and clear section headings.';
         }catch(error){smartStatus.hidden=false;smartStatus.className='qpe-smart-status error';smartStatus.textContent='Could not analyse this text: '+error.message;}
         finally{smartAnalyze.disabled=false;smartAnalyze.innerHTML='<i class="fa-solid fa-magnifying-glass-chart"></i> Detect question structure';}
     });
@@ -3185,7 +3460,14 @@
             const markingGuidance=card.querySelector('.smart-draft-guidance-text')?.value.trim()||'';
             if(!question){skipped.push('Detected item '+(Number(card.dataset.smartIndex)+1)+' has empty question text.');return;}
             const options=smartBuildOptions(type,details);
-            options._qpe_display={...(options._qpe_display||{})};
+            const wordBank=card.querySelector('.smart-draft-word-bank-text')?.value.trim()||'';
+            if(wordBank) options.word_bank=wordBank;
+            else delete options.word_bank;
+            const sourceDisplay=smartDrafts[Number(card.dataset.smartIndex)]?.optionsData?._qpe_display||{};
+            options._qpe_display={...sourceDisplay,...(options._qpe_display||{})};
+            // If the teacher changes the group total in the review card, rebalance
+            // child marks to the edited total before the item enters the builder.
+            smartApplyImportedChildMarks(options,type,marks);
             const importMainMarker=card.querySelector('.smart-draft-marker-style')?.value||'default';
             if(importMainMarker!=='default'){
                 options._qpe_display.main_marker_version=2;

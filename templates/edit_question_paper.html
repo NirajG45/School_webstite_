@@ -2696,7 +2696,7 @@
     function smartDetectType(text,section,optionsCount,childrenCount,context=''){
         const stem=String(text||'').toLowerCase();
         const cues=(String(section||'')+' '+String(context||'')+' '+stem).toLowerCase();
-        if(/match(?:ing)?\s+(?:the following|the pairs)|column\s*a|column\s*b|pair the following|मिलान|सुमेलित|जोड़ी मिलाइए/.test(cues))return 'matching';
+        if(/match(?:ing)?\s+(?:the following|the pairs)|column\s*a|column\s*b|pair the following|मिलान|मिलान कीजिए|सुमेल|जोड़ी मिलाइए/.test(cues))return 'matching';
         if(/assertion|reason\s*\(?r\)?|कथन\s*(?:एवं|और|तथा)\s*कारण|अभिकथन/.test(cues))return 'assertion_reason';
         if(/case study|case-based|प्रकरण अध्ययन|केस अध्ययन/.test(cues))return 'case_study';
         if(/comprehension|passage|read the following|unseen passage|गद्यांश|अपठित|पठित गद्यांश/.test(cues))return 'comprehension';
@@ -2704,7 +2704,7 @@
         if(/arrange|rearrange|jumbled words?|scrambled words?|unscramble|sequence|correct order|chronological order|क्रम में|सही क्रम|क्रमबद्ध|घटनाओं को सजाइए/.test(cues))return 'sequencing';
         if(/internal choice|attempt either|अथवा|या में से|either.{0,50}\bor\b|\bor\b.{0,50}(?:choose|attempt|answer)/.test(cues))return 'internal_choice';
         if(/map work|locate.{0,30}map|मानचित्र|नक्शे में/.test(cues))return 'map_based';
-        if(/diagram|draw.{0,30}(?:figure|diagram)|label the figure|चित्र बनाइए|रेखाचित्र|आरेख/.test(cues))return 'diagram_based';
+        if(/diagram|draw.{0,30}(?:figure|diagram)|label the figure|चित्र बनाइए|चित्र बनाकर|चित्र का चित्र|रेखाचित्र|आरेख/.test(cues))return 'diagram_based';
         if(/picture|image|identify the image|look at the picture|चित्र पहचान|चित्र देखकर/.test(cues))return 'picture_based';
         if(/choose all|select all|multiple select|more than one correct|सभी सही विकल्प|एक से अधिक सही/.test(cues))return 'multi_select';
         if(/odd one out|does not belong|which is different|बेजोड़|अलग शब्द|असंगत शब्द/.test(cues))return 'odd_one_out';
@@ -2713,7 +2713,7 @@
         if(optionsCount>=2 || /tick.{0,35}correct option|choose.{0,35}correct option|select.{0,35}correct option|multiple choice|\bmcq\b|सही विकल्प चुनें|सही उत्तर चुनें|सही विकल्प पर/.test(cues))return 'mcq';
         if(/fill\s*(?:in\s*)?(?:the\s*)?blanks?|fill[ -]?ups?|complete the blanks|complete using|use the word bank|रिक्त स्थान|खाली स्थान|रिक्त स्थानों की पूर्ति|उपयुक्त शब्द से भरें/.test(cues) || /_{2,}|\.{3,}|…{2,}|\[\s*blank\s*\]/i.test(stem))return 'fill_blank';
         if(childrenCount>=2)return 'multiple_questions';
-        if(/long answer|in detail|describe|explain|discuss|elaborate|essay|write a note|विस्तार से|सविस्तार|दीर्घ उत्तरीय|वर्णन कीजिए|समझाइए|निबंध|टिप्पणी लिखिए/.test(cues))return 'long_answer';
+        if(/long answer|in detail|describe|explain|discuss|elaborate|essay|write a note|विस्तार से|सविस्तार|दीर्घ उत्तरीय|वर्णन कीजिए|समझाइए|निबंध|निबन्ध|पर निबंध|पर निबन्ध|टिप्पणी लिखिए/.test(cues))return 'long_answer';
         if(/short answer|briefly|one word|very short|mention|संक्षेप में|लघु उत्तरीय|एक शब्द में|अति लघु|उल्लेख कीजिए/.test(cues))return 'short_answer';
         if(/^(?:what|who|where|when|why|how|define|name|list|write|mention|describe|explain|कौन|क्या|कब|कहाँ|कहां|क्यों|कैसे|परिभाषा|लिखिए|बताइए|उल्लेख)/i.test(stem))return 'short_answer';
         return 'normal';
@@ -2779,11 +2779,11 @@
                 marks:marks!==null?marks:(extracted.marks!==null?extracted.marks:sectionDefaultMarks),
                 marksExplicit:marks!==null || extracted.marks!==null || sectionMarksExplicit,
                 sectionFormulaCount,sectionFormulaTotalMarks,sectionFormulaMode,
-                children:[],options:[],pairs:[],colA:[],colB:[],details:[],passage:'',assertion:'',reason:'',wordBank:[],
+                children:[],options:[],subMcqs:[],activeSubMcq:null,subFillBlanks:[],subTrueFalse:[],pairs:[],colA:[],colB:[],details:[],passage:'',assertion:'',reason:'',wordBank:[],
                 alternativeQuestion:inlineChoice?smartStripLabel(inlineChoice[2]):'',
                 typeHint:sectionHint
             };
-            matchMode=/match|column\s*a|column\s*b|मिलान|सुमेलित|जोड़ी मिलाइए/i.test(sectionHint+' '+stem);
+            matchMode=/match|column\s*a|column\s*b|मिलान|सुमेल|जोड़ी मिलाइए/i.test(sectionHint+' '+stem);
             matchSide=matchMode?'a':'';
             const inline=smartExtractInlineOptions(current.text);
             if(inline){
@@ -2796,6 +2796,67 @@
             if(!current)return;
             if(current.colA.length && current.colB.length){
                 current.pairs=current.colA.map((left,index)=>({left,right:current.colB[index]||''})).filter(pair=>pair.left&&pair.right);
+            }
+            // Hindi MCQ papers commonly use (क), (ख), (ग) for question stems
+            // and (i), (ii), (iii), (iv) for their answer choices. Save each stem
+            // as a separate MCQ card instead of merging stems and choices.
+            if(current.subFillBlanks && current.subFillBlanks.length){
+                current.subFillBlanks.forEach(item=>{
+                    const question=cleanQuestionText(item.text,'fill_blank');
+                    if(!question)return;
+                    drafts.push({
+                        type:'fill_blank',section:current.section||'General',sectionHint:current.sectionHint||'',
+                        question,marks:Number(item.marks??current.marks)||1,
+                        marksDetected:Boolean(current.marksExplicit),lines:0,
+                        optionsData:{},details:[],markingGuidance:'',
+                        confidence:/_{2,}|\\.{3,}|…{2,}|\\[\\s*blank\\s*\\]/i.test(question)?'Detected':'Review blank marker',
+                        sectionFormulaCount:current.sectionFormulaCount,
+                        sectionFormulaTotalMarks:current.sectionFormulaTotalMarks,
+                        sectionFormulaMode:current.sectionFormulaMode,
+                        sourceSection:sectionWasExplicit
+                    });
+                });
+                current=null;matchMode=false;matchSide='';
+                return;
+            }
+            if(current.subTrueFalse && current.subTrueFalse.length){
+                current.subTrueFalse.forEach(item=>{
+                    const question=cleanQuestionText(item.text,'true_false');
+                    if(!question)return;
+                    drafts.push({
+                        type:'true_false',section:current.section||'General',sectionHint:current.sectionHint||'',
+                        question,marks:Number(item.marks??current.marks)||1,
+                        marksDetected:Boolean(current.marksExplicit),lines:0,
+                        optionsData:{options:['True','False']},details:[],markingGuidance:'',
+                        confidence:'Detected',
+                        sectionFormulaCount:current.sectionFormulaCount,
+                        sectionFormulaTotalMarks:current.sectionFormulaTotalMarks,
+                        sectionFormulaMode:current.sectionFormulaMode,
+                        sourceSection:sectionWasExplicit
+                    });
+                });
+                current=null;matchMode=false;matchSide='';
+                return;
+            }
+            if(current.subMcqs && current.subMcqs.length){
+                current.subMcqs.forEach((item,index)=>{
+                    const options=item.options.map(option=>option.text).filter(Boolean);
+                    const question=cleanQuestionText(item.text,'mcq');
+                    if(!question)return;
+                    drafts.push({
+                        type:'mcq',section:current.section||'General',sectionHint:current.sectionHint||'',
+                        question,marks:Number(item.marks??current.marks)||1,
+                        marksDetected:Boolean(current.marksExplicit),lines:0,
+                        optionsData:{options},details:[],markingGuidance:'',
+                        confidence:options.length>=2?'Detected':'Review options',
+                        sectionFormulaCount:current.sectionFormulaCount,
+                        sectionFormulaTotalMarks:current.sectionFormulaTotalMarks,
+                        sectionFormulaMode:current.sectionFormulaMode,
+                        sourceSection:sectionWasExplicit
+                    });
+                });
+                current=null;matchMode=false;matchSide='';
+                return;
             }
             const hint=current.typeHint||current.sectionHint||'';
             let type=smartDetectType(current.text,hint,current.options.length,current.children.length,current.details.join(' '));
@@ -2904,6 +2965,12 @@
 
             // Matching entries are consumed before normal question numbering.
             if(current && matchMode){
+                const hindiPair=line.match(/^\\s*(?:\\(([क-ह])\\)|([क-ह])[.)])\\s*(.*?)\\s*[—–]\\s*(?:\\(([ivxlcdm]+)\\)|([ivxlcdm]+)[.)])\\s*(.+)$/i);
+                if(hindiPair){
+                    const left=smartStripLabel(hindiPair[3]);
+                    const right=smartStripLabel(hindiPair[5]);
+                    if(left&&right){current.pairs.push({left,right});continue;}
+                }
                 if(line.includes('|')){
                     const parts=line.split('|');
                     const left=smartStripLabel(parts.shift()||'');
@@ -2984,21 +3051,54 @@
             }
 
             const bulletless=line.replace(/^\s*[-*+•▪◦‣]\s+/,'').trim();
-            const mcqCue=/tick|choose|select|correct option|multiple choice|\bmcq\b|options?|विकल्प|सही उत्तर|सही विकल्प/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
+            const mcqCue=/tick|choose|select|correct option|multiple choice|\bmcq\b|options?|विकल्प|सही उत्तर|सही विकल्प|निशान लगाइए|सही उत्तर पर/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
             const labelled=bulletless.match(/^\(?([a-zA-Z])\)?[.)]\s+(.+)$/);
-            const roman=bulletless.match(romanMarker);
+            const hindiPart=bulletless.match(/^\(?([क-ह])\)?[.)]\s*(.+)$/);
+            const roman=bulletless.match(/^\(?([ivxlcdm]{1,7})\)?[.)]\s*(.+)$/i);
+
+            if(hindiPart && mcqCue){
+                const body=smartExtractMarks(hindiPart[2]);
+                const stem=smartStripLabel(body.text);
+                if(stem){
+                    current.activeSubMcq={text:stem,options:[],marks:body.marks};
+                    current.subMcqs.push(current.activeSubMcq);
+                    continue;
+                }
+            }
+            if(roman && current.activeSubMcq){
+                const body=smartExtractMarks(roman[2]);
+                const option=smartStripLabel(body.text);
+                if(option){current.activeSubMcq.options.push({label:roman[1].toUpperCase(),text:option});continue;}
+            }
+            if(hindiPart){
+                const body=smartExtractMarks(hindiPart[2]);
+                const childText=smartStripLabel(body.text);
+                const fullContext=current.text+' '+current.sectionHint+' '+current.typeHint;
+                const trueFalseCue=/सही वाक्यों के सामने|गलत वाक्यों के सामने|सही\\s*(?:या|अथवा)\\s*गलत|सत्य\\s*असत्य/i.test(fullContext);
+                const fillCue=/रिक्त स्थान|खाली स्थान|उचित शब्द|सही शब्द चुनकर|रिक्त स्थानों की पूर्ति|पंक्तियों को पूरा|कविता की पंक्तियों/i.test(fullContext);
+                if(childText && trueFalseCue){current.subTrueFalse.push({text:childText,marks:body.marks});continue;}
+                if(childText && fillCue){current.subFillBlanks.push({text:childText,marks:body.marks});continue;}
+                const groupedCue=/answer the following|following questions|sub.questions|प्रश्नों के उत्तर|निम्नलिखित|उत्तर लिखिए|उत्तर दीजिए|रिक्त स्थान|उचित शब्द|वाक्यों के सामने|सही वाक्यों|सुमेल|मिलान|शब्दों के|विलोम शब्द|पर्यायवाची|एकवचन में|वचन लिखिए|निबंध लिखिए|किसी एक पर|उचित रूप|कोष्ठक में दिए गए शब्द|मुहावरों के अर्थ|कविता की पंक्तियों|पंक्तियों को पूरा/i.test(fullContext);
+                if(current.children.length>0 || groupedCue){
+                    current.children.push({text:childText,marks:body.marks});continue;
+                }
+            }
 
             if(labelled){
                 const label=labelled[1];
                 const body=smartExtractMarks(labelled[2]);
                 const isOption=mcqCue || current.options.length>0 || /^[A-D]$/.test(label);
-                const groupedCue=/answer the following|following questions|sub.questions|parts?\s*[a-z]|arrange|sequence|correct order|क्रम|निम्नलिखित प्रश्न|प्रश्नों के उत्तर|उत्तर दीजिए|भागों में/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
+                const groupedCue=/answer the following|following questions|sub.questions|parts?\s*[a-z]|arrange|sequence|correct order|क्रम|निम्नलिखित|प्रश्नों के उत्तर|उत्तर दीजिए|भागों में|शब्दों के|विलोम शब्द|पर्यायवाची|एकवचन में|वचन लिखिए|सुमेल|मिलान|रिक्त स्थान|उचित शब्द|वाक्यों के सामने|निबंध के विषय/i.test(current.text+' '+current.sectionHint+' '+current.typeHint);
                 if(isOption && !groupedCue){
                     current.options.push({label:label.toUpperCase(),text:smartStripLabel(body.text)});continue;
                 }
                 if(current.children.length>0 || groupedCue){
                     current.children.push({text:smartStripLabel(body.text),marks:body.marks});continue;
                 }
+            }
+            if(roman && mcqCue && !current.activeSubMcq){
+                const body=smartExtractMarks(roman[2]);
+                current.options.push({label:roman[1].toUpperCase(),text:smartStripLabel(body.text)});continue;
             }
             if(roman && (/answer the following|following questions|sub.questions|भागों में/i.test(current.text+' '+current.sectionHint+' '+current.typeHint) || current.children.length>0)){
                 const body=smartExtractMarks(roman[2]);
